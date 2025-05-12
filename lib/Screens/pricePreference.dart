@@ -1,5 +1,6 @@
 import 'package:drobb/Screens/notificationPermission.dart';
 import 'package:flutter/material.dart';
+import 'package:drobb/Screens/measurment.dart';
 
 class PricePreferencesScreen extends StatefulWidget {
   const PricePreferencesScreen({super.key});
@@ -33,7 +34,7 @@ class _PricePreferencesScreenState extends State<PricePreferencesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFF1),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -42,13 +43,13 @@ class _PricePreferencesScreenState extends State<PricePreferencesScreen> {
           children: [
             const SizedBox(height: 50),
             Row(
-              children: List.generate(5, (index) {
+              children: List.generate(8, (index) { // Updated to 8 steps
                 return Expanded(
                   child: Container(
                     margin: EdgeInsets.symmetric(horizontal: 2),
                     height: 5,
                     decoration: BoxDecoration(
-                      color: index == 2 ? Colors.black : Colors.grey[300],
+                      color: index <= 5 ? Colors.black : Colors.grey[300], // Update to show this is step 6
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -115,29 +116,32 @@ class _PricePreferencesScreenState extends State<PricePreferencesScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  if (selectedPrices.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('Please select at least one price range.'),
-                      ),
-                    );
-                    return;
-                  }
-                  // Pass selected prices to next screen or use as per logic
+                  // Add animation when navigating to measurement screen
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => NotificationScreen(
-                          // You can pass selectedPrices here if needed
-                          ),
+                    PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) => MeasurementsScreen(),
+                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                        var begin = Offset(1.0, 0.0);
+                        var end = Offset.zero;
+                        var curve = Curves.ease;
+                        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                        return SlideTransition(
+                          position: animation.drive(tween),
+                          child: child,
+                        );
+                      },
+                      transitionDuration: Duration(milliseconds: 500),
                     ),
                   );
                 },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
-                child: const Text(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  padding: EdgeInsets.symmetric(vertical: 15),
+                ),
+                child: Text(
                   "Continue",
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(color: Colors.white, fontSize: 16),
                 ),
               ),
             ),

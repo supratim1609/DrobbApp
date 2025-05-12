@@ -23,7 +23,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFF1),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -31,13 +31,13 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
           children: [
             const SizedBox(height: 50),
             Row(
-              children: List.generate(5, (index) {
+              children: List.generate(8, (index) { // Updated to 8 steps
                 return Expanded(
                   child: Container(
                     margin: EdgeInsets.symmetric(horizontal: 2),
                     height: 5,
                     decoration: BoxDecoration(
-                      color: index == 4 ? Colors.black : Colors.grey[300],
+                      color: index <= 6 ? Colors.black : Colors.grey[300], // Update to show this is step 7
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -48,7 +48,26 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
             Align(
               alignment: Alignment.topRight,
               child: TextButton(
-                onPressed: () {},
+                onPressed: () {
+                  // Add animation when skipping to main screen
+                  Navigator.pushReplacement(
+                    context,
+                    PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) => SwipeableProductScreen(),
+                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                        var begin = Offset(1.0, 0.0);
+                        var end = Offset.zero;
+                        var curve = Curves.ease;
+                        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                        return SlideTransition(
+                          position: animation.drive(tween),
+                          child: child,
+                        );
+                      },
+                      transitionDuration: Duration(milliseconds: 500),
+                    ),
+                  );
+                },
                 child: const Text(
                   "Skip",
                   style: TextStyle(
@@ -176,10 +195,24 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => SwipeableProductScreen()));
+                  // Add animation when navigating to main screen
+                  Navigator.pushReplacement(
+                    context,
+                    PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) => SwipeableProductScreen(),
+                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                        var begin = Offset(1.0, 0.0);
+                        var end = Offset.zero;
+                        var curve = Curves.ease;
+                        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                        return SlideTransition(
+                          position: animation.drive(tween),
+                          child: child,
+                        );
+                      },
+                      transitionDuration: Duration(milliseconds: 500),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
                 child: Text("Continue", style: TextStyle(color: Colors.white)),

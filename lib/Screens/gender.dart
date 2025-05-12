@@ -1,11 +1,12 @@
 import 'package:drobb/Screens/waitlist.dart';
 import 'package:flutter/material.dart';
+import 'package:drobb/Screens/pricePreference.dart';
 
 class SelectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFF1),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -64,8 +65,7 @@ class PreferenceTag extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                WaitlistScreen(selectedPreference: label), // Pass label here
+            builder: (context) => PricePreferencesScreen(), // Changed to navigate to PricePreferencesScreen
           ),
         );
       },

@@ -31,7 +31,7 @@ class CartScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFFFFFF1),
         elevation: 0,
         centerTitle: true,
         title: const Text('My Cart',

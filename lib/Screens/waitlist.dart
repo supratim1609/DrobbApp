@@ -60,7 +60,7 @@ class _WaitlistScreenState extends State<WaitlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFF1),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Column(

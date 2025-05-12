@@ -1,7 +1,8 @@
-import 'package:swipe_cards/swipe_cards.dart';
 import 'package:flutter/material.dart';
-import "package:google_fonts/google_fonts.dart";
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+enum SwipeDirection { none, left, right, up }
 
 class SwipeableProductScreen extends StatefulWidget {
   @override
@@ -16,9 +17,7 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
     SavedProductsScreen(),
     ExploreScreen(),
     CartScreen(),
-    ProfileScreen(
-      userEmail: '',
-    ),
+    ProfileScreen(userEmail: ''),
   ];
 
   final PageController _pageController = PageController();
@@ -32,23 +31,25 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1), // Updated background color
       body: PageView(
         controller: _pageController,
         children: _screens,
         onPageChanged: (index) {
           setState(() => _currentIndex = index);
         },
-        physics:
-            const NeverScrollableScrollPhysics(), // Disable swipe navigation
+        physics: const NeverScrollableScrollPhysics(),
       ),
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor:
+            Color(0xFFC6AC8F), // Set background color for the navigation bar
         currentIndex: _currentIndex,
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: Color(0xFF947268), // Updated selected icon color
+        unselectedItemColor: Color(0xFF947268), // Updated unselected icon color
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
           setState(() => _currentIndex = index);
-          _pageController.jumpToPage(index); // Navigate to selected page
+          _pageController.jumpToPage(index);
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: ''),
@@ -75,8 +76,9 @@ class SavedProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1), // Changed from white to FFFAE3
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFFFFFF1),
         elevation: 0,
         title: const Text(
           'All Saved',
@@ -120,7 +122,7 @@ class SavedProductsScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
+                  child: Image.asset(
                     productImages[index],
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
@@ -140,30 +142,12 @@ class SavedProductsScreen extends StatelessWidget {
 
 class ExploreScreen extends StatelessWidget {
   final List<Map<String, String>> wishlists = [
-    {
-      'image': 'assets/images/011.jpg',
-      'title': 'Trending',
-    },
-    {
-      'image': 'assets/images/012.jpg',
-      'title': 'Popular @ NYU',
-    },
-    {
-      'image': 'assets/images/27.jpg',
-      'title': 'Popular @ UT',
-    },
-    {
-      'image': 'assets/images/26.jpg',
-      'title': 'Popular @ ASU',
-    },
-    {
-      'image': 'assets/images/25.jpg',
-      'title': 'Popular @ Barnard',
-    },
-    {
-      'image': 'assets/images/24.jpg',
-      'title': 'Popular @ Auburn',
-    },
+    {'image': 'assets/images/011.jpg', 'title': 'Trending'},
+    {'image': 'assets/images/012.jpg', 'title': 'Popular @ NYU'},
+    {'image': 'assets/images/27.jpg', 'title': 'Popular @ UT'},
+    {'image': 'assets/images/26.jpg', 'title': 'Popular @ ASU'},
+    {'image': 'assets/images/25.jpg', 'title': 'Popular @ Barnard'},
+    {'image': 'assets/images/24.jpg', 'title': 'Popular @ Auburn'},
   ];
 
   @override
@@ -171,17 +155,15 @@ class ExploreScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: Color(0xFFFFFFF1),
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: Color(0xFFFFFFF1),
           elevation: 0,
           bottom: const TabBar(
             labelColor: Colors.black,
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.black,
-            tabs: [
-              Tab(text: 'Trending'),
-              Tab(text: 'Brands'),
-            ],
+            tabs: [Tab(text: 'Trending'), Tab(text: 'Brands')],
           ),
         ),
         body: TabBarView(
@@ -219,7 +201,7 @@ class ExploreScreen extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.network(
+                            Image.asset(
                               wishlist['image']!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
@@ -270,12 +252,9 @@ class ExploreScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatefulWidget {
-  final String userEmail; // Pass this email to fetch user details
+  final String userEmail;
 
-  const ProfileScreen({
-    super.key,
-    required this.userEmail,
-  });
+  const ProfileScreen({super.key, required this.userEmail});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -290,7 +269,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchUserData(); // Fetch user data when screen loads
+    _fetchUserData();
   }
 
   Future<void> _fetchUserData() async {
@@ -329,8 +308,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1), // Changed from white to FFFAE3
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFFFFFF1),
         elevation: 0,
         centerTitle: true,
         title: const Text(
@@ -417,8 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Your existing profile options builder
-  static Widget _buildProfileOption(IconData icon, String title) {
+  Widget _buildProfileOption(IconData icon, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
@@ -434,23 +413,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-}
-
-Widget _buildProfileOption(IconData icon, String title) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: ListTile(
-      leading: Icon(icon, color: Colors.black),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: () {},
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      tileColor: Colors.grey[100],
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    ),
-  );
 }
 
 class HomeScreen extends StatefulWidget {
@@ -510,75 +472,171 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     },
   ];
 
-  List<Map<String, String>> likedProducts = [];
-  List<Map<String, String>> cartProducts = [];
   List<Map<String, String>> savedProducts = [];
+  List<Map<String, String>> cartProducts = [];
   List<Map<String, String>> rejectedProducts = [];
-  late MatchEngine _matchEngine;
-  List<SwipeItem> _swipeItems = [];
+
+  AnimationController? _animationController;
+  Animation<double>? _translateX;
+  Animation<double>? _translateY;
+  Animation<double>? _rotateZ;
+  Animation<double>? _scale;
+  Animation<double>? _opacity;
+
+  int _currentIndex = 0;
+  SwipeDirection _swipeDirection = SwipeDirection.none;
 
   @override
   void initState() {
     super.initState();
-    for (var product in products) {
-      _swipeItems.add(SwipeItem(
-        content: product,
-        likeAction: () {
-          setState(() {
-            savedProducts.add(product);
-          });
-        },
-        nopeAction: () {
-          setState(() {
-            // Product discarded (No action needed)
-          });
-        },
-        superlikeAction: () {
-          setState(() {
-            cartProducts.add(product);
-          });
-        },
-      ));
-    }
-    _matchEngine = MatchEngine(swipeItems: _swipeItems);
+    _initializeAnimationController();
   }
 
-  void _initializeSwipeItems() {
-    _swipeItems = []; // Clear old swipe items
+  void _initializeAnimationController() {
+    _animationController?.dispose();
+    _animationController = AnimationController(
+      vsync: this,
+      duration:
+          const Duration(milliseconds: 1000), // Reduced from 1200ms to 300ms
+      debugLabel: 'swipeAnimation',
+    )..addListener(() {
+        setState(() {});
+      });
 
-    for (var product in products) {
-      _swipeItems.add(SwipeItem(
-        content: product,
-        likeAction: () {
-          setState(() {
-            savedProducts.add(product);
-          });
-        },
-        nopeAction: () {
-          setState(() {
-            rejectedProducts.add(product); // Store rejected item
-          });
-        },
-        superlikeAction: () {
-          setState(() {
-            cartProducts.add(product);
-          });
-        },
-      ));
+    _animationController!.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        setState(() {
+          final product = products[_currentIndex];
+          switch (_swipeDirection) {
+            case SwipeDirection.right:
+              savedProducts.add(product);
+              ScaffoldMessenger.of(context)
+                ..removeCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text('Saved: ${product['title']}'),
+                    duration: const Duration(milliseconds: 500),
+                  ),
+                );
+              break;
+            case SwipeDirection.left:
+              rejectedProducts.add(product);
+              ScaffoldMessenger.of(context)
+                ..removeCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text('Rejected: ${product['title']}'),
+                    duration: const Duration(milliseconds: 500),
+                  ),
+                );
+              break;
+            case SwipeDirection.up:
+              cartProducts.add(product);
+              ScaffoldMessenger.of(context)
+                ..removeCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text('Added to cart: ${product['title']}'),
+                    duration: const Duration(milliseconds: 500),
+                  ),
+                );
+              break;
+            default:
+              break;
+          }
+          products.removeAt(_currentIndex);
+          _currentIndex = 0;
+          _swipeDirection = SwipeDirection.none;
+          _animationController!.reset();
+        });
+      }
+    });
+  }
+
+  void _setupAnimation(SwipeDirection direction) {
+    final size = MediaQuery.of(context).size;
+    final screenWidth = size.width;
+    final screenHeight = size.height;
+
+    _swipeDirection = direction;
+
+    switch (direction) {
+      case SwipeDirection.left:
+        _translateX =
+            Tween<double>(begin: 0, end: -screenWidth).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart, // Smoother curve
+        ));
+        _translateY =
+            Tween<double>(begin: 0, end: -100).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        _rotateZ = Tween<double>(begin: 0, end: -0.5).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        break;
+      case SwipeDirection.right:
+        _translateX =
+            Tween<double>(begin: 0, end: screenWidth).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        _translateY =
+            Tween<double>(begin: 0, end: -100).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        _rotateZ = Tween<double>(begin: 0, end: 0.5).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        break;
+      case SwipeDirection.up:
+        _translateX = Tween<double>(begin: 0, end: 0).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        _translateY =
+            Tween<double>(begin: 0, end: -screenHeight).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        _rotateZ = Tween<double>(begin: 0, end: 0.3).animate(CurvedAnimation(
+          parent: _animationController!,
+          curve: Curves.easeOutQuart,
+        ));
+        break;
+      default:
+        break;
     }
 
-    setState(() {
-      _matchEngine = MatchEngine(swipeItems: _swipeItems);
-    });
+    _scale = Tween<double>(begin: 1.0, end: 0.8).animate(CurvedAnimation(
+      parent: _animationController!,
+      curve: Curves.easeOutQuart,
+    ));
+
+    _opacity = Tween<double>(begin: 1.0, end: 0.0).animate(CurvedAnimation(
+      parent: _animationController!,
+      curve: Curves.easeOutQuart,
+    ));
   }
 
   void _undoLastRejection() {
     if (rejectedProducts.isNotEmpty) {
       final lastRejected = rejectedProducts.removeLast();
       setState(() {
-        products.insert(0, lastRejected); // Reinsert into products list
-        _initializeSwipeItems(); // Reinitialize swipe items
+        products.insert(0, lastRejected);
+        _currentIndex = 0;
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Restored: ${lastRejected['title']}')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No rejected items to undo')),
+      );
     }
   }
 
@@ -596,12 +654,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Add Filters',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Add Filters',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                   IconButton(
-                      icon: Icon(Icons.close),
-                      onPressed: () => Navigator.pop(context)),
+                    icon: Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ],
               ),
               _buildDropdownFilter('Brands'),
@@ -613,24 +673,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   onPressed: () => Navigator.pop(context),
                   child: Text('Apply Filters'),
                   style: ButtonStyle(
-                      minimumSize:
-                          MaterialStateProperty.all(Size(double.infinity, 50)),
-                      backgroundColor: MaterialStateProperty.all(Colors.black),
-                      foregroundColor: MaterialStateProperty.all(Colors.white)),
+                    minimumSize:
+                        MaterialStateProperty.all(Size(double.infinity, 50)),
+                    backgroundColor: MaterialStateProperty.all(Colors.black),
+                    foregroundColor: MaterialStateProperty.all(Colors.white),
+                  ),
                 ),
               ),
               SizedBox(height: 10),
               Center(
-                  child: ElevatedButton(
-                      onPressed: () {},
-                      child: Text('Clear Filters'),
-                      style: ButtonStyle(
-                          minimumSize: MaterialStateProperty.all(
-                              Size(double.infinity, 50)),
-                          backgroundColor:
-                              MaterialStateProperty.all(Colors.transparent),
-                          foregroundColor:
-                              MaterialStateProperty.all(Colors.black)))),
+                child: ElevatedButton(
+                  onPressed: () {},
+                  child: Text('Clear Filters'),
+                  style: ButtonStyle(
+                    minimumSize:
+                        MaterialStateProperty.all(Size(double.infinity, 50)),
+                    backgroundColor:
+                        MaterialStateProperty.all(Colors.transparent),
+                    foregroundColor: MaterialStateProperty.all(Colors.black),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -641,6 +704,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1),
       body: SafeArea(
         child: Column(
           children: [
@@ -649,46 +713,39 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.undo, color: Colors.black),
-                    onPressed: () {
-                      print("Current Rejected Items: $rejectedProducts");
-
-                      if (rejectedProducts.isNotEmpty) {
-                        setState(() {
-                          Map<String, String> lastRejected = rejectedProducts
-                              .removeLast(); // Define 'lastRejected'
-                          products.insert(
-                              0, lastRejected); // Restore at the top
-                          _initializeSwipeItems(); // Refresh swipe stack
-                        });
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('No rejected items to undo')),
-                        );
-                      }
-                    },
+                    icon: Icon(Icons.undo, color: Color(0xFF947268)),
+                    onPressed: _undoLastRejection,
                   ),
                   Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Looking for something specific?',
-                        prefixIcon: Icon(Icons.search, color: Colors.grey),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
+                    child: Container(
+                      child: TextField(
+                        cursorColor: Colors
+                            .black, // Add this line to set the cursor color to black
+                        decoration: InputDecoration(
+                          hintText: 'Looking for something specific?',
+                          hintStyle: TextStyle(color: Color(0xFF947268)),
+                          prefixIcon:
+                              Icon(Icons.search, color: Color(0xFF947268)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: Color(0xFFC6AC8F),
                         ),
-                        filled: true,
-                        fillColor: Colors.grey[200],
                       ),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 10.0),
-                    child: Text('drobb',
-                        style: GoogleFonts.playfairDisplay(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: Colors.black)),
+                    child: Text(
+                      'drobb',
+                      style: GoogleFonts.playfairDisplay(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Color(0xFF947268),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -710,27 +767,158 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
             ),
             Expanded(
-              child: SwipeCards(
-                matchEngine: _matchEngine,
-                itemBuilder: (context, index) => _buildProductCard(
-                    _swipeItems[index].content as Map<String, String>),
-                onStackFinished: () =>
-                    ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('No more products')),
-                ),
-                likeTag: const Align(
-                    alignment: Alignment.center,
-                    child: Icon(Icons.favorite, color: Colors.red, size: 100)),
-                nopeTag: const Align(
-                    alignment: Alignment.center,
-                    child: Icon(Icons.close, color: Colors.black, size: 100)),
-                superLikeTag: const Align(
-                    alignment: Alignment.center,
-                    child: Icon(Icons.shopping_cart,
-                        color: Colors.green, size: 100)),
-              ),
+              child: products.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No more products',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    )
+                  : Stack(
+                      children: List.generate(
+                        products.length,
+                        (index) {
+                          if (index == _currentIndex) {
+                            return GestureDetector(
+                              onPanEnd: (details) {
+                                final velocity =
+                                    details.velocity.pixelsPerSecond;
+                                if (velocity.dx > 500) {
+                                  _setupAnimation(SwipeDirection.right);
+                                  _animationController!.forward();
+                                } else if (velocity.dx < -500) {
+                                  _setupAnimation(SwipeDirection.left);
+                                  _animationController!.forward();
+                                } else if (velocity.dy < -500) {
+                                  _setupAnimation(SwipeDirection.up);
+                                  _animationController!.forward();
+                                }
+                              },
+                              child: _buildAnimatedCard(products[index]),
+                            );
+                          }
+                          return _buildProductCard(products[index]);
+                        },
+                      ).reversed.toList(),
+                    ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnimatedCard(Map<String, String> product) {
+    return Transform(
+      transform: Matrix4.identity()
+        ..translate(_translateX?.value ?? 0, _translateY?.value ?? 0)
+        ..rotateZ(_rotateZ?.value ?? 0)
+        ..scale(_scale?.value ?? 1),
+      alignment: Alignment.center,
+      child: Opacity(
+        opacity: _opacity?.value ?? 1,
+        child: Stack(
+          children: [
+            // Product card
+            _buildProductCard(product),
+
+            // Swipe feedback overlay
+            if (_swipeDirection != SwipeDirection.none)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: Icon(
+                    _swipeDirection == SwipeDirection.right
+                        ? Icons.favorite
+                        : _swipeDirection == SwipeDirection.left
+                            ? Icons.close
+                            : Icons.shopping_cart,
+                    size: 120,
+                    color: _swipeDirection == SwipeDirection.right
+                        ? Colors.white
+                        : _swipeDirection == SwipeDirection.left
+                            ? Colors.black
+                            : Colors.white,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductCard(Map<String, String> product) {
+    return Center(
+      child: Container(
+        width: MediaQuery.of(context).size.width * 0.85, // 85% of screen width
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                product['image']!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: Colors.grey[300],
+                  child: const Icon(Icons.image_not_supported, size: 40),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.9),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product['title']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        product['brand']!,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        product['price']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -755,7 +943,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         child: Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
-              color: Colors.grey[200], borderRadius: BorderRadius.circular(20)),
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Icon(Icons.filter_list, color: Colors.black),
         ),
       ),
@@ -767,8 +957,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: DropdownButtonFormField<String>(
         decoration: InputDecoration(
-            border:
-                OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        ),
         value: null,
         hint: Text(label),
         items: ['Option 1', 'Option 2', 'Option 3']
@@ -780,66 +970,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildProductCard(Map<String, String> product) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 4,
-      child: Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Image.asset(
-              product['image']!,
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      product['title']!,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      product['brand']!,
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                    Text(
-                      product['price']!,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  @override
+  void dispose() {
+    _animationController?.dispose();
+    super.dispose();
   }
 }
 
@@ -873,12 +1007,15 @@ class CartScreen extends StatelessWidget {
     double subtotal = cartItems.fold(0, (sum, item) => sum + item['price']);
 
     return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1), // Changed from white to FFFAE3
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const Text('My Cart',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'My Cart',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
         actions: [
           TextButton(
             onPressed: () {},
@@ -895,9 +1032,11 @@ class CartScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Subtotal:', style: TextStyle(fontSize: 16)),
-                Text('\₹${subtotal.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(
+                  '\₹${subtotal.toStringAsFixed(0)}',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -920,7 +1059,7 @@ class CartScreen extends StatelessWidget {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
+                            child: Image.asset(
                               item['image'],
                               width: 80,
                               height: 100,
@@ -934,19 +1073,25 @@ class CartScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item['title'],
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16)),
+                                Text(
+                                  item['title'],
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16),
+                                ),
                                 const SizedBox(height: 4),
-                                Text(item['brand'],
-                                    style: const TextStyle(color: Colors.grey)),
+                                Text(
+                                  item['brand'],
+                                  style: const TextStyle(color: Colors.grey),
+                                ),
                                 const SizedBox(height: 8),
                                 DropdownButton<String>(
                                   hint: const Text('Size:'),
                                   items: ['XS', 'S', 'M', 'L', 'XL']
                                       .map((size) => DropdownMenuItem(
-                                          value: size, child: Text(size)))
+                                            value: size,
+                                            child: Text(size),
+                                          ))
                                       .toList(),
                                   onChanged: (value) {},
                                 ),
@@ -954,28 +1099,40 @@ class CartScreen extends StatelessWidget {
                                 Row(
                                   children: [
                                     IconButton(
-                                        icon: const Icon(Icons.remove),
-                                        onPressed: () {}),
-                                    const Text('1',
-                                        style: TextStyle(fontSize: 16)),
+                                      icon: const Icon(Icons.remove),
+                                      onPressed: () {},
+                                    ),
+                                    const Text(
+                                      '1',
+                                      style: TextStyle(fontSize: 16),
+                                    ),
                                     IconButton(
-                                        icon: const Icon(Icons.add),
-                                        onPressed: () {}),
+                                      icon: const Icon(Icons.add),
+                                      onPressed: () {},
+                                    ),
                                     const Spacer(),
                                     IconButton(
-                                        icon: const Icon(Icons.delete,
-                                            color: Colors.red),
-                                        onPressed: () {}),
+                                      icon: const Icon(
+                                        Icons.delete,
+                                        color: Colors.red,
+                                      ),
+                                      onPressed: () {},
+                                    ),
                                   ],
                                 ),
                                 Row(
                                   children: [
-                                    const Icon(Icons.local_shipping_outlined,
-                                        size: 16, color: Colors.grey),
+                                    const Icon(
+                                      Icons.local_shipping_outlined,
+                                      size: 16,
+                                      color: Colors.grey,
+                                    ),
                                     const SizedBox(width: 4),
-                                    Text(item['arrival'],
-                                        style: const TextStyle(
-                                            color: Colors.grey, fontSize: 12)),
+                                    Text(
+                                      item['arrival'],
+                                      style: const TextStyle(
+                                          color: Colors.grey, fontSize: 12),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -1011,12 +1168,125 @@ class CartScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              child: const Text('Find the best deal',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Find the best deal',
+                style:
+                    TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class MeasurementsScreen extends StatefulWidget {
+  @override
+  _MeasurementsScreenState createState() => _MeasurementsScreenState();
+}
+
+class _MeasurementsScreenState extends State<MeasurementsScreen> {
+  final _formKey = GlobalKey<FormState>();
+  String height = '';
+  String weight = '';
+  String bust = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Color(0xFFFFFFF1), // Changed from white to FFFAE3
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Measurements',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: 'Height (cm)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  height = value;
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your height';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: 'Weight (kg)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  weight = value;
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your weight';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: 'Bust (cm)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  bust = value;
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your bust measurement';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => SwipeableProductScreen()),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: const Text(
+                  'Save and Continue',
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

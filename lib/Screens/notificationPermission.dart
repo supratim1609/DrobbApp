@@ -43,7 +43,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFF1),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
