@@ -93,8 +93,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     Color(0xFFF2F1ED), // Slide 1: Name
     Color(0xFF411528), // Slide 2: Phone
     Color(0xFFF6DCDA), // Slide 3: Welcome
-    Colors.black, // Slide 4: Style Preferences
-    Colors.pink, // Slide 5: Completion
+    Color(0xFFCEA3A6), // Slide 4: Style Preferences
+    Color(0xFFE6DDA9), // Slide 5: Completion
   ];
   int _colorIndex = -1; // Start at -1 so first swipe sets it to 0
 
@@ -102,14 +102,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final List<Color> _smallerCardColorSequence = [
     Color(0xFFF2F1ED), // Slide 0: Let's make this official
     Color(0xFF411528), // Slide 1: Name
-    Color(0xFFF6DCDA), // Slide 2: Phone
-    Color(0xFF461D3A), // Slide 3: Welcome
+    Color(0xFFF2F1ED), // Slide 2: Phone
+    Color(0xFFF2F1ED), // Slide 3: Welcome
     Color(0xFFF2F1ED), // Slide 4: Style Preferences
     Color(0xFFF2F1ED), // Slide 5: Completion
   ];
   Color _smallerCardColor = Color(0xFFF2F1ED); // Initial color for smaller card
   Color _nextSmallerCardColor =
       Color(0xFFF2F1ED); // Color for the next smaller card
+
+  // Flag to prevent multiple transitions
+  bool _isNavigating = false;
 
   @override
   void initState() {
@@ -213,23 +216,33 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   void _navigateToProductScreen() {
+    if (_isNavigating) return; // Prevent multiple navigations
+
+    setState(() {
+      _isNavigating = true;
+    });
+
+    // Use pushReplacement to replace the current screen with the main screen
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
             SwipeableProductScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Create a smooth slide transition from right to left
           var begin = Offset(1.0, 0.0);
           var end = Offset.zero;
-          var curve = Curves.ease;
+          var curve = Curves.easeOutQuint; // Use a smoother curve
           var tween =
               Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
           return SlideTransition(
             position: animation.drive(tween),
             child: child,
           );
         },
-        transitionDuration: Duration(milliseconds: 500),
+        transitionDuration:
+            Duration(milliseconds: 500), // Slightly longer for smoother effect
       ),
     );
   }
@@ -442,120 +455,152 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       },
     ];
 
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SlideTransition(
-            position: Tween<Offset>(
-              begin: Offset(0.4, 0),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(
-              parent: _animationController,
-              curve: Curves.easeOutQuint,
-            )),
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: Text(
-                "Men's Style Preferences",
-                style: GoogleFonts.poppins(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFDCD7C9),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SlideTransition(
-            position: Tween<Offset>(
-              begin: Offset(0.6, 0),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(
-                parent: _animationController,
-                curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
-              ),
-            ),
-            child: FadeTransition(
-              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                CurvedAnimation(
-                  parent: _animationController,
-                  curve: Interval(0.1, 1.0, curve: Curves.easeOut),
-                ),
-              ),
-              child: Text(
-                "Select styles that resonate with you",
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFDCD7C9),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Expanded(
-            child: SlideTransition(
+    // Men's style-specific colors
+    final Color backgroundColor = Color(0xFF2C3E50); // Dark blue-gray
+    final Color primaryTextColor = Color(0xFFECF0F1); // Off-white
+    final Color secondaryTextColor = Color(0xFFBDC3C7); // Light gray
+    final Color accentColor = Color(0xFF3498DB); // Bright blue
+
+    return Container(
+      decoration: BoxDecoration(
+        // Gradient background for men's page
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [backgroundColor, Color(0xFF34495E)],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SlideTransition(
               position: Tween<Offset>(
-                begin: Offset(0, 0.3),
+                begin: Offset(0.4, 0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: _animationController,
+                curve: Curves.easeOutQuint,
+              )),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Text(
+                  "Men's Style Preferences",
+                  style: GoogleFonts.montserrat(
+                    // Changed font to Montserrat
+                    fontSize: 28, // Larger font size
+                    fontWeight: FontWeight.bold,
+                    color: primaryTextColor,
+                    letterSpacing: 1.2, // Added letter spacing
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SlideTransition(
+              position: Tween<Offset>(
+                begin: Offset(0.6, 0),
                 end: Offset.zero,
               ).animate(
                 CurvedAnimation(
                   parent: _animationController,
-                  curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+                  curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
                 ),
               ),
               child: FadeTransition(
                 opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
                   CurvedAnimation(
                     parent: _animationController,
-                    curve: Interval(0.2, 1.0, curve: Curves.easeOut),
+                    curve: Interval(0.1, 1.0, curve: Curves.easeOut),
                   ),
                 ),
-                child: ListView.builder(
-                  itemCount: menStyles.length,
-                  itemBuilder: (context, index) {
-                    final style = menStyles[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            style["category"],
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFDCD7C9),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 8,
-                            children: (style["subcategories"] as List<String>)
-                                .map((subcategory) => Chip(
-                                      label: Text(
-                                        subcategory,
-                                        style: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFFDCD7C9),
-                                        ),
-                                      ),
-                                      backgroundColor: Colors.grey[200],
-                                    ))
-                                .toList(),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                child: Text(
+                  "Select styles that resonate with you",
+                  style: GoogleFonts.roboto(
+                    // Changed font to Roboto
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: secondaryTextColor,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Expanded(
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0, 0.3),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: _animationController,
+                    curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+                  ),
+                ),
+                child: FadeTransition(
+                  opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: _animationController,
+                      curve: Interval(0.2, 1.0, curve: Curves.easeOut),
+                    ),
+                  ),
+                  child: ListView.builder(
+                    itemCount: menStyles.length,
+                    itemBuilder: (context, index) {
+                      final style = menStyles[index];
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 16),
+                        padding: EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: backgroundColor.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: accentColor.withOpacity(0.3), width: 1),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              style["category"],
+                              style: GoogleFonts.montserrat(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: primaryTextColor,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: (style["subcategories"] as List<String>)
+                                  .map((subcategory) => Chip(
+                                        label: Text(
+                                          subcategory,
+                                          style: GoogleFonts.roboto(
+                                            fontWeight: FontWeight.w500,
+                                            color: backgroundColor,
+                                          ),
+                                        ),
+                                        backgroundColor:
+                                            accentColor.withOpacity(0.8),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -564,7 +609,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final List<Map<String, dynamic>> womenStyles = [
       {
         "category": "Soft & Cute",
-        "subcategories": ["soft girl", "coquette", "pastel"],
+        "subcategories": ["soft girl", "pastel fits", "cozy core"],
       },
       {
         "category": "Trendy & Edgy",
@@ -584,120 +629,158 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       },
     ];
 
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SlideTransition(
-            position: Tween<Offset>(
-              begin: Offset(0.4, 0),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(
-              parent: _animationController,
-              curve: Curves.easeOutQuint,
-            )),
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: Text(
-                "Women's Style Preferences",
-                style: GoogleFonts.poppins(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFDCD7C9),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SlideTransition(
-            position: Tween<Offset>(
-              begin: Offset(0.6, 0),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(
-                parent: _animationController,
-                curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
-              ),
-            ),
-            child: FadeTransition(
-              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                CurvedAnimation(
-                  parent: _animationController,
-                  curve: Interval(0.1, 1.0, curve: Curves.easeOut),
-                ),
-              ),
-              child: Text(
-                "Select styles that resonate with you",
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFDCD7C9),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Expanded(
-            child: SlideTransition(
+    // Women's style-specific colors
+    final Color backgroundColor = Color(0xFFF2F1ED); // Soft pink background
+    final Color primaryTextColor = Color(0xFF9D174D); // Deep pink
+    final Color secondaryTextColor = Color(0xFFBE185D); // Medium pink
+    final Color accentColor = Color(0xFFEC4899); // Bright pink
+
+    return Container(
+      decoration: BoxDecoration(
+        // Gradient background for women's page
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [backgroundColor, Color(0xFFFCE7F3)],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SlideTransition(
               position: Tween<Offset>(
-                begin: Offset(0, 0.3),
+                begin: Offset(0.4, 0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: _animationController,
+                curve: Curves.easeOutQuint,
+              )),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Text(
+                  "Women's Style Preferences",
+                  style: GoogleFonts.playfairDisplay(
+                    // Elegant serif font
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: primaryTextColor,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SlideTransition(
+              position: Tween<Offset>(
+                begin: Offset(0.6, 0),
                 end: Offset.zero,
               ).animate(
                 CurvedAnimation(
                   parent: _animationController,
-                  curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+                  curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
                 ),
               ),
               child: FadeTransition(
                 opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
                   CurvedAnimation(
                     parent: _animationController,
-                    curve: Interval(0.2, 1.0, curve: Curves.easeOut),
+                    curve: Interval(0.1, 1.0, curve: Curves.easeOut),
                   ),
                 ),
-                child: ListView.builder(
-                  itemCount: womenStyles.length,
-                  itemBuilder: (context, index) {
-                    final style = womenStyles[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            style["category"],
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFDCD7C9),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 8,
-                            children: (style["subcategories"] as List<String>)
-                                .map((subcategory) => Chip(
-                                      label: Text(
-                                        subcategory,
-                                        style: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFFDCD7C9),
-                                        ),
-                                      ),
-                                      backgroundColor: Colors.grey[200],
-                                    ))
-                                .toList(),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                child: Text(
+                  "Choose styles that speak to you",
+                  style: GoogleFonts.lato(
+                    // Clean sans-serif font
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: secondaryTextColor,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Expanded(
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0, 0.3),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: _animationController,
+                    curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+                  ),
+                ),
+                child: FadeTransition(
+                  opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: _animationController,
+                      curve: Interval(0.2, 1.0, curve: Curves.easeOut),
+                    ),
+                  ),
+                  child: ListView.builder(
+                    itemCount: womenStyles.length,
+                    itemBuilder: (context, index) {
+                      final style = womenStyles[index];
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 16),
+                        padding: EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accentColor.withOpacity(0.2),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              style["category"],
+                              style: GoogleFonts.playfairDisplay(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: primaryTextColor,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: (style["subcategories"] as List<String>)
+                                  .map((subcategory) => Chip(
+                                        label: Text(
+                                          subcategory,
+                                          style: GoogleFonts.lato(
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        backgroundColor: accentColor,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
+                                      ))
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -761,7 +844,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             onTap: () {
               setState(() {
                 selectedFashionPreference = "Women";
-                _colorIndex = 4; // Jump to index 4 (black) for slide 4
+                _colorIndex = 4; // Jump to index 4 for slide 4
                 _nextLargerCardColor = _colorSequence[_colorIndex];
                 _largerCardColor = _nextLargerCardColor;
                 _nextSmallerCardColor = _smallerCardColorSequence[4];
@@ -777,7 +860,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             onTap: () {
               setState(() {
                 selectedFashionPreference = "Men";
-                _colorIndex = 4; // Jump to index 4 (black) for slide 4
+                _colorIndex = 4; // Jump to index 4 for slide 4
                 _nextLargerCardColor = _colorSequence[_colorIndex];
                 _largerCardColor = _nextLargerCardColor;
                 _nextSmallerCardColor = _smallerCardColorSequence[4];
@@ -833,7 +916,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.black,
+          color: Color(0xFFF6DCDA),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -937,7 +1020,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFF2F1ED),
+                  color: Color.fromARGB(255, 255, 255, 255),
                 ),
               ),
             ),
@@ -965,7 +1048,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFF2F1ED),
+                  color: Color.fromARGB(255, 255, 255, 255),
                 ),
               ),
             ),
@@ -1328,98 +1411,132 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _buildCompletionPage() {
-    return GestureDetector(
-      onHorizontalDragEnd: (DragEndDetails details) {
-        // Detect swipe direction based on velocity
-        if (details.primaryVelocity != null) {
-          // Negative velocity indicates a swipe to the left (forward)
-          if (details.primaryVelocity! < -200) {
-            _navigateToProductScreen();
-          }
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SlideTransition(
-              position: Tween<Offset>(
-                begin: Offset(0, 0.3),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: _animationController,
-                curve: Curves.easeOutQuint,
-              )),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Checkmark icon
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: _animationController,
+              curve: Curves.easeOutQuint,
+            )),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color.fromARGB(255, 0, 0, 0),
+                ),
                 child: Icon(
-                  Icons.check_circle_outline,
-                  size: 80,
-                  color: Colors.green,
+                  Icons.check,
+                  color: Colors.white,
+                  size: 50,
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            SlideTransition(
-              position: Tween<Offset>(
-                begin: Offset(0, 0.4),
-                end: Offset.zero,
-              ).animate(
+          ),
+          SizedBox(height: 40),
+          // "You're all set!" text
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: _animationController,
+              curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
+            )),
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
                 CurvedAnimation(
                   parent: _animationController,
-                  curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
+                  curve: Interval(0.1, 1.0, curve: Curves.easeOut),
                 ),
               ),
-              child: FadeTransition(
-                opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                  CurvedAnimation(
-                    parent: _animationController,
-                    curve: Interval(0.1, 1.0, curve: Curves.easeOut),
-                  ),
+              child: Text(
+                "You're all set!",
+                style: GoogleFonts.poppins(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
                 ),
-                child: Text(
-                  "You're all set!",
-                  style: GoogleFonts.poppins(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF6B4F4F),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
+                textAlign: TextAlign.center,
               ),
             ),
-            const SizedBox(height: 16),
-            SlideTransition(
-              position: Tween<Offset>(
-                begin: Offset(0, 0.5),
-                end: Offset.zero,
-              ).animate(
+          ),
+          SizedBox(height: 20),
+          // Welcome message
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: _animationController,
+              curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+            )),
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
                 CurvedAnimation(
                   parent: _animationController,
-                  curve: Interval(0.2, 1.0, curve: Curves.easeOutQuint),
+                  curve: Interval(0.2, 1.0, curve: Curves.easeOut),
                 ),
               ),
-              child: FadeTransition(
-                opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                  CurvedAnimation(
-                    parent: _animationController,
-                    curve: Interval(0.2, 1.0, curve: Curves.easeOut),
+              child: Text(
+                "Welcome to Drobb! Your fashion journey begins now.",
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  color: Colors.black54,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+          // Add space before the button
+          SizedBox(height: 60),
+          // Get Started Button
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0, 0.3),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: _animationController,
+              curve: Interval(0.3, 1.0, curve: Curves.easeOutQuint),
+            )),
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                CurvedAnimation(
+                  parent: _animationController,
+                  curve: Interval(0.3, 1.0, curve: Curves.easeOut),
+                ),
+              ),
+              child: ElevatedButton(
+                onPressed: _navigateToProductScreen,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF52130C),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
                   ),
+                  elevation: 5,
                 ),
                 child: Text(
-                  "Swipe to discover your perfect style",
+                  "Get Started",
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF6B4F4F),
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

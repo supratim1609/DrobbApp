@@ -113,10 +113,10 @@ class SavedProductsScreen extends StatelessWidget {
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.7,
+                crossAxisCount: 3,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.6,
               ),
               itemCount: productImages.length,
               itemBuilder: (context, index) {
@@ -163,7 +163,7 @@ class ExploreScreen extends StatelessWidget {
             labelColor: Colors.black,
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.black,
-            tabs: [Tab(text: 'Trending'), Tab(text: 'Brands')],
+            tabs: [Tab(text: 'For you'), Tab(text: 'Brands')],
           ),
         ),
         body: TabBarView(
