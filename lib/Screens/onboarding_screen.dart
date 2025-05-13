@@ -27,7 +27,9 @@ class CustomPageViewScrollPhysics extends ScrollPhysics {
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
-    if (currentPage == 3 && !allowSwipeForward && offset < 0) {
+    if ((currentPage == 3 || currentPage == 4) &&
+        !allowSwipeForward &&
+        offset < 0) {
       onRestrictedSwipe();
       return 0.0;
     }
@@ -36,7 +38,9 @@ class CustomPageViewScrollPhysics extends ScrollPhysics {
 
   @override
   double applyBoundaryConditions(ScrollMetrics position, double value) {
-    if (currentPage == 3 && !allowSwipeForward && value > position.pixels) {
+    if ((currentPage == 3 || currentPage == 4) &&
+        !allowSwipeForward &&
+        value > position.pixels) {
       onRestrictedSwipe();
       return value - position.pixels;
     }
@@ -46,7 +50,9 @@ class CustomPageViewScrollPhysics extends ScrollPhysics {
   @override
   Simulation? createBallisticSimulation(
       ScrollMetrics position, double velocity) {
-    if (currentPage == 3 && !allowSwipeForward && velocity > 0) {
+    if ((currentPage == 3 || currentPage == 4) &&
+        !allowSwipeForward &&
+        velocity > 0) {
       onRestrictedSwipe();
       return null;
     }
@@ -65,59 +71,107 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   int _currentPage = 0;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _otpController =
-      TextEditingController(); // Controller for OTP input
+  final TextEditingController _otpController = TextEditingController();
 
-  // State variable to toggle OTP panel visibility
   bool showOtpPanel = false;
-
-  // Track the selected fashion preference
   String? selectedFashionPreference;
 
-  // Animation controller for enhanced transitions of smaller card
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
-  // Animation controller for larger card swipe
   late AnimationController _largerCardAnimationController;
   late Animation<double> _largerCardAnimation;
   double _largerCardOffset = 0.0;
-  Color _largerCardColor = Color(0xFF710014); // Initial color
-  Color _nextLargerCardColor = Color(0xFF52130C); // Color for the sliding card
+  Color _largerCardColor = Color(0xFF800000);
+  Color _nextLargerCardColor = Color(0xFF800000);
   double _previousPage = 0.0;
   bool _isAnimatingLargerCard = false;
 
-  // Color sequence for larger card
   final List<Color> _colorSequence = [
-    Color(0xFF52130C), // Slide 0: Let's make this official
-    Color(0xFFF2F1ED), // Slide 1: Name
-    Color(0xFF411528), // Slide 2: Phone
-    Color(0xFFF6DCDA), // Slide 3: Welcome
-    Color(0xFFCEA3A6), // Slide 4: Style Preferences
-    Color(0xFFE6DDA9), // Slide 5: Completion
+    Color(0xFF800000), // Slide 0: Let's make this official
+    Color(0xFF800000), // Slide 1: Name
+    Color(0xFF800000), // Slide 2: Phone
+    Color(0xFF800000), // Slide 3: DOB
+    Color(0xFF800000), // Slide 4: Welcome
+    Color(0xFF800000), // Slide 5: Style Preferences
+    Color(0xFF800000), // Slide 6: Completion
   ];
-  int _colorIndex = -1; // Start at -1 so first swipe sets it to 0
+  int _colorIndex = -1;
 
-  // Color sequence for smaller card
   final List<Color> _smallerCardColorSequence = [
-    Color(0xFFF2F1ED), // Slide 0: Let's make this official
-    Color(0xFF411528), // Slide 1: Name
-    Color(0xFFF2F1ED), // Slide 2: Phone
-    Color(0xFFF2F1ED), // Slide 3: Welcome
-    Color(0xFFF2F1ED), // Slide 4: Style Preferences
-    Color(0xFFF2F1ED), // Slide 5: Completion
+    Color(0xFFFAF1E6), // Slide 0: Let's make this official
+    Color(0xFFFAF1E6), // Slide 1: Name
+    Color(0xFFFAF1E6), // Slide 2: Phone
+    Color(0xFFFAF1E6), // Slide 3: DOB
+    Color(0xFFFAF1E6), // Slide 4: Welcome
+    Color(0xFFFAF1E6), // Slide 5: Style Preferences
+    Color(0xFFFAF1E6), // Slide 6: Completion
   ];
-  Color _smallerCardColor = Color(0xFFF2F1ED); // Initial color for smaller card
-  Color _nextSmallerCardColor =
-      Color(0xFFF2F1ED); // Color for the next smaller card
+  Color _smallerCardColor = Color(0xFFFAF1E6);
+  Color _nextSmallerCardColor = Color(0xFFFAF1E6);
 
-  // Flag to prevent multiple transitions
   bool _isNavigating = false;
+
+  // DOB state variables
+  int? selectedDay;
+  int? selectedMonth;
+  int? selectedYear;
+  final List<int> days = List.generate(31, (index) => index + 1);
+  final List<int> months = List.generate(12, (index) => index + 1);
+  final List<int> years =
+      List.generate(46, (index) => 2025 - index); // 2025 to 1980
+  late List<DropdownMenuItem<int>> dayItems;
+  late List<DropdownMenuItem<int>> monthItems;
+  late List<DropdownMenuItem<int>> yearItems;
+
+  // Flag to determine if DOB is complete
+  bool get _isDOBComplete =>
+      selectedDay != null && selectedMonth != null && selectedYear != null;
 
   @override
   void initState() {
     super.initState();
-    // Animation for smaller card transitions
+
+    // Precompute dropdown items
+    dayItems = days.map((day) {
+      return DropdownMenuItem<int>(
+        value: day,
+        child: Text(
+          day.toString().padLeft(2, '0'),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF000000),
+          ),
+        ),
+      );
+    }).toList();
+
+    monthItems = months.map((month) {
+      return DropdownMenuItem<int>(
+        value: month,
+        child: Text(
+          month.toString().padLeft(2, '0'),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF000000),
+          ),
+        ),
+      );
+    }).toList();
+
+    yearItems = years.map((year) {
+      return DropdownMenuItem<int>(
+        value: year,
+        child: Text(
+          year.toString(),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF000000),
+          ),
+        ),
+      );
+    }).toList();
+
     _animationController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 600),
@@ -130,7 +184,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
     _animationController.forward();
 
-    // Animation for larger card swipe
     _largerCardAnimationController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 300),
@@ -142,12 +195,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
     );
 
-    // Listener for smaller card animation reset
     _pageController.addListener(() {
       if (_pageController.page != null) {
         final currentPage = _pageController.page!;
-        // Update smaller card animation
-        if (currentPage.round() != _currentPage) {
+        // Only trigger animation when the page has fully settled
+        if (currentPage.round() != _currentPage &&
+            (currentPage - currentPage.round()).abs() < 0.01) {
           _animationController.reset();
           _animationController.forward();
         }
@@ -182,28 +235,38 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
+  void _showDOBRequiredSnackBar() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Please select your date of birth to proceed.',
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFDCD7C9),
+          ),
+        ),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
   void _handlePageChange(int page) {
-    if (_isAnimatingLargerCard) return; // Prevent multiple animations
+    if (_isAnimatingLargerCard) return;
 
     setState(() {
       _isAnimatingLargerCard = true;
       _currentPage = page;
 
-      // Determine swipe direction for larger card
       final isSwipingForward = page > _previousPage;
       _largerCardOffset = isSwipingForward
-          ? -MediaQuery.of(context).size.width // Slide in from left
-          : MediaQuery.of(context).size.width; // Slide in from right
+          ? -MediaQuery.of(context).size.width
+          : MediaQuery.of(context).size.width;
 
-      // Update to the next color in the sequence for larger card
-      _colorIndex = page; // Use page directly to match slide index
+      _colorIndex = page;
       _nextLargerCardColor = _colorSequence[_colorIndex];
-
-      // Update to the next color in the sequence for smaller card
       _nextSmallerCardColor = _smallerCardColorSequence[page];
     });
 
-    // Start the larger card animation (and smaller card color change)
     _largerCardAnimationController.reset();
     _largerCardAnimationController.forward().then((_) {
       setState(() {
@@ -216,33 +279,28 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   void _navigateToProductScreen() {
-    if (_isNavigating) return; // Prevent multiple navigations
-
+    if (_isNavigating) return;
     setState(() {
       _isNavigating = true;
     });
 
-    // Use pushReplacement to replace the current screen with the main screen
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
             SwipeableProductScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // Create a smooth slide transition from right to left
           var begin = Offset(1.0, 0.0);
           var end = Offset.zero;
-          var curve = Curves.easeOutQuint; // Use a smoother curve
+          var curve = Curves.easeInOut;
           var tween =
               Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-
           return SlideTransition(
             position: animation.drive(tween),
             child: child,
           );
         },
-        transitionDuration:
-            Duration(milliseconds: 500), // Slightly longer for smoother effect
+        transitionDuration: Duration(milliseconds: 500),
       ),
     );
   }
@@ -253,10 +311,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       backgroundColor: Color(0xFFFFFFF1),
       body: Stack(
         children: [
-          // Larger background card with animation
           Stack(
             children: [
-              // Background layer (current color)
               Positioned.fill(
                 child: Card(
                   elevation: 4,
@@ -274,7 +330,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   ),
                 ),
               ),
-              // Sliding layer (next color)
               AnimatedBuilder(
                 animation: _largerCardAnimationController,
                 builder: (context, child) {
@@ -305,10 +360,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
             ],
           ),
-          // Column with progress bar and PageView for the smaller card
           SafeArea(
-            bottom:
-                false, // Ignore bottom padding to allow the smaller card to touch the bottom
+            bottom: false,
             child: Column(
               children: [
                 Padding(
@@ -316,7 +369,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       horizontal: 24.0, vertical: 16.0),
                   child: Row(
                     children: List.generate(
-                      6, // Updated to 6 pages
+                      7,
                       (index) => Expanded(
                         child: AnimatedContainer(
                           duration: Duration(milliseconds: 500),
@@ -337,36 +390,34 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   child: PageView.builder(
                     controller: _pageController,
                     physics: CustomPageViewScrollPhysics(
-                      allowSwipeForward: selectedFashionPreference != null,
+                      allowSwipeForward: _currentPage == 3
+                          ? _isDOBComplete
+                          : (selectedFashionPreference != null),
                       currentPage: _currentPage,
-                      onRestrictedSwipe: _showSelectionRequiredSnackBar,
+                      onRestrictedSwipe: _currentPage == 3
+                          ? _showDOBRequiredSnackBar
+                          : _showSelectionRequiredSnackBar,
                       parent: BouncingScrollPhysics(),
                     ),
-                    itemCount: 6, // Updated to 6 pages
+                    itemCount: 7,
                     onPageChanged: _handlePageChange,
                     itemBuilder: (context, index) {
-                      // Calculate rotation based on page position
                       double pageOffset = 0;
                       if (_pageController.position.haveDimensions) {
                         pageOffset = index - _pageController.page!;
                       }
 
-                      // Apply rotation and bend effect
-                      final double rotationY =
-                          pageOffset * 0.3; // Controls rotation intensity
-                      final double bendFactor =
-                          pageOffset.abs() * 0.1; // Controls bend intensity
+                      final double rotationY = pageOffset * 0.3;
+                      final double bendFactor = pageOffset.abs() * 0.1;
 
                       return Column(
-                        mainAxisAlignment: MainAxisAlignment
-                            .end, // Align the smaller card to the bottom
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Transform(
                             transform: Matrix4.identity()
-                              ..setEntry(3, 2, 0.001) // Perspective effect
-                              ..rotateY(rotationY) // Horizontal rotation
-                              ..rotateZ(bendFactor *
-                                  (pageOffset < 0 ? -1 : 1)), // Bend effect
+                              ..setEntry(3, 2, 0.001)
+                              ..rotateY(rotationY)
+                              ..rotateZ(bendFactor * (pageOffset < 0 ? -1 : 1)),
                             alignment: Alignment.center,
                             child: Card(
                               elevation: 8,
@@ -374,14 +425,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 borderRadius: BorderRadius.only(
                                   topLeft: Radius.circular(16),
                                   topRight: Radius.circular(16),
-                                ), // Rounded corners at the top only
+                                ),
                               ),
                               margin: EdgeInsets.symmetric(horizontal: 40),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.only(
                                   topLeft: Radius.circular(16),
                                   topRight: Radius.circular(16),
-                                ), // Match the Card's border radius for consistent clipping
+                                ),
                                 child: AnimatedContainer(
                                   duration: Duration(milliseconds: 300),
                                   curve: Curves.easeInOut,
@@ -389,8 +440,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                       MediaQuery.of(context).size.width * 0.8,
                                   height:
                                       MediaQuery.of(context).size.height * 0.8,
-                                  color:
-                                      _smallerCardColor, // Dynamic color for smaller card
+                                  color: _smallerCardColor,
                                   child: _buildPageContent(index),
                                 ),
                               ),
@@ -419,55 +469,72 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       case 2:
         return _buildPhonePage();
       case 3:
-        return _buildWelcomePage();
+        return DOBPage(
+          selectedDay: selectedDay,
+          selectedMonth: selectedMonth,
+          selectedYear: selectedYear,
+          dayItems: dayItems,
+          monthItems: monthItems,
+          yearItems: yearItems,
+          onDayChanged: (value) => setState(() => selectedDay = value),
+          onMonthChanged: (value) => setState(() => selectedMonth = value),
+          onYearChanged: (value) => setState(() => selectedYear = value),
+          animationController: _animationController,
+          fadeAnimation: _fadeAnimation,
+        );
       case 4:
+        return _buildWelcomePage();
+      case 5:
         return selectedFashionPreference == "Men"
             ? _buildMenStylePreferencePage()
             : _buildWomenStylePreferencePage();
-      case 5:
+      case 6:
         return _buildCompletionPage();
       default:
         return Container();
     }
   }
 
+  Widget _buildDOBPage() {
+    // This method is now wrapped in a separate StatefulWidget (DOBPage) to use AutomaticKeepAliveClientMixin
+    return Container(); // Placeholder, not used directly
+  }
+
   Widget _buildMenStylePreferencePage() {
     final List<Map<String, dynamic>> menStyles = [
       {
         "category": "Soft & Chill",
-        "subcategories": ["soft boy", "pastel fits", "cozy core"],
+        "subcategories": ["soft boy", "pastel fits", "cozy core"]
       },
       {
         "category": "Trendy & Edgy",
-        "subcategories": ["streetwear", "techwear", "skater boy"],
+        "subcategories": ["streetwear", "techwear", "skater boy"]
       },
       {
         "category": "Minimal & Classic",
-        "subcategories": ["clean fit", "monochrome", "minimal wear"],
+        "subcategories": ["clean fit", "monochrome", "minimal wear"]
       },
       {
         "category": "Cultural & Occasion-Based",
-        "subcategories": ["ethnic wear", "festive fit", "collegewear"],
+        "subcategories": ["ethnic wear", "festive fit", "collegewear"]
       },
       {
         "category": "Mood-Based",
-        "subcategories": ["laid-back", "confident", "smart casual"],
+        "subcategories": ["laid-back", "confident", "smart casual"]
       },
     ];
 
-    // Men's style-specific colors
-    final Color backgroundColor = Color(0xFF2C3E50); // Dark blue-gray
-    final Color primaryTextColor = Color(0xFFECF0F1); // Off-white
-    final Color secondaryTextColor = Color(0xFFBDC3C7); // Light gray
-    final Color accentColor = Color(0xFF3498DB); // Bright blue
+    final Color backgroundColor = Color(0xFFFAF1E6);
+    final Color primaryTextColor = Color(0xFF000000);
+    final Color secondaryTextColor = Color(0xFF444444);
+    final Color accentColor = Color(0xFF000000);
 
     return Container(
       decoration: BoxDecoration(
-        // Gradient background for men's page
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [backgroundColor, Color(0xFF34495E)],
+          colors: [backgroundColor, Color(0xFFFFF5E1)],
         ),
       ),
       child: Padding(
@@ -487,12 +554,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 opacity: _fadeAnimation,
                 child: Text(
                   "Men's Style Preferences",
-                  style: GoogleFonts.montserrat(
-                    // Changed font to Montserrat
-                    fontSize: 28, // Larger font size
+                  style: GoogleFonts.poppins(
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: primaryTextColor,
-                    letterSpacing: 1.2, // Added letter spacing
+                    letterSpacing: 1.2,
                   ),
                 ),
               ),
@@ -517,8 +583,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 ),
                 child: Text(
                   "Select styles that resonate with you",
-                  style: GoogleFonts.roboto(
-                    // Changed font to Roboto
+                  style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: secondaryTextColor,
@@ -553,17 +618,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         margin: EdgeInsets.only(bottom: 16),
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: backgroundColor.withOpacity(0.7),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: accentColor.withOpacity(0.3), width: 1),
+                          color: Color(0xFFFAF1E6),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accentColor,
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               style["category"],
-                              style: GoogleFonts.montserrat(
+                              style: GoogleFonts.poppins(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: primaryTextColor,
@@ -577,7 +647,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   .map((subcategory) => Chip(
                                         label: Text(
                                           subcategory,
-                                          style: GoogleFonts.roboto(
+                                          style: GoogleFonts.poppins(
                                             fontWeight: FontWeight.w500,
                                             color: backgroundColor,
                                           ),
@@ -609,39 +679,37 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final List<Map<String, dynamic>> womenStyles = [
       {
         "category": "Soft & Cute",
-        "subcategories": ["soft girl", "pastel fits", "cozy core"],
+        "subcategories": ["soft girl", "pastel fits", "cozy core"]
       },
       {
         "category": "Trendy & Edgy",
-        "subcategories": ["y2k", "streetwear", "baddie"],
+        "subcategories": ["y2k", "streetwear", "baddie"]
       },
       {
         "category": "Minimal & Chic",
-        "subcategories": ["clean girl", "minimal", "monochrome"],
+        "subcategories": ["clean girl", "minimal", "monochrome"]
       },
       {
         "category": "Cultural & Occasion-Based",
-        "subcategories": ["ethnic", "festivewear", "collegewear"],
+        "subcategories": ["ethnic", "festivewear", "collegewear"]
       },
       {
         "category": "Mood-Based",
-        "subcategories": ["cozy", "elegant", "dopamine dressing"],
+        "subcategories": ["cozy", "elegant", "dopamine dressing"]
       },
     ];
 
-    // Women's style-specific colors
-    final Color backgroundColor = Color(0xFFF2F1ED); // Soft pink background
-    final Color primaryTextColor = Color(0xFF9D174D); // Deep pink
-    final Color secondaryTextColor = Color(0xFFBE185D); // Medium pink
-    final Color accentColor = Color(0xFFEC4899); // Bright pink
+    final Color backgroundColor = Color(0xFFFAF1E6);
+    final Color primaryTextColor = Color(0xFF000000);
+    final Color secondaryTextColor = Color(0xFF444444);
+    final Color accentColor = Color(0xFF000000);
 
     return Container(
       decoration: BoxDecoration(
-        // Gradient background for women's page
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [backgroundColor, Color(0xFFFCE7F3)],
+          colors: [backgroundColor, Color(0xFFFAF1E6)],
         ),
       ),
       child: Padding(
@@ -661,8 +729,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 opacity: _fadeAnimation,
                 child: Text(
                   "Women's Style Preferences",
-                  style: GoogleFonts.playfairDisplay(
-                    // Elegant serif font
+                  style: GoogleFonts.poppins(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: primaryTextColor,
@@ -690,12 +757,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 ),
                 child: Text(
                   "Choose styles that speak to you",
-                  style: GoogleFonts.lato(
-                    // Clean sans-serif font
+                  style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: secondaryTextColor,
-                    fontStyle: FontStyle.italic,
                   ),
                 ),
               ),
@@ -727,7 +792,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         margin: EdgeInsets.only(bottom: 16),
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Color(0xFFFAF1E6).withOpacity(0.7),
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -742,7 +807,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           children: [
                             Text(
                               style["category"],
-                              style: GoogleFonts.playfairDisplay(
+                              style: GoogleFonts.poppins(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: primaryTextColor,
@@ -756,7 +821,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   .map((subcategory) => Chip(
                                         label: Text(
                                           subcategory,
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.poppins(
                                             fontWeight: FontWeight.w500,
                                             color: Colors.white,
                                           ),
@@ -807,7 +872,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFF6DCDA),
+                  color: Color(0xFF000000),
                 ),
               ),
             ),
@@ -833,7 +898,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFF6DCDA),
+                  color: Color(0xFF000000),
                 ),
               ),
             ),
@@ -844,13 +909,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             onTap: () {
               setState(() {
                 selectedFashionPreference = "Women";
-                _colorIndex = 4; // Jump to index 4 for slide 4
+                _colorIndex = 5;
                 _nextLargerCardColor = _colorSequence[_colorIndex];
                 _largerCardColor = _nextLargerCardColor;
-                _nextSmallerCardColor = _smallerCardColorSequence[4];
+                _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
-              _pageController.jumpToPage(4);
+              _pageController.jumpToPage(5);
             },
             delay: 0.2,
           ),
@@ -860,13 +925,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             onTap: () {
               setState(() {
                 selectedFashionPreference = "Men";
-                _colorIndex = 4; // Jump to index 4 for slide 4
+                _colorIndex = 5;
                 _nextLargerCardColor = _colorSequence[_colorIndex];
                 _largerCardColor = _nextLargerCardColor;
-                _nextSmallerCardColor = _smallerCardColorSequence[4];
+                _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
-              _pageController.jumpToPage(4);
+              _pageController.jumpToPage(5);
             },
             delay: 0.3,
           ),
@@ -916,7 +981,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Color(0xFFF6DCDA),
+          color: Color(0xFF000000),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -1020,7 +1085,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color.fromARGB(255, 255, 255, 255),
+                  color: Color(0xFF000000),
                 ),
               ),
             ),
@@ -1048,7 +1113,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color.fromARGB(255, 255, 255, 255),
+                  color: Color(0xFF444444),
                 ),
               ),
             ),
@@ -1230,7 +1295,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       return;
                     }
                     setState(() {
-                      showOtpPanel = true; // Show OTP panel
+                      showOtpPanel = true;
                     });
                   },
                   style: ElevatedButton.styleFrom(
@@ -1271,7 +1336,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () {
-                    // Placeholder for Google Sign-In logic
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -1376,14 +1440,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                             );
                             return;
                           }
-                          // Proceed to the next page after OTP verification
                           _pageController.nextPage(
                             duration: Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                           );
                           setState(() {
-                            showOtpPanel = false; // Hide OTP panel
-                            _otpController.clear(); // Clear OTP input
+                            showOtpPanel = false;
+                            _otpController.clear();
                           });
                         },
                         style: ElevatedButton.styleFrom(
@@ -1416,7 +1479,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Checkmark icon
           SlideTransition(
             position: Tween<Offset>(
               begin: Offset(0, 0.3),
@@ -1443,7 +1505,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             ),
           ),
           SizedBox(height: 40),
-          // "You're all set!" text
           SlideTransition(
             position: Tween<Offset>(
               begin: Offset(0, 0.3),
@@ -1471,7 +1532,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             ),
           ),
           SizedBox(height: 20),
-          // Welcome message
           SlideTransition(
             position: Tween<Offset>(
               begin: Offset(0, 0.3),
@@ -1491,15 +1551,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 "Welcome to Drobb! Your fashion journey begins now.",
                 style: GoogleFonts.poppins(
                   fontSize: 16,
-                  color: Colors.black54,
+                  color: Color(0xFF000000),
                 ),
                 textAlign: TextAlign.center,
               ),
             ),
           ),
-          // Add space before the button
           SizedBox(height: 60),
-          // Get Started Button
           SlideTransition(
             position: Tween<Offset>(
               begin: Offset(0, 0.3),
@@ -1518,7 +1576,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               child: ElevatedButton(
                 onPressed: _navigateToProductScreen,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF52130C),
+                  backgroundColor: Color(0xFF000000),
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -1538,6 +1596,535 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
         ],
       ),
+    );
+  }
+}
+
+// Separate StatefulWidget for DOB page to use AutomaticKeepAliveClientMixin
+class DOBPage extends StatefulWidget {
+  final int? selectedDay;
+  final int? selectedMonth;
+  final int? selectedYear;
+  final List<DropdownMenuItem<int>> dayItems;
+  final List<DropdownMenuItem<int>> monthItems;
+  final List<DropdownMenuItem<int>> yearItems;
+  final ValueChanged<int?> onDayChanged;
+  final ValueChanged<int?> onMonthChanged;
+  final ValueChanged<int?> onYearChanged;
+  final AnimationController animationController;
+  final Animation<double> fadeAnimation;
+
+  const DOBPage({
+    Key? key,
+    required this.selectedDay,
+    required this.selectedMonth,
+    required this.selectedYear,
+    required this.dayItems,
+    required this.monthItems,
+    required this.yearItems,
+    required this.onDayChanged,
+    required this.onMonthChanged,
+    required this.onYearChanged,
+    required this.animationController,
+    required this.fadeAnimation,
+  }) : super(key: key);
+
+  @override
+  _DOBPageState createState() => _DOBPageState();
+}
+
+class _DOBPageState extends State<DOBPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  // Controllers for the text fields
+  final TextEditingController _dayController = TextEditingController();
+  final TextEditingController _monthController = TextEditingController();
+  final TextEditingController _yearController = TextEditingController();
+
+  // Focus nodes to manage focus state
+  final FocusNode _dayFocusNode = FocusNode();
+  final FocusNode _monthFocusNode = FocusNode();
+  final FocusNode _yearFocusNode = FocusNode();
+
+  // GlobalKeys to get the position of the TextFields and Stack
+  final GlobalKey _dayFieldKey = GlobalKey();
+  final GlobalKey _monthFieldKey = GlobalKey();
+  final GlobalKey _yearFieldKey = GlobalKey();
+  final GlobalKey _stackKey = GlobalKey(); // Key for the Stack
+
+  // Track which dropdown is visible
+  bool _showDayDropdown = false;
+  bool _showMonthDropdown = false;
+  bool _showYearDropdown = false;
+
+  // Filtered lists for dropdowns
+  List<DropdownMenuItem<int>> _filteredDayItems = [];
+  List<DropdownMenuItem<int>> _filteredMonthItems = [];
+  List<DropdownMenuItem<int>> _filteredYearItems = [];
+
+  // Position and size of the TextFields relative to the Stack
+  double _dayFieldTop = 0.0;
+  double _monthFieldTop = 0.0;
+  double _yearFieldTop = 0.0;
+  double _dayFieldLeft = 0.0;
+  double _monthFieldLeft = 0.0;
+  double _yearFieldLeft = 0.0;
+  double _fieldHeight = 0.0;
+  double _fieldWidth = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize controllers with selected values
+    if (widget.selectedDay != null) {
+      _dayController.text = widget.selectedDay.toString().padLeft(2, '0');
+    }
+    if (widget.selectedMonth != null) {
+      _monthController.text = widget.selectedMonth.toString().padLeft(2, '0');
+    }
+    if (widget.selectedYear != null) {
+      _yearController.text = widget.selectedYear.toString();
+    }
+
+    // Initialize filtered lists
+    _filteredDayItems = widget.dayItems;
+    _filteredMonthItems = widget.monthItems;
+    _filteredYearItems = widget.yearItems;
+
+    // Add listeners to focus nodes to show/hide dropdowns
+    _dayFocusNode.addListener(() {
+      setState(() {
+        _showDayDropdown = _dayFocusNode.hasFocus;
+        _showMonthDropdown = false;
+        _showYearDropdown = false;
+        if (_showDayDropdown) {
+          _updateFieldPositions();
+          _filterDayItems();
+        }
+      });
+    });
+    _monthFocusNode.addListener(() {
+      setState(() {
+        _showMonthDropdown = _monthFocusNode.hasFocus;
+        _showDayDropdown = false;
+        _showYearDropdown = false;
+        if (_showMonthDropdown) {
+          _updateFieldPositions();
+          _filterMonthItems();
+        }
+      });
+    });
+    _yearFocusNode.addListener(() {
+      setState(() {
+        _showYearDropdown = _yearFocusNode.hasFocus;
+        _showDayDropdown = false;
+        _showMonthDropdown = false;
+        if (_showYearDropdown) {
+          _updateFieldPositions();
+          _filterYearItems();
+        }
+      });
+    });
+
+    // Add listeners to controllers to update selected values and filter dropdowns
+    _dayController.addListener(() {
+      final value = _dayController.text.isNotEmpty
+          ? int.tryParse(_dayController.text)
+          : null;
+      if (value != widget.selectedDay) {
+        widget.onDayChanged(value);
+      }
+      if (_showDayDropdown) {
+        _filterDayItems();
+      }
+    });
+    _monthController.addListener(() {
+      final value = _monthController.text.isNotEmpty
+          ? int.tryParse(_monthController.text)
+          : null;
+      if (value != widget.selectedMonth) {
+        widget.onMonthChanged(value);
+      }
+      if (_showMonthDropdown) {
+        _filterMonthItems();
+      }
+    });
+    _yearController.addListener(() {
+      final value = _yearController.text.isNotEmpty
+          ? int.tryParse(_yearController.text)
+          : null;
+      if (value != widget.selectedYear) {
+        widget.onYearChanged(value);
+      }
+      if (_showYearDropdown) {
+        _filterYearItems();
+      }
+    });
+  }
+
+  void _updateFieldPositions() {
+    // Get the position of the Stack
+    final stackRenderBox =
+        _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    Offset stackPosition = Offset.zero;
+    if (stackRenderBox != null) {
+      stackPosition = stackRenderBox.localToGlobal(Offset.zero);
+    }
+
+    // Get the position and size of the day field
+    final dayRenderBox =
+        _dayFieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (dayRenderBox != null) {
+      final dayPosition = dayRenderBox.localToGlobal(Offset.zero);
+      _dayFieldTop = dayPosition.dy - stackPosition.dy;
+      _dayFieldLeft = dayPosition.dx - stackPosition.dx;
+      _fieldHeight = dayRenderBox.size.height;
+      _fieldWidth = dayRenderBox.size.width;
+    }
+
+    // Get the position of the month field
+    final monthRenderBox =
+        _monthFieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (monthRenderBox != null) {
+      final monthPosition = monthRenderBox.localToGlobal(Offset.zero);
+      _monthFieldTop = monthPosition.dy - stackPosition.dy;
+      _monthFieldLeft = monthPosition.dx - stackPosition.dx;
+    }
+
+    // Get the position of the year field
+    final yearRenderBox =
+        _yearFieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (yearRenderBox != null) {
+      final yearPosition = yearRenderBox.localToGlobal(Offset.zero);
+      _yearFieldTop = yearPosition.dy - stackPosition.dy;
+      _yearFieldLeft = yearPosition.dx - stackPosition.dx;
+    }
+  }
+
+  void _filterDayItems() {
+    final query = _dayController.text.toLowerCase();
+    setState(() {
+      if (query.isEmpty) {
+        _filteredDayItems = widget.dayItems;
+      } else {
+        _filteredDayItems = widget.dayItems.where((item) {
+          final value = item.value.toString().padLeft(2, '0');
+          return value.contains(query);
+        }).toList();
+      }
+    });
+  }
+
+  void _filterMonthItems() {
+    final query = _monthController.text.toLowerCase();
+    setState(() {
+      if (query.isEmpty) {
+        _filteredMonthItems = widget.monthItems;
+      } else {
+        _filteredMonthItems = widget.monthItems.where((item) {
+          final value = item.value.toString().padLeft(2, '0');
+          return value.contains(query);
+        }).toList();
+      }
+    });
+  }
+
+  void _filterYearItems() {
+    final query = _yearController.text.toLowerCase();
+    setState(() {
+      if (query.isEmpty) {
+        _filteredYearItems = widget.yearItems;
+      } else {
+        _filteredYearItems = widget.yearItems.where((item) {
+          final value = item.value.toString();
+          return value.contains(query);
+        }).toList();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _dayController.dispose();
+    _monthController.dispose();
+    _yearController.dispose();
+    _dayFocusNode.dispose();
+    _monthFocusNode.dispose();
+    _yearFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // Required for AutomaticKeepAliveClientMixin
+
+    return Stack(
+      key: _stackKey, // Assign the GlobalKey to the Stack
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0.4, 0),
+                  end: Offset.zero,
+                ).animate(CurvedAnimation(
+                  parent: widget.animationController,
+                  curve: Curves.easeOutQuint,
+                )),
+                child: FadeTransition(
+                  opacity: widget.fadeAnimation,
+                  child: Text(
+                    'Date of Birth',
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF000000),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0.6, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: widget.animationController,
+                    curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
+                  ),
+                ),
+                child: FadeTransition(
+                  opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: widget.animationController,
+                      curve: Interval(0.1, 1.0, curve: Curves.easeOut),
+                    ),
+                  ),
+                  child: Text(
+                    "Please enter your date of birth (DD/MM/YYYY)",
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF000000),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Day Input Field
+                  Expanded(
+                    child: TextField(
+                      key: _dayFieldKey,
+                      controller: _dayController,
+                      focusNode: _dayFocusNode,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: "DD",
+                        hintStyle: GoogleFonts.poppins(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.black, width: 2),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF000000),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  // Month Input Field
+                  Expanded(
+                    child: TextField(
+                      key: _monthFieldKey,
+                      controller: _monthController,
+                      focusNode: _monthFocusNode,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: "MM",
+                        hintStyle: GoogleFonts.poppins(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.black, width: 2),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF000000),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  // Year Input Field
+                  Expanded(
+                    child: TextField(
+                      key: _yearFieldKey,
+                      controller: _yearController,
+                      focusNode: _yearFocusNode,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: "YYYY",
+                        hintStyle: GoogleFonts.poppins(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.black, width: 2),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF000000),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        // Day Dropdown
+        if (_showDayDropdown && _filteredDayItems.isNotEmpty)
+          Positioned(
+            top: _dayFieldTop +
+                _fieldHeight +
+                8, // Position just below the TextField
+            left: _dayFieldLeft,
+            width: _fieldWidth, // Match the width of the TextField
+            child: Material(
+              elevation: 4,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Color(0xFFFFF5E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: _filteredDayItems.length,
+                  itemBuilder: (context, index) {
+                    final item = _filteredDayItems[index];
+                    return ListTile(
+                      title: Center(child: item.child),
+                      onTap: () {
+                        _dayController.text =
+                            item.value.toString().padLeft(2, '0');
+                        widget.onDayChanged(item.value);
+                        _dayFocusNode.unfocus();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        // Month Dropdown
+        if (_showMonthDropdown && _filteredMonthItems.isNotEmpty)
+          Positioned(
+            top: _monthFieldTop + _fieldHeight + 8,
+            left: _monthFieldLeft,
+            width: _fieldWidth,
+            child: Material(
+              elevation: 4,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Color(0xFFFFF5E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: _filteredMonthItems.length,
+                  itemBuilder: (context, index) {
+                    final item = _filteredMonthItems[index];
+                    return ListTile(
+                      title: Center(child: item.child),
+                      onTap: () {
+                        _monthController.text =
+                            item.value.toString().padLeft(2, '0');
+                        widget.onMonthChanged(item.value);
+                        _monthFocusNode.unfocus();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        // Year Dropdown
+        if (_showYearDropdown && _filteredYearItems.isNotEmpty)
+          Positioned(
+            top: _yearFieldTop + _fieldHeight + 8,
+            left: _yearFieldLeft,
+            width: _fieldWidth,
+            child: Material(
+              elevation: 4,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Color(0xFFFFF5E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: _filteredYearItems.length,
+                  itemBuilder: (context, index) {
+                    final item = _filteredYearItems[index];
+                    return ListTile(
+                      title: Center(child: item.child),
+                      onTap: () {
+                        _yearController.text = item.value.toString();
+                        widget.onYearChanged(item.value);
+                        _yearFocusNode.unfocus();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
