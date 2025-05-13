@@ -43,7 +43,7 @@ class CartScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () {},
-            child: const Text('FAQs', style: TextStyle(color: Colors.blue)),
+            child: const Text('FAQs', style: TextStyle(color: Colors.black)),
           ),
         ],
       ),
@@ -74,6 +74,8 @@ class CartScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     elevation: 2,
+                    color: Color(
+                        0xFFFAF1E6), // Changed from default white to FAF1E6
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: Row(

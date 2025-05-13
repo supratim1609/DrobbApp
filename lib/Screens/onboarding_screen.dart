@@ -428,20 +428,40 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 ),
                               ),
                               margin: EdgeInsets.symmetric(horizontal: 40),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(16),
-                                  topRight: Radius.circular(16),
+                              // Add soft shadow to the smaller card
+                              shadowColor: Colors
+                                  .transparent, // Disable default elevation shadow
+                              surfaceTintColor:
+                                  Colors.transparent, // Prevent tint overlay
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    topRight: Radius.circular(16),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color.fromRGBO(0, 0, 0, 0.1),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 24,
+                                    ),
+                                  ],
                                 ),
-                                child: AnimatedContainer(
-                                  duration: Duration(milliseconds: 300),
-                                  curve: Curves.easeInOut,
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.8,
-                                  height:
-                                      MediaQuery.of(context).size.height * 0.8,
-                                  color: _smallerCardColor,
-                                  child: _buildPageContent(index),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    topRight: Radius.circular(16),
+                                  ),
+                                  child: AnimatedContainer(
+                                    duration: Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                    width: MediaQuery.of(context).size.width *
+                                        0.85,
+                                    height: MediaQuery.of(context).size.height *
+                                        0.65,
+                                    color: _smallerCardColor,
+                                    child: _buildPageContent(index),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1494,11 +1514,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 height: 80,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color.fromARGB(255, 0, 0, 0),
+                  color: const Color(0xFF800000),
                 ),
                 child: Icon(
                   Icons.check,
-                  color: Colors.white,
+                  color: Colors.black,
                   size: 50,
                 ),
               ),
@@ -1576,8 +1596,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               child: ElevatedButton(
                 onPressed: _navigateToProductScreen,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF000000),
-                  foregroundColor: Colors.white,
+                  backgroundColor: Color(0xFF800000),
+                  foregroundColor: Colors.black,
                   padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),

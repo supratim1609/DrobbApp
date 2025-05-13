@@ -63,7 +63,12 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
   }
 }
 
-class SavedProductsScreen extends StatelessWidget {
+class SavedProductsScreen extends StatefulWidget {
+  @override
+  _SavedProductsScreenState createState() => _SavedProductsScreenState();
+}
+
+class _SavedProductsScreenState extends State<SavedProductsScreen> {
   final List<String> productImages = [
     'assets/images/12.jpg',
     'assets/images/13.jpg',
@@ -72,6 +77,9 @@ class SavedProductsScreen extends StatelessWidget {
     'assets/images/16.jpg',
     'assets/images/17.jpg',
   ];
+
+  String _selectedFilter = 'All'; // Default filter option
+  final List<String> _filterOptions = ['All', 'Brand', 'Price', 'Product'];
 
   @override
   Widget build(BuildContext context) {
@@ -97,16 +105,38 @@ class SavedProductsScreen extends StatelessWidget {
         ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                FilterChip(label: Text('Brand'), onSelected: (value) {}),
-                FilterChip(label: Text('Price'), onSelected: (value) {}),
-                FilterChip(label: Text('Product'), onSelected: (value) {}),
-              ],
+            padding: const EdgeInsets.only(left: 16, top: 8, bottom: 16),
+            child: DropdownButton<String>(
+              value: _selectedFilter,
+              icon: const Icon(Icons.arrow_drop_down),
+              elevation: 16,
+              style: const TextStyle(color: Colors.black),
+              underline: Container(
+                height: 2,
+                color: Color(0xFFC6AC8F),
+              ),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedFilter = newValue!;
+                });
+              },
+              items:
+                  _filterOptions.map<DropdownMenuItem<String>>((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                    ),
+                  ),
+                );
+              }).toList(),
+              hint: Text('Filters'),
             ),
           ),
           Expanded(
@@ -142,12 +172,12 @@ class SavedProductsScreen extends StatelessWidget {
 
 class ExploreScreen extends StatelessWidget {
   final List<Map<String, String>> wishlists = [
-    {'image': 'assets/images/011.jpg', 'title': 'Trending'},
-    {'image': 'assets/images/012.jpg', 'title': 'Popular @ NYU'},
-    {'image': 'assets/images/27.jpg', 'title': 'Popular @ UT'},
-    {'image': 'assets/images/26.jpg', 'title': 'Popular @ ASU'},
-    {'image': 'assets/images/25.jpg', 'title': 'Popular @ Barnard'},
-    {'image': 'assets/images/24.jpg', 'title': 'Popular @ Auburn'},
+    {'image': 'assets/images/011.jpg', 'title': 'SnapBack'},
+    {'image': 'assets/images/012.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/27.jpg', 'title': 'SnapBack'},
+    {'image': 'assets/images/26.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/25.jpg', 'title': 'SnapBack'},
+    {'image': 'assets/images/24.jpg', 'title': 'Binaf'},
   ];
 
   @override
@@ -188,10 +218,10 @@ class ExploreScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                      crossAxisCount: 3,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: 1.5,
+                      childAspectRatio: 0.8,
                     ),
                     itemCount: wishlists.length,
                     itemBuilder: (context, index) {
@@ -238,10 +268,39 @@ class ExploreScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Center(
-              child: Text(
-                'Brands page coming soon!',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.6,
+                ),
+                itemCount: 6, // Show 6 brand images
+                itemBuilder: (context, index) {
+                  // Use a list of brand images
+                  final List<String> brandImages = [
+                    'assets/images/12.jpg',
+                    'assets/images/13.jpg',
+                    'assets/images/14.jpg',
+                    'assets/images/15.jpg',
+                    'assets/images/16.jpg',
+                    'assets/images/17.jpg',
+                  ];
+
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      brandImages[index],
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.image_not_supported, size: 40),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -330,7 +389,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.grey[200],
+                          color: Color(0xFFFAF1E6),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -408,7 +467,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        tileColor: Colors.grey[100],
+        tileColor: Color(0xFFFAF1E6), // Changed from Colors.grey[100]
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
     );
@@ -713,7 +772,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.undo, color: Color(0xFF947268)),
+                    icon: Icon(Icons.undo, color: Color(0xFF800000)),
                     onPressed: _undoLastRejection,
                   ),
                   Expanded(
@@ -723,9 +782,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             .black, // Add this line to set the cursor color to black
                         decoration: InputDecoration(
                           hintText: 'Looking for something specific?',
-                          hintStyle: TextStyle(color: Color(0xFF947268)),
+                          hintStyle: TextStyle(color: Color(0xFF000000)),
                           prefixIcon:
-                              Icon(Icons.search, color: Color(0xFF947268)),
+                              Icon(Icons.search, color: Color(0xFF8000000)),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(30),
                             borderSide: BorderSide.none,
@@ -743,7 +802,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       style: GoogleFonts.playfairDisplay(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
-                        color: Color(0xFF947268),
+                        color: Color(0xFF800000),
                       ),
                     ),
                   ),
@@ -1009,7 +1068,7 @@ class CartScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Color(0xFFFFFFF1), // Changed from white to FFFAE3
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFFAF1E6),
         elevation: 0,
         centerTitle: true,
         title: const Text(
@@ -1052,6 +1111,7 @@ class CartScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     elevation: 2,
+                    color: Color(0xFFFAF1E6), // Add card color
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: Row(
@@ -1159,7 +1219,7 @@ class CartScreen extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: Colors.grey[200],
+            color: Color(0xFFFAF1E6),
             child: ElevatedButton(
               onPressed: () {},
               style: ElevatedButton.styleFrom(
