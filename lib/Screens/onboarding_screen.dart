@@ -79,22 +79,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
-  late AnimationController _largerCardAnimationController;
-  late Animation<double> _largerCardAnimation;
-  double _largerCardOffset = 0.0;
-  Color _largerCardColor = Color(0xFF800000);
-  Color _nextLargerCardColor = Color(0xFF800000);
-  double _previousPage = 0.0;
-  bool _isAnimatingLargerCard = false;
+  Color _largerCardColor = Color(0xFF000000); // Set to black for all slides
 
   final List<Color> _colorSequence = [
-    Color(0xFF800000), // Slide 0: Let's make this official
-    Color(0xFF800000), // Slide 1: Name
-    Color(0xFF800000), // Slide 2: Phone
-    Color(0xFF800000), // Slide 3: DOB
-    Color(0xFF800000), // Slide 4: Welcome
-    Color(0xFF800000), // Slide 5: Style Preferences
-    Color(0xFF800000), // Slide 6: Completion
+    Color(0xFF000000), // Slide 0: Let's make this official
+    Color(0xFF000000), // Slide 1: Name
+    Color(0xFF000000), // Slide 2: Phone
+    Color(0xFF000000), // Slide 3: DOB
+    Color(0xFF000000), // Slide 4: Welcome
+    Color(0xFF000000), // Slide 5: Style Preferences
+    Color(0xFF000000), // Slide 6: Completion
   ];
   int _colorIndex = -1;
 
@@ -127,6 +121,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // Flag to determine if DOB is complete
   bool get _isDOBComplete =>
       selectedDay != null && selectedMonth != null && selectedYear != null;
+
+  // Variables to control tilt during swipe
+  double _rotationY = 0.0;
+  double _bendFactor = 0.0;
 
   @override
   void initState() {
@@ -184,29 +182,29 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
     _animationController.forward();
 
-    _largerCardAnimationController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: 300),
-    );
-    _largerCardAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _largerCardAnimationController,
-        curve: Curves.easeInOut,
-      ),
-    );
-
     _pageController.addListener(() {
       if (_pageController.page != null) {
         final currentPage = _pageController.page!;
-        // Only trigger animation when the page has fully settled
+        setState(() {
+          // Update tilt during swipe
+          final pageOffset = _currentPage - currentPage;
+          _rotationY = pageOffset * 0.3;
+          _bendFactor = pageOffset.abs() * 0.1;
+        });
+
+        // Trigger content animation when the page has fully settled
         if (currentPage.round() != _currentPage &&
             (currentPage - currentPage.round()).abs() < 0.01) {
           _animationController.reset();
           _animationController.forward();
         }
-        _previousPage = currentPage;
       }
     });
+
+    // Initialize colors for the first slide
+    _colorIndex = 0;
+    _smallerCardColor = _smallerCardColorSequence[0];
+    _nextSmallerCardColor = _smallerCardColorSequence[0];
   }
 
   @override
@@ -216,7 +214,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     _phoneController.dispose();
     _otpController.dispose();
     _animationController.dispose();
-    _largerCardAnimationController.dispose();
     super.dispose();
   }
 
@@ -251,30 +248,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   void _handlePageChange(int page) {
-    if (_isAnimatingLargerCard) return;
-
     setState(() {
-      _isAnimatingLargerCard = true;
       _currentPage = page;
-
-      final isSwipingForward = page > _previousPage;
-      _largerCardOffset = isSwipingForward
-          ? -MediaQuery.of(context).size.width
-          : MediaQuery.of(context).size.width;
-
       _colorIndex = page;
-      _nextLargerCardColor = _colorSequence[_colorIndex];
       _nextSmallerCardColor = _smallerCardColorSequence[page];
-    });
-
-    _largerCardAnimationController.reset();
-    _largerCardAnimationController.forward().then((_) {
-      setState(() {
-        _largerCardColor = _nextLargerCardColor;
-        _smallerCardColor = _nextSmallerCardColor;
-        _largerCardOffset = 0.0;
-        _isAnimatingLargerCard = false;
-      });
+      _smallerCardColor = _nextSmallerCardColor;
+      // Reset tilt when swipe completes
+      _rotationY = 0.0;
+      _bendFactor = 0.0;
     });
   }
 
@@ -311,54 +292,23 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       backgroundColor: Color(0xFFFFFFF1),
       body: Stack(
         children: [
-          Stack(
-            children: [
-              Positioned.fill(
-                child: Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  margin: EdgeInsets.zero,
-                  child: Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height,
-                    decoration: BoxDecoration(
-                      color: _largerCardColor,
-                      borderRadius: BorderRadius.circular(0),
-                    ),
-                  ),
+          // Static larger card with fixed black background
+          Positioned.fill(
+            child: Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(0),
+              ),
+              margin: EdgeInsets.zero,
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height,
+                decoration: BoxDecoration(
+                  color: _largerCardColor, // Always black
+                  borderRadius: BorderRadius.circular(0),
                 ),
               ),
-              AnimatedBuilder(
-                animation: _largerCardAnimationController,
-                builder: (context, child) {
-                  final offset =
-                      _largerCardOffset * (1 - _largerCardAnimation.value);
-                  return Positioned(
-                    left: offset,
-                    right: -offset,
-                    top: 0,
-                    bottom: 0,
-                    child: Card(
-                      elevation: 4,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(0),
-                      ),
-                      margin: EdgeInsets.zero,
-                      child: Container(
-                        width: MediaQuery.of(context).size.width,
-                        height: MediaQuery.of(context).size.height,
-                        decoration: BoxDecoration(
-                          color: _nextLargerCardColor,
-                          borderRadius: BorderRadius.circular(0),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+            ),
           ),
           SafeArea(
             bottom: false,
@@ -377,8 +327,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           margin: EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(
                             color: index <= _currentPage
-                                ? Colors.black
-                                : Colors.grey[300],
+                ? Colors.grey
+                : Colors.grey[300],
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -402,43 +352,30 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     itemCount: 7,
                     onPageChanged: _handlePageChange,
                     itemBuilder: (context, index) {
-                      double pageOffset = 0;
-                      if (_pageController.position.haveDimensions) {
-                        pageOffset = index - _pageController.page!;
-                      }
-
-                      final double rotationY = pageOffset * 0.3;
-                      final double bendFactor = pageOffset.abs() * 0.1;
-
                       return Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisAlignment:
+                            MainAxisAlignment.center, // Center vertically
                         children: [
                           Transform(
                             transform: Matrix4.identity()
                               ..setEntry(3, 2, 0.001)
-                              ..rotateY(rotationY)
-                              ..rotateZ(bendFactor * (pageOffset < 0 ? -1 : 1)),
+                              ..rotateY(_rotationY)
+                              ..rotateZ(
+                                  _bendFactor * (_rotationY < 0 ? -1 : 1)),
                             alignment: Alignment.center,
                             child: Card(
                               elevation: 8,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(16),
-                                  topRight: Radius.circular(16),
-                                ),
+                                borderRadius: BorderRadius.circular(
+                                    16), // Uniform radius for all corners
                               ),
                               margin: EdgeInsets.symmetric(horizontal: 40),
-                              // Add soft shadow to the smaller card
-                              shadowColor: Colors
-                                  .transparent, // Disable default elevation shadow
-                              surfaceTintColor:
-                                  Colors.transparent, // Prevent tint overlay
+                              shadowColor: Colors.transparent,
+                              surfaceTintColor: Colors.transparent,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(16),
-                                    topRight: Radius.circular(16),
-                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                      16), // Uniform radius for all corners
                                   boxShadow: [
                                     BoxShadow(
                                       color: Color.fromRGBO(0, 0, 0, 0.1),
@@ -448,10 +385,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   ],
                                 ),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(16),
-                                    topRight: Radius.circular(16),
-                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                      16), // Uniform radius for all corners
                                   child: AnimatedContainer(
                                     duration: Duration(milliseconds: 300),
                                     curve: Curves.easeInOut,
@@ -513,11 +448,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       default:
         return Container();
     }
-  }
-
-  Widget _buildDOBPage() {
-    // This method is now wrapped in a separate StatefulWidget (DOBPage) to use AutomaticKeepAliveClientMixin
-    return Container(); // Placeholder, not used directly
   }
 
   Widget _buildMenStylePreferencePage() {
@@ -930,8 +860,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               setState(() {
                 selectedFashionPreference = "Women";
                 _colorIndex = 5;
-                _nextLargerCardColor = _colorSequence[_colorIndex];
-                _largerCardColor = _nextLargerCardColor;
                 _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
@@ -946,8 +874,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               setState(() {
                 selectedFashionPreference = "Men";
                 _colorIndex = 5;
-                _nextLargerCardColor = _colorSequence[_colorIndex];
-                _largerCardColor = _nextLargerCardColor;
                 _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
@@ -1514,11 +1440,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 height: 80,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF800000),
+                  color: const Color(0xFF000000),
                 ),
                 child: Icon(
                   Icons.check,
-                  color: Colors.black,
+                  color: Colors.white,
                   size: 50,
                 ),
               ),
@@ -1596,8 +1522,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               child: ElevatedButton(
                 onPressed: _navigateToProductScreen,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF800000),
-                  foregroundColor: Colors.black,
+                  backgroundColor: Color(0xFF000000),
+                  foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
