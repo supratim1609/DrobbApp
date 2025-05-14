@@ -327,8 +327,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           margin: EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(
                             color: index <= _currentPage
-                ? Colors.grey
-                : Colors.grey[300],
+                                ? Colors.grey
+                                : Colors.grey[300],
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),

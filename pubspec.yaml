@@ -20,8 +20,6 @@ dependencies:
   cached_network_image: ^3.3.1
   firebase_auth: ^5.5.3
   google_sign_in: ^6.3.0
-  
-
 
 dev_dependencies:
   flutter_test:
@@ -58,4 +56,3 @@ flutter:
     - assets/images/9.jpg
     - assets/images/WhatsApp Image 2025-05-12 at 20.54.46_b1f7bc1b.jpg
     - assets/images/WhatsApp Image 2025-05-12 at 20.54.46_dac51ae6.jpg
-    
