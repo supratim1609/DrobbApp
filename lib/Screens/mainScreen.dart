@@ -31,7 +31,7 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFF1),
+      backgroundColor: Color(0xFFFFFF1),
       body: PageView(
         controller: _pageController,
         children: _screens,
@@ -43,8 +43,8 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: Color(0xFF000000),
         currentIndex: _currentIndex,
-        selectedItemColor: Colors.grey,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white,
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
           setState(() => _currentIndex = index);
@@ -57,6 +57,8 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: ''),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: ''),
         ],
+        selectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        unselectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -87,9 +89,10 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
       appBar: AppBar(
         backgroundColor: Color(0xFFFFFFF1),
         elevation: 0,
-        title: const Text(
+        title: Text(
           'All Saved',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: GoogleFonts.poppins(
+              color: Colors.black, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         leading: IconButton(
@@ -112,7 +115,10 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
               value: _selectedFilter,
               icon: const Icon(Icons.arrow_drop_down),
               elevation: 16,
-              style: const TextStyle(color: Colors.black),
+              style: GoogleFonts.poppins(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
               underline: Container(
                 height: 2,
                 color: Color(0xFFC6AC8F),
@@ -128,14 +134,15 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
                   value: value,
                   child: Text(
                     value,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
                 );
               }).toList(),
-              hint: Text('Filters'),
+              hint: Text('Filters',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
             ),
           ),
           Expanded(
@@ -184,14 +191,17 @@ class ExploreScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: Color(0xFFFFFFF1),
+        backgroundColor: Color(0xFFF6F4EE),
         appBar: AppBar(
-          backgroundColor: Color(0xFFFFFFF1),
+          backgroundColor: Color(0xFFF6F4EE),
           elevation: 0,
-          bottom: const TabBar(
+          bottom: TabBar(
             labelColor: Colors.black,
-            unselectedLabelColor: Colors.grey,
+            unselectedLabelColor: Colors.black,
             indicatorColor: Colors.black,
+            labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+            unselectedLabelStyle:
+                GoogleFonts.poppins(fontWeight: FontWeight.bold),
             tabs: [Tab(text: 'For you'), Tab(text: 'Brands')],
           ),
         ),
@@ -202,14 +212,22 @@ class ExploreScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Trending this week',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Browse Wishlists',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   GridView.builder(
@@ -220,46 +238,21 @@ class ExploreScreen extends StatelessWidget {
                       crossAxisCount: 3,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: 0.8,
+                      childAspectRatio: 0.6,
                     ),
                     itemCount: wishlists.length,
                     itemBuilder: (context, index) {
                       final wishlist = wishlists[index];
                       return ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.asset(
-                              wishlist['image']!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: Colors.grey[300],
-                                child: const Icon(Icons.image_not_supported,
-                                    size: 40),
-                              ),
-                            ),
-                            Container(
-                              alignment: Alignment.bottomLeft,
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.black.withOpacity(0.6),
-                                    Colors.transparent
-                                  ],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                              ),
-                              child: Text(
-                                wishlist['title']!,
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ],
+                        child: Image.asset(
+                          wishlist['image']!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: Colors.grey[300],
+                            child:
+                                const Icon(Icons.image_not_supported, size: 40),
+                          ),
                         ),
                       );
                     },
@@ -274,7 +267,7 @@ class ExploreScreen extends StatelessWidget {
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 0.6,
+                  childAspectRatio: 0.8,
                 ),
                 itemCount: 6,
                 itemBuilder: (context, index) {
@@ -287,15 +280,44 @@ class ExploreScreen extends StatelessWidget {
                     'assets/images/17.jpg',
                   ];
 
+                  // Use the same titles from wishlists but alternate them
+                  final String title = index % 2 == 0 ? 'SnapBack' : 'Binaf';
+
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      brandImages[index],
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: Colors.grey[300],
-                        child: const Icon(Icons.image_not_supported, size: 40),
-                      ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          brandImages[index],
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: Colors.grey[300],
+                            child:
+                                const Icon(Icons.image_not_supported, size: 40),
+                          ),
+                        ),
+                        Container(
+                          alignment: Alignment.bottomLeft,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.black.withOpacity(0.6),
+                                Colors.transparent
+                              ],
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                            ),
+                          ),
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -370,9 +392,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Color(0xFFFFFFF1),
         elevation: 0,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Profile',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: GoogleFonts.poppins(
+              color: Colors.black, fontWeight: FontWeight.bold),
         ),
       ),
       body: isLoading
@@ -788,7 +811,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               Center(
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text('Apply Filters'),
+                  child: Text(
+                    'Apply Filters',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
                   style: ButtonStyle(
                     minimumSize:
                         MaterialStateProperty.all(Size(double.infinity, 50)),
@@ -801,7 +830,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               Center(
                 child: ElevatedButton(
                   onPressed: () {},
-                  child: Text('Clear Filters'),
+                  child: Text(
+                    'Clear Filters',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
                   style: ButtonStyle(
                     minimumSize:
                         MaterialStateProperty.all(Size(double.infinity, 50)),
@@ -821,7 +856,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFF1),
+      backgroundColor: Color(0xFFF6F4EE),
       body: SafeArea(
         child: Column(
           children: [
@@ -830,25 +865,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.undo, color: Color(0xFF000000)),
+                    icon: Icon(Icons.undo, color: Color.fromARGB(255, 0, 0, 0)),
                     onPressed: _undoLastRejection,
                   ),
                   Expanded(
                     child: Container(
                       child: TextField(
-                        cursorColor: Colors.grey,
+                        cursorColor: Colors.black,
                         decoration: InputDecoration(
                           hintText: 'Looking for something specific?',
-                          hintStyle: TextStyle(color: Colors.grey),
-                          prefixIcon: Icon(Icons.search, color: Colors.grey),
+                          hintStyle: GoogleFonts.poppins(
+                            color: Color(0xFF000000),
+                          ),
+                          prefixIcon: Icon(Icons.search, color: Colors.black),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(30),
                             borderSide: BorderSide.none,
                           ),
                           filled: true,
-                          fillColor: Color(0xFF000000),
+                          fillColor: Color.fromARGB(255, 255, 255, 255),
                         ),
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(color: Colors.black),
                       ),
                     ),
                   ),
@@ -856,7 +893,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     padding: const EdgeInsets.only(left: 10.0),
                     child: Text(
                       'drobb',
-                      style: GoogleFonts.playfairDisplay(
+                      style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                         color: Color(0xFF000000),
@@ -1421,18 +1458,19 @@ class _CartScreenState extends State<CartScreen> {
                         SizedBox(height: 8),
                         Text(
                           item['title'],
-                          style: TextStyle(
+                          style: GoogleFonts.poppins(
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            fontSize: 16,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        const SizedBox(height: 4),
                         Text(
                           item['brand'],
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 11,
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
@@ -1684,6 +1722,115 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class ProductDetailScreen extends StatelessWidget {
+  final Map<String, String> product;
+
+  const ProductDetailScreen({Key? key, required this.product})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Color(0xFF000000),
+      appBar: AppBar(
+        backgroundColor: Color(0xFF000000),
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Container(
+          height: 40,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: TextField(
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Looking for something specific...',
+              hintStyle: GoogleFonts.poppins(
+                color: Color(0xFF000000),
+                fontWeight: FontWeight.bold,
+              ),
+              prefixIcon: Icon(Icons.search, color: Colors.black),
+              border: InputBorder.none,
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            ),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Text(
+              'drobb',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10.0),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 10.0),
+              child: Row(
+                children: [
+                  _buildFilterChip(context, '', Icons.filter_list),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(context, 'Sale'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(context, 'Brand'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(context, 'Product'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(context, 'Color'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(BuildContext context, String label,
+      [IconData? icon]) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) Icon(icon, size: 18, color: Colors.black),
+          if (icon != null && label.isNotEmpty) SizedBox(width: 4),
+          if (label.isNotEmpty)
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+        ],
       ),
     );
   }

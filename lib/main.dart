@@ -5,6 +5,7 @@ import 'package:drobb/Screens/gender.dart';
 import 'package:drobb/firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 Future<UserCredential?> signInWithGoogle() async {
   try {
