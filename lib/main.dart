@@ -1,5 +1,7 @@
+import 'package:drobb/Screens/mainScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'Screens/onboarding_screen.dart';
 import 'package:drobb/Screens/gender.dart';
 import 'package:drobb/firebase_options.dart';
@@ -31,10 +33,20 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(MyApp());
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  final bool hasAllData = prefs.containsKey("user_token") &&
+      prefs.getString("user_token")?.isNotEmpty == true &&
+      prefs.containsKey("user_date_of_birth") &&
+      prefs.getString("user_date_of_birth")?.isNotEmpty == true &&
+      prefs.containsKey("user_gender") &&
+      prefs.getString("user_gender")?.isNotEmpty == true;
+  runApp(MyApp(initialScreen: hasAllData ? SwipeableProductScreen() : OnboardingScreen()));
+
 }
 
 class MyApp extends StatelessWidget {
+  final Widget initialScreen;
+  MyApp({required this.initialScreen});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

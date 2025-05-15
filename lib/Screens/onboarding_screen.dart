@@ -1,5 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 
 // Custom ScrollPhysics to control swipe behavior
@@ -72,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
-
+  Set<String> selectedSubcategories = {};
   bool showOtpPanel = false;
   String? selectedFashionPreference;
 
@@ -436,6 +439,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           onYearChanged: (value) => setState(() => selectedYear = value),
           animationController: _animationController,
           fadeAnimation: _fadeAnimation,
+          pageController: _pageController,
         );
       case 4:
         return _buildWelcomePage();
@@ -594,19 +598,42 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               spacing: 8,
                               runSpacing: 8,
                               children: (style["subcategories"] as List<String>)
-                                  .map((subcategory) => Chip(
-                                        label: Text(
-                                          subcategory,
-                                          style: GoogleFonts.poppins(
-                                            fontWeight: FontWeight.w500,
-                                            color: backgroundColor,
+                                  .map((subcategory) => GestureDetector(
+                                        onTap: () async {
+                                          setState(() {
+                                            if (selectedSubcategories
+                                                .contains(subcategory)) {
+                                              selectedSubcategories
+                                                  .remove(subcategory);
+                                            } else {
+                                              selectedSubcategories
+                                                  .add(subcategory);
+                                            }
+                                          });
+                                          print(selectedSubcategories.toString());
+                                          await UserPreferences.saveUserSubcategories(selectedSubcategories.toList());
+                                        },
+                                        child: Chip(
+                                          label: Text(
+                                            subcategory,
+                                            style: GoogleFonts.poppins(
+                                              fontWeight: FontWeight.w500,
+                                              color: selectedSubcategories
+                                                      .contains(subcategory)
+                                                  ? Colors.black
+                                                  : Colors.white,
+                                            ),
                                           ),
-                                        ),
-                                        backgroundColor:
-                                            accentColor.withOpacity(0.8),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
+                                          backgroundColor: selectedSubcategories
+                                                  .contains(subcategory)
+                                              ? Colors.white
+                                              : accentColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
                                         ),
                                       ))
                                   .toList(),
@@ -768,21 +795,43 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               spacing: 8,
                               runSpacing: 8,
                               children: (style["subcategories"] as List<String>)
-                                  .map((subcategory) => Chip(
-                                        label: Text(
-                                          subcategory,
-                                          style: GoogleFonts.poppins(
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.white,
+                                  .map((subcategory) => GestureDetector(
+                                        onTap: () async {
+                                          setState(() {
+                                            if (selectedSubcategories
+                                                .contains(subcategory)) {
+                                              selectedSubcategories
+                                                  .remove(subcategory);
+                                            } else {
+                                              selectedSubcategories
+                                                  .add(subcategory);
+                                            }
+                                          });
+                                          print(selectedSubcategories.toString());
+                                          await UserPreferences.saveUserSubcategories(selectedSubcategories.toList());
+                                        },
+                                        child: Chip(
+                                          label: Text(
+                                            subcategory,
+                                            style: GoogleFonts.poppins(
+                                              fontWeight: FontWeight.w500,
+                                              color: selectedSubcategories
+                                                      .contains(subcategory)
+                                                  ? Colors.black
+                                                  : Colors.white,
+                                            ),
                                           ),
+                                          backgroundColor: selectedSubcategories
+                                                  .contains(subcategory)
+                                              ? Colors.white
+                                              : accentColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
                                         ),
-                                        backgroundColor: accentColor,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
                                       ))
                                   .toList(),
                             ),
@@ -856,13 +905,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           const SizedBox(height: 32),
           _buildAnimatedPreferenceButton(
             title: "Women's Fashion",
-            onTap: () {
+            onTap: () async {
               setState(() {
                 selectedFashionPreference = "Women";
                 _colorIndex = 5;
                 _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
+              await UserPreferences.saveUserGender("FEMALE");
               _pageController.jumpToPage(5);
             },
             delay: 0.2,
@@ -870,13 +920,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           const SizedBox(height: 16),
           _buildAnimatedPreferenceButton(
             title: "Men's Fashion",
-            onTap: () {
+            onTap: () async {
               setState(() {
                 selectedFashionPreference = "Men";
                 _colorIndex = 5;
                 _nextSmallerCardColor = _smallerCardColorSequence[5];
                 _smallerCardColor = _nextSmallerCardColor;
               });
+              await UserPreferences.saveUserGender("MALE");
               _pageController.jumpToPage(5);
             },
             delay: 0.3,
@@ -1084,6 +1135,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
               child: TextField(
                 controller: _nameController,
+                onChanged: (value) async {
+                  await UserPreferences.updateDisplayName(value);
+                },
+                onSubmitted: (value) async {
+                  await UserPreferences.updateDisplayName(
+                      value); // Save the name
+                  _pageController.nextPage(
+                    duration: Duration(milliseconds: 300), // Smooth transition
+                    curve: Curves.easeInOut,
+                  ); // Move to the next slide
+                },
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1281,19 +1343,63 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               child: SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Google Sign-In not implemented yet.',
-                          style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFDCD7C9),
+                  onPressed: () async {
+                    try {
+                      final GoogleSignInAccount? googleUser = await GoogleSignIn(
+                              clientId:
+                                  "584684174591-ijnbad55psm7bcs1kfvur1bg0ebasu1r.apps.googleusercontent.com")
+                          .signIn();
+                      if (googleUser == null) {
+                        // User canceled the sign-in
+                        return;
+                      }
+
+                      final GoogleSignInAuthentication googleAuth =
+                          await googleUser.authentication;
+
+                      final AuthCredential credential =
+                          GoogleAuthProvider.credential(
+                        accessToken: googleAuth.accessToken,
+                        idToken: googleAuth.idToken,
+                      );
+
+                      // Sign in to Firebase with the Google credential
+                      final UserCredential userCredential = await FirebaseAuth
+                          .instance
+                          .signInWithCredential(credential);
+
+                      final User? user = userCredential.user;
+
+                      if (user != null) {
+                        await UserPreferences.saveUserData(
+                            user.email ?? "Unknown Email",
+                            user.displayName ?? "Unknown Name",
+                            await user.getIdToken() ?? "");
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Welcome, ${user.displayName}!',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            backgroundColor: Colors.green,
                           ),
+                        );
+                        _pageController.nextPage(
+                          duration: Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                        );
+                      }
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Google Sign-In failed: $e',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          backgroundColor: Colors.red,
                         ),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
+                      );
+                    }
                   },
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: Colors.black),
@@ -1559,6 +1665,7 @@ class DOBPage extends StatefulWidget {
   final ValueChanged<int?> onYearChanged;
   final AnimationController animationController;
   final Animation<double> fadeAnimation;
+  final PageController pageController;
 
   const DOBPage({
     Key? key,
@@ -1573,6 +1680,7 @@ class DOBPage extends StatefulWidget {
     required this.onYearChanged,
     required this.animationController,
     required this.fadeAnimation,
+    required this.pageController,
   }) : super(key: key);
 
   @override
@@ -1895,6 +2003,14 @@ class _DOBPageState extends State<DOBPage> with AutomaticKeepAliveClientMixin {
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
+                      onChanged: (value) async {
+                        final day = int.tryParse(value);
+                        if (day != null) {
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${day.toString().padLeft(2, '0')}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/${widget.selectedYear ?? 'YYYY'}",
+                          );
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1926,6 +2042,14 @@ class _DOBPageState extends State<DOBPage> with AutomaticKeepAliveClientMixin {
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
+                      onChanged: (value) async {
+                        final month = int.tryParse(value);
+                        if (month != null) {
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${month.toString().padLeft(2, '0')}/${widget.selectedYear ?? 'YYYY'}",
+                          );
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1957,6 +2081,23 @@ class _DOBPageState extends State<DOBPage> with AutomaticKeepAliveClientMixin {
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
+                      onChanged: (value) async {
+                        final year = int.tryParse(value);
+                        if (year != null) {
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/$year",
+                          );
+                        }
+                      },
+                      onSubmitted: (value) {
+                        final year = int.tryParse(value);
+                        if (year != null) {
+                          widget.pageController.nextPage(
+                            duration: Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        }
+                      },
                     ),
                   ),
                 ],

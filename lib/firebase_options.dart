@@ -31,7 +31,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
+              'you can reconfigure this by running the FlutterFire CLI again.',
         );
       default:
         throw UnsupportedError(
@@ -41,49 +41,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCeErNwtd1LlWLQzQNY_lgny_EVzpcakOU',
-    appId: '1:960408265264:web:f0ae24bf827ad0ba1d43f5',
-    messagingSenderId: '960408265264',
-    projectId: 'drobb-application',
-    authDomain: 'drobb-application.firebaseapp.com',
-    storageBucket: 'drobb-application.firebasestorage.app',
-    measurementId: 'G-8MM0X9GVQL',
+    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
+    appId: '1:584684174591:web:63940fa4974bcdd86ae0ca',
+    messagingSenderId: '584684174591',
+    projectId: 'drobb-e8f3d',
+    authDomain: 'drobb-e8f3d.firebaseapp.com',
+    storageBucket: 'drobb-e8f3d.appspot.com',
+    measurementId: 'G-XXXXXXX', // Replace with actual measurement ID if available
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCgqmxNSVjmD_T2LphWQb_Z73eVQNvHet0',
-    appId: '1:960408265264:android:6a75e930d1f9ded51d43f5',
-    messagingSenderId: '960408265264',
-    projectId: 'drobb-application',
-    storageBucket: 'drobb-application.firebasestorage.app',
+    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
+    appId: '1:584684174591:android:63940fa4974bcdd86ae0ca',
+    messagingSenderId: '584684174591',
+    projectId: 'drobb-e8f3d',
+    storageBucket: 'drobb-e8f3d.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAihNkZ8MssY1difA1z2CRBjsxa2eQx4gk',
-    appId: '1:960408265264:ios:fa83810145f226631d43f5',
-    messagingSenderId: '960408265264',
-    projectId: 'drobb-application',
-    storageBucket: 'drobb-application.firebasestorage.app',
-    iosBundleId: 'com.example.drobb',
+    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
+    appId: '1:584684174591:ios:63940fa4974bcdd86ae0ca',
+    messagingSenderId: '584684174591',
+    projectId: 'drobb-e8f3d',
+    storageBucket: 'drobb-e8f3d.appspot.com',
+    iosBundleId: 'com.example.drobb', // Replace with actual iOS bundle ID if needed
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAihNkZ8MssY1difA1z2CRBjsxa2eQx4gk',
-    appId: '1:960408265264:ios:fa83810145f226631d43f5',
-    messagingSenderId: '960408265264',
-    projectId: 'drobb-application',
-    storageBucket: 'drobb-application.firebasestorage.app',
-    iosBundleId: 'com.example.drobb',
+    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
+    appId: '1:584684174591:ios:63940fa4974bcdd86ae0ca',
+    messagingSenderId: '584684174591',
+    projectId: 'drobb-e8f3d',
+    storageBucket: 'drobb-e8f3d.appspot.com',
+    iosBundleId: 'com.example.drobb', // Replace with actual macOS bundle ID if needed
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCeErNwtd1LlWLQzQNY_lgny_EVzpcakOU',
-    appId: '1:960408265264:web:bf3d0f7c78bbd0781d43f5',
-    messagingSenderId: '960408265264',
-    projectId: 'drobb-application',
-    authDomain: 'drobb-application.firebaseapp.com',
-    storageBucket: 'drobb-application.firebasestorage.app',
-    measurementId: 'G-7LNBVMNQFS',
+    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
+    appId: '1:584684174591:web:63940fa4974bcdd86ae0ca',
+    messagingSenderId: '584684174591',
+    projectId: 'drobb-e8f3d',
+    authDomain: 'drobb-e8f3d.firebaseapp.com',
+    storageBucket: 'drobb-e8f3d.appspot.com',
+    measurementId: 'G-XXXXXXX', // Replace with actual measurement ID if available
   );
-
 }
