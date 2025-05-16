@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/cupertino.dart';
 import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 
@@ -113,13 +114,23 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   int? selectedDay;
   int? selectedMonth;
   int? selectedYear;
-  final List<int> days = List.generate(31, (index) => index + 1);
-  final List<int> months = List.generate(12, (index) => index + 1);
+  List<int> days = List.generate(31, (index) => index + 1);
+  final List<String> months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
   final List<int> years =
       List.generate(46, (index) => 2025 - index); // 2025 to 1980
-  late List<DropdownMenuItem<int>> dayItems;
-  late List<DropdownMenuItem<int>> monthItems;
-  late List<DropdownMenuItem<int>> yearItems;
 
   // Flag to determine if DOB is complete
   bool get _isDOBComplete =>
@@ -132,46 +143,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   void initState() {
     super.initState();
-
-    // Precompute dropdown items
-    dayItems = days.map((day) {
-      return DropdownMenuItem<int>(
-        value: day,
-        child: Text(
-          day.toString().padLeft(2, '0'),
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF000000),
-          ),
-        ),
-      );
-    }).toList();
-
-    monthItems = months.map((month) {
-      return DropdownMenuItem<int>(
-        value: month,
-        child: Text(
-          month.toString().padLeft(2, '0'),
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF000000),
-          ),
-        ),
-      );
-    }).toList();
-
-    yearItems = years.map((year) {
-      return DropdownMenuItem<int>(
-        value: year,
-        child: Text(
-          year.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF000000),
-          ),
-        ),
-      );
-    }).toList();
 
     _animationController = AnimationController(
       vsync: this,
@@ -431,12 +402,21 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           selectedDay: selectedDay,
           selectedMonth: selectedMonth,
           selectedYear: selectedYear,
-          dayItems: dayItems,
-          monthItems: monthItems,
-          yearItems: yearItems,
-          onDayChanged: (value) => setState(() => selectedDay = value),
-          onMonthChanged: (value) => setState(() => selectedMonth = value),
-          onYearChanged: (value) => setState(() => selectedYear = value),
+          days: days,
+          months: months,
+          years: years,
+          onDayChanged: (value) => setState(() {
+            selectedDay = value;
+            _updateDaysList(); // Update days based on selected month and year
+          }),
+          onMonthChanged: (value) => setState(() {
+            selectedMonth = value;
+            _updateDaysList(); // Update days based on selected month and year
+          }),
+          onYearChanged: (value) => setState(() {
+            selectedYear = value;
+            _updateDaysList(); // Update days based on selected month and year
+          }),
           animationController: _animationController,
           fadeAnimation: _fadeAnimation,
           pageController: _pageController,
@@ -452,6 +432,42 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       default:
         return Container();
     }
+  }
+
+  void _updateDaysList() {
+    if (selectedMonth != null && selectedYear != null) {
+      int daysInMonth = _getDaysInMonth(selectedMonth!, selectedYear!);
+      setState(() {
+        days = List.generate(daysInMonth, (index) => index + 1);
+        // Reset selected day if it's greater than the new max days
+        if (selectedDay != null && selectedDay! > daysInMonth) {
+          selectedDay = null;
+        }
+      });
+    }
+  }
+
+  int _getDaysInMonth(int month, int year) {
+    if (month == 2) {
+      // Check for leap year
+      bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+      return isLeapYear ? 29 : 28;
+    }
+    const List<int> daysPerMonth = [
+      31, // January
+      28, // February (updated above for leap years)
+      31, // March
+      30, // April
+      31, // May
+      30, // June
+      31, // July
+      31, // August
+      30, // September
+      31, // October
+      30, // November
+      31, // December
+    ];
+    return daysPerMonth[month - 1];
   }
 
   Widget _buildMenStylePreferencePage() {
@@ -610,8 +626,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                                   .add(subcategory);
                                             }
                                           });
-                                          print(selectedSubcategories.toString());
-                                          await UserPreferences.saveUserSubcategories(selectedSubcategories.toList());
+                                          print(
+                                              selectedSubcategories.toString());
+                                          await UserPreferences
+                                              .saveUserSubcategories(
+                                                  selectedSubcategories
+                                                      .toList());
                                         },
                                         child: Chip(
                                           label: Text(
@@ -807,8 +827,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                                   .add(subcategory);
                                             }
                                           });
-                                          print(selectedSubcategories.toString());
-                                          await UserPreferences.saveUserSubcategories(selectedSubcategories.toList());
+                                          print(
+                                              selectedSubcategories.toString());
+                                          await UserPreferences
+                                              .saveUserSubcategories(
+                                                  selectedSubcategories
+                                                      .toList());
                                         },
                                         child: Chip(
                                           label: Text(
@@ -1657,9 +1681,9 @@ class DOBPage extends StatefulWidget {
   final int? selectedDay;
   final int? selectedMonth;
   final int? selectedYear;
-  final List<DropdownMenuItem<int>> dayItems;
-  final List<DropdownMenuItem<int>> monthItems;
-  final List<DropdownMenuItem<int>> yearItems;
+  final List<int> days;
+  final List<String> months;
+  final List<int> years;
   final ValueChanged<int?> onDayChanged;
   final ValueChanged<int?> onMonthChanged;
   final ValueChanged<int?> onYearChanged;
@@ -1672,9 +1696,9 @@ class DOBPage extends StatefulWidget {
     required this.selectedDay,
     required this.selectedMonth,
     required this.selectedYear,
-    required this.dayItems,
-    required this.monthItems,
-    required this.yearItems,
+    required this.days,
+    required this.months,
+    required this.years,
     required this.onDayChanged,
     required this.onMonthChanged,
     required this.onYearChanged,
@@ -1691,527 +1715,290 @@ class _DOBPageState extends State<DOBPage> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
-  // Controllers for the text fields
-  final TextEditingController _dayController = TextEditingController();
-  final TextEditingController _monthController = TextEditingController();
-  final TextEditingController _yearController = TextEditingController();
-
-  // Focus nodes to manage focus state
-  final FocusNode _dayFocusNode = FocusNode();
-  final FocusNode _monthFocusNode = FocusNode();
-  final FocusNode _yearFocusNode = FocusNode();
-
-  // GlobalKeys to get the position of the TextFields and Stack
-  final GlobalKey _dayFieldKey = GlobalKey();
-  final GlobalKey _monthFieldKey = GlobalKey();
-  final GlobalKey _yearFieldKey = GlobalKey();
-  final GlobalKey _stackKey = GlobalKey(); // Key for the Stack
-
-  // Track which dropdown is visible
-  bool _showDayDropdown = false;
-  bool _showMonthDropdown = false;
-  bool _showYearDropdown = false;
-
-  // Filtered lists for dropdowns
-  List<DropdownMenuItem<int>> _filteredDayItems = [];
-  List<DropdownMenuItem<int>> _filteredMonthItems = [];
-  List<DropdownMenuItem<int>> _filteredYearItems = [];
-
-  // Position and size of the TextFields relative to the Stack
-  double _dayFieldTop = 0.0;
-  double _monthFieldTop = 0.0;
-  double _yearFieldTop = 0.0;
-  double _dayFieldLeft = 0.0;
-  double _monthFieldLeft = 0.0;
-  double _yearFieldLeft = 0.0;
-  double _fieldHeight = 0.0;
-  double _fieldWidth = 0.0;
+  // Fixed indices for CupertinoPicker
+  int _dayIndex = 0;
+  int _monthIndex = 0;
+  int _yearIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    // Initialize controllers with selected values
+    // Initialize picker indices based on selected values
     if (widget.selectedDay != null) {
-      _dayController.text = widget.selectedDay.toString().padLeft(2, '0');
+      _dayIndex = widget.days.indexOf(widget.selectedDay!);
+      if (_dayIndex == -1) _dayIndex = 0;
     }
     if (widget.selectedMonth != null) {
-      _monthController.text = widget.selectedMonth.toString().padLeft(2, '0');
+      _monthIndex = widget.selectedMonth! - 1;
+      if (_monthIndex < 0 || _monthIndex >= widget.months.length)
+        _monthIndex = 0;
     }
     if (widget.selectedYear != null) {
-      _yearController.text = widget.selectedYear.toString();
+      _yearIndex = widget.years.indexOf(widget.selectedYear!);
+      if (_yearIndex == -1) _yearIndex = 0;
     }
-
-    // Initialize filtered lists
-    _filteredDayItems = widget.dayItems;
-    _filteredMonthItems = widget.monthItems;
-    _filteredYearItems = widget.yearItems;
-
-    // Add listeners to focus nodes to show/hide dropdowns
-    _dayFocusNode.addListener(() {
-      setState(() {
-        _showDayDropdown = _dayFocusNode.hasFocus;
-        _showMonthDropdown = false;
-        _showYearDropdown = false;
-        if (_showDayDropdown) {
-          _updateFieldPositions();
-          _filterDayItems();
-        }
-      });
-    });
-    _monthFocusNode.addListener(() {
-      setState(() {
-        _showMonthDropdown = _monthFocusNode.hasFocus;
-        _showDayDropdown = false;
-        _showYearDropdown = false;
-        if (_showMonthDropdown) {
-          _updateFieldPositions();
-          _filterMonthItems();
-        }
-      });
-    });
-    _yearFocusNode.addListener(() {
-      setState(() {
-        _showYearDropdown = _yearFocusNode.hasFocus;
-        _showDayDropdown = false;
-        _showMonthDropdown = false;
-        if (_showYearDropdown) {
-          _updateFieldPositions();
-          _filterYearItems();
-        }
-      });
-    });
-
-    // Add listeners to controllers to update selected values and filter dropdowns
-    _dayController.addListener(() {
-      final value = _dayController.text.isNotEmpty
-          ? int.tryParse(_dayController.text)
-          : null;
-      if (value != widget.selectedDay) {
-        widget.onDayChanged(value);
-      }
-      if (_showDayDropdown) {
-        _filterDayItems();
-      }
-    });
-    _monthController.addListener(() {
-      final value = _monthController.text.isNotEmpty
-          ? int.tryParse(_monthController.text)
-          : null;
-      if (value != widget.selectedMonth) {
-        widget.onMonthChanged(value);
-      }
-      if (_showMonthDropdown) {
-        _filterMonthItems();
-      }
-    });
-    _yearController.addListener(() {
-      final value = _yearController.text.isNotEmpty
-          ? int.tryParse(_yearController.text)
-          : null;
-      if (value != widget.selectedYear) {
-        widget.onYearChanged(value);
-      }
-      if (_showYearDropdown) {
-        _filterYearItems();
-      }
-    });
-  }
-
-  void _updateFieldPositions() {
-    // Get the position of the Stack
-    final stackRenderBox =
-        _stackKey.currentContext?.findRenderObject() as RenderBox?;
-    Offset stackPosition = Offset.zero;
-    if (stackRenderBox != null) {
-      stackPosition = stackRenderBox.localToGlobal(Offset.zero);
-    }
-
-    // Get the position and size of the day field
-    final dayRenderBox =
-        _dayFieldKey.currentContext?.findRenderObject() as RenderBox?;
-    if (dayRenderBox != null) {
-      final dayPosition = dayRenderBox.localToGlobal(Offset.zero);
-      _dayFieldTop = dayPosition.dy - stackPosition.dy;
-      _dayFieldLeft = dayPosition.dx - stackPosition.dx;
-      _fieldHeight = dayRenderBox.size.height;
-      _fieldWidth = dayRenderBox.size.width;
-    }
-
-    // Get the position of the month field
-    final monthRenderBox =
-        _monthFieldKey.currentContext?.findRenderObject() as RenderBox?;
-    if (monthRenderBox != null) {
-      final monthPosition = monthRenderBox.localToGlobal(Offset.zero);
-      _monthFieldTop = monthPosition.dy - stackPosition.dy;
-      _monthFieldLeft = monthPosition.dx - stackPosition.dx;
-    }
-
-    // Get the position of the year field
-    final yearRenderBox =
-        _yearFieldKey.currentContext?.findRenderObject() as RenderBox?;
-    if (yearRenderBox != null) {
-      final yearPosition = yearRenderBox.localToGlobal(Offset.zero);
-      _yearFieldTop = yearPosition.dy - stackPosition.dy;
-      _yearFieldLeft = yearPosition.dx - stackPosition.dx;
-    }
-  }
-
-  void _filterDayItems() {
-    final query = _dayController.text.toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        _filteredDayItems = widget.dayItems;
-      } else {
-        _filteredDayItems = widget.dayItems.where((item) {
-          final value = item.value.toString().padLeft(2, '0');
-          return value.contains(query);
-        }).toList();
-      }
-    });
-  }
-
-  void _filterMonthItems() {
-    final query = _monthController.text.toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        _filteredMonthItems = widget.monthItems;
-      } else {
-        _filteredMonthItems = widget.monthItems.where((item) {
-          final value = item.value.toString().padLeft(2, '0');
-          return value.contains(query);
-        }).toList();
-      }
-    });
-  }
-
-  void _filterYearItems() {
-    final query = _yearController.text.toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        _filteredYearItems = widget.yearItems;
-      } else {
-        _filteredYearItems = widget.yearItems.where((item) {
-          final value = item.value.toString();
-          return value.contains(query);
-        }).toList();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _dayController.dispose();
-    _monthController.dispose();
-    _yearController.dispose();
-    _dayFocusNode.dispose();
-    _monthFocusNode.dispose();
-    _yearFocusNode.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
 
-    return Stack(
-      key: _stackKey, // Assign the GlobalKey to the Stack
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SlideTransition(
-                position: Tween<Offset>(
-                  begin: Offset(0.4, 0),
-                  end: Offset.zero,
-                ).animate(CurvedAnimation(
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0.4, 0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: widget.animationController,
+              curve: Curves.easeOutQuint,
+            )),
+            child: FadeTransition(
+              opacity: widget.fadeAnimation,
+              child: Text(
+                'Date of Birth',
+                style: GoogleFonts.poppins(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF000000),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0.6, 0),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(
+                parent: widget.animationController,
+                curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
+              ),
+            ),
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                CurvedAnimation(
                   parent: widget.animationController,
-                  curve: Curves.easeOutQuint,
-                )),
-                child: FadeTransition(
-                  opacity: widget.fadeAnimation,
-                  child: Text(
-                    'Date of Birth',
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF000000),
-                    ),
-                  ),
+                  curve: Interval(0.1, 1.0, curve: Curves.easeOut),
                 ),
               ),
-              const SizedBox(height: 8),
-              SlideTransition(
-                position: Tween<Offset>(
-                  begin: Offset(0.6, 0),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: widget.animationController,
-                    curve: Interval(0.1, 1.0, curve: Curves.easeOutQuint),
-                  ),
-                ),
-                child: FadeTransition(
-                  opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                    CurvedAnimation(
-                      parent: widget.animationController,
-                      curve: Interval(0.1, 1.0, curve: Curves.easeOut),
-                    ),
-                  ),
-                  child: Text(
-                    "Please enter your date of birth (DD/MM/YYYY)",
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF000000),
-                    ),
-                  ),
+              child: Text(
+                "Please select your date of birth",
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF000000),
                 ),
               ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Day Input Field
-                  Expanded(
-                    child: TextField(
-                      key: _dayFieldKey,
-                      controller: _dayController,
-                      focusNode: _dayFocusNode,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: "DD",
-                        hintStyle: GoogleFonts.poppins(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.black, width: 2),
-                        ),
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                      ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Month Picker
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'Month',
                       style: GoogleFonts.poppins(
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
-                      onChanged: (value) async {
-                        final day = int.tryParse(value);
-                        if (day != null) {
-                          await UserPreferences.saveUserDateOfBirth(
-                            "${day.toString().padLeft(2, '0')}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/${widget.selectedYear ?? 'YYYY'}",
-                          );
-                        }
-                      },
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  // Month Input Field
-                  Expanded(
-                    child: TextField(
-                      key: _monthFieldKey,
-                      controller: _monthController,
-                      focusNode: _monthFocusNode,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: "MM",
-                        hintStyle: GoogleFonts.poppins(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.bold,
+                    Container(
+                      height: 120,
+                      child: CupertinoPicker(
+                        itemExtent: 32.0,
+                        onSelectedItemChanged: (index) async {
+                          setState(() {
+                            _monthIndex = index;
+                            widget.onMonthChanged(index + 1);
+                          });
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${(index + 1).toString().padLeft(2, '0')}/${widget.selectedYear ?? 'YYYY'}",
+                          );
+                        },
+                        children: widget.months
+                            .map((month) => Center(
+                                  child: Text(
+                                    month,
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF000000),
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                        scrollController: FixedExtentScrollController(
+                          initialItem: _monthIndex,
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.black, width: 2),
-                        ),
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Day Picker
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'Day',
                       style: GoogleFonts.poppins(
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
-                      onChanged: (value) async {
-                        final month = int.tryParse(value);
-                        if (month != null) {
-                          await UserPreferences.saveUserDateOfBirth(
-                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${month.toString().padLeft(2, '0')}/${widget.selectedYear ?? 'YYYY'}",
-                          );
-                        }
-                      },
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  // Year Input Field
-                  Expanded(
-                    child: TextField(
-                      key: _yearFieldKey,
-                      controller: _yearController,
-                      focusNode: _yearFocusNode,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: "YYYY",
-                        hintStyle: GoogleFonts.poppins(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.bold,
+                    Container(
+                      height: 120,
+                      child: CupertinoPicker(
+                        itemExtent: 32.0,
+                        onSelectedItemChanged: (index) async {
+                          setState(() {
+                            _dayIndex = index;
+                            widget.onDayChanged(widget.days[index]);
+                          });
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${widget.days[index].toString().padLeft(2, '0')}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/${widget.selectedYear ?? 'YYYY'}",
+                          );
+                        },
+                        children: widget.days
+                            .map((day) => Center(
+                                  child: Text(
+                                    day.toString().padLeft(2, '0'),
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF000000),
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                        scrollController: FixedExtentScrollController(
+                          initialItem: _dayIndex,
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.black, width: 2),
-                        ),
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Year Picker
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'Year',
                       style: GoogleFonts.poppins(
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF000000),
                       ),
-                      onChanged: (value) async {
-                        final year = int.tryParse(value);
-                        if (year != null) {
-                          await UserPreferences.saveUserDateOfBirth(
-                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/$year",
-                          );
-                        }
-                      },
-                      onSubmitted: (value) {
-                        final year = int.tryParse(value);
-                        if (year != null) {
-                          widget.pageController.nextPage(
-                            duration: Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      },
                     ),
-                  ),
-                ],
+                    Container(
+                      height: 120,
+                      child: CupertinoPicker(
+                        itemExtent: 32.0,
+                        onSelectedItemChanged: (index) async {
+                          setState(() {
+                            _yearIndex = index;
+                            widget.onYearChanged(widget.years[index]);
+                          });
+                          await UserPreferences.saveUserDateOfBirth(
+                            "${widget.selectedDay?.toString().padLeft(2, '0') ?? 'DD'}/${widget.selectedMonth?.toString().padLeft(2, '0') ?? 'MM'}/${widget.years[index]}",
+                          );
+                        },
+                        children: widget.years
+                            .map((year) => Center(
+                                  child: Text(
+                                    year.toString(),
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF000000),
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                        scrollController: FixedExtentScrollController(
+                          initialItem: _yearIndex,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-        // Day Dropdown
-        if (_showDayDropdown && _filteredDayItems.isNotEmpty)
-          Positioned(
-            top: _dayFieldTop +
-                _fieldHeight +
-                8, // Position just below the TextField
-            left: _dayFieldLeft,
-            width: _fieldWidth, // Match the width of the TextField
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                height: 150,
-                decoration: BoxDecoration(
-                  color: Color(0xFFFFF5E1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
+          const SizedBox(height: 24),
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset(0, 0.5),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(
+                parent: widget.animationController,
+                curve: Interval(0.3, 1.0, curve: Curves.easeOutQuint),
+              ),
+            ),
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+                CurvedAnimation(
+                  parent: widget.animationController,
+                  curve: Interval(0.3, 1.0, curve: Curves.easeOut),
                 ),
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: _filteredDayItems.length,
-                  itemBuilder: (context, index) {
-                    final item = _filteredDayItems[index];
-                    return ListTile(
-                      title: Center(child: item.child),
-                      onTap: () {
-                        _dayController.text =
-                            item.value.toString().padLeft(2, '0');
-                        widget.onDayChanged(item.value);
-                        _dayFocusNode.unfocus();
-                      },
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (widget.selectedDay == null ||
+                        widget.selectedMonth == null ||
+                        widget.selectedYear == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Please select your full date of birth.',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFDCD7C9),
+                            ),
+                          ),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
+                    widget.pageController.nextPage(
+                      duration: Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
                     );
                   },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(
+                    "Continue",
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        // Month Dropdown
-        if (_showMonthDropdown && _filteredMonthItems.isNotEmpty)
-          Positioned(
-            top: _monthFieldTop + _fieldHeight + 8,
-            left: _monthFieldLeft,
-            width: _fieldWidth,
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                height: 150,
-                decoration: BoxDecoration(
-                  color: Color(0xFFFFF5E1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: _filteredMonthItems.length,
-                  itemBuilder: (context, index) {
-                    final item = _filteredMonthItems[index];
-                    return ListTile(
-                      title: Center(child: item.child),
-                      onTap: () {
-                        _monthController.text =
-                            item.value.toString().padLeft(2, '0');
-                        widget.onMonthChanged(item.value);
-                        _monthFocusNode.unfocus();
-                      },
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        // Year Dropdown
-        if (_showYearDropdown && _filteredYearItems.isNotEmpty)
-          Positioned(
-            top: _yearFieldTop + _fieldHeight + 8,
-            left: _yearFieldLeft,
-            width: _fieldWidth,
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                height: 150,
-                decoration: BoxDecoration(
-                  color: Color(0xFFFFF5E1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: _filteredYearItems.length,
-                  itemBuilder: (context, index) {
-                    final item = _filteredYearItems[index];
-                    return ListTile(
-                      title: Center(child: item.child),
-                      onTap: () {
-                        _yearController.text = item.value.toString();
-                        widget.onYearChanged(item.value);
-                        _yearFocusNode.unfocus();
-                      },
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
