@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class ChatScreen extends StatefulWidget {
+  final String name;
+  
+  const ChatScreen({Key? key, required this.name}) : super(key: key);
+
+  @override
+  _ChatScreenState createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _messageController = TextEditingController();
+  final List<Map<String, dynamic>> messages = [
+    {
+      'text': 'Hi',
+      'isMe': false,
+      'time': '1:52 pm'
+    },
+    {
+      'text': 'Are you free for a short meet at 2 pm ?',
+      'isMe': false,
+      'time': '1:52 pm'
+    },
+    {
+      'text': 'No',
+      'isMe': true,
+      'time': '1:53 pm'
+    },
+    {
+      'text': 'I have got some work. Can we do it at 8 ?',
+      'isMe': true,
+      'time': '1:53 pm'
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          widget.name,
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.w600,
+            fontSize: 18,
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Text(
+              'Mon, 27 Jan 2025',
+              style: GoogleFonts.montserrat(
+                color: Colors.grey[600],
+                fontSize: 14,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              itemCount: messages.length,
+              itemBuilder: (context, index) {
+                final message = messages[index];
+                return Align(
+                  alignment: message['isMe'] 
+                      ? Alignment.centerRight 
+                      : Alignment.centerLeft,
+                  child: Container(
+                    margin: EdgeInsets.only(
+                      bottom: 8.0,
+                      left: message['isMe'] ? 64.0 : 0,
+                      right: message['isMe'] ? 0 : 64.0,
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 12.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: message['isMe'] 
+                          ? Color(0xFF550970) 
+                          : Colors.grey[200],
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          message['text'],
+                          style: GoogleFonts.montserrat(
+                            color: message['isMe'] 
+                                ? Colors.white 
+                                : Colors.black,
+                            fontSize: 16,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          message['time'],
+                          style: GoogleFonts.montserrat(
+                            color: message['isMe'] 
+                                ? Colors.white.withOpacity(0.7) 
+                                : Colors.grey[600],
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                top: BorderSide(color: Colors.grey[300]!),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _messageController,
+                    decoration: InputDecoration(
+                      hintText: 'Type a message...',
+                      hintStyle: GoogleFonts.montserrat(
+                        color: Colors.grey[500],
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(25),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[100],
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Color(0xFF550970),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: Icon(Icons.send, color: Colors.white),
+                    onPressed: () {
+                      // Handle sending message
+                      if (_messageController.text.isNotEmpty) {
+                        setState(() {
+                          messages.add({
+                            'text': _messageController.text,
+                            'isMe': true,
+                            'time': '${DateTime.now().hour}:${DateTime.now().minute}'
+                          });
+                          _messageController.clear();
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

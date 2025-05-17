@@ -11,12 +11,14 @@ class SwipeableProductScreen extends StatefulWidget {
   _SwipeableProductScreenState createState() => _SwipeableProductScreenState();
 }
 
-class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
+class _SwipeableProductScreenState extends State<SwipeableProductScreen>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
-
   late List<Widget> _screens;
-
   final PageController _pageController = PageController();
+
+  late AnimationController _animationController;
+  late Animation<double> _indicatorPosition;
 
   @override
   void initState() {
@@ -28,11 +30,22 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
       CartScreen(),
       ProfileScreen(userEmail: ''),
     ];
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+
+    _indicatorPosition = Tween<double>(begin: 0, end: 0).animate(
+      CurvedAnimation(
+          parent: _animationController, curve: Curves.fastOutSlowIn),
+    );
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
@@ -58,38 +71,139 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen> {
     );
   }
 
+  void _updateIndicatorPosition(int index) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final itemWidth = screenWidth / 5;
+
+    final targetPosition = (index * itemWidth) + (itemWidth / 2) - 15;
+
+    _indicatorPosition = Tween<double>(
+      begin: _indicatorPosition.value,
+      end: targetPosition,
+    ).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+    _animationController.forward(from: 0);
+  }
+
+  void _onBottomNavTapped(int index) {
+    setState(() => _currentIndex = index);
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+    _updateIndicatorPosition(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: PageView(
         controller: _pageController,
         children: _screens,
         onPageChanged: (index) {
           setState(() => _currentIndex = index);
+          _updateIndicatorPosition(index);
         },
-        physics: const NeverScrollableScrollPhysics(),
+        physics: const PageScrollPhysics(),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Color(0xFF000000),
-        currentIndex: _currentIndex,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.white,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          setState(() => _currentIndex = index);
-          _pageController.jumpToPage(index);
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.star), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: ''),
+      bottomNavigationBar: Stack(
+        children: [
+          BottomNavigationBar(
+            backgroundColor: const Color(0xFFFFFFFF),
+            currentIndex: _currentIndex,
+            selectedItemColor: const Color(0xFF550970),
+            unselectedItemColor: const Color(0xFF550970),
+            type: BottomNavigationBarType.fixed,
+            onTap: _onBottomNavTapped,
+            items: [
+              BottomNavigationBarItem(
+                icon: Container(
+                  width: 24,
+                  height: 23,
+                  alignment: Alignment.center,
+                  child: Text(
+                    "D",
+                    style: GoogleFonts.montserrat(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      fontStyle: FontStyle.normal,
+                      color: const Color(0xFF550970),
+                      height: 16 / 18, // lineHeight 32px / fontSize 28px
+                    ),
+                  ),
+                ),
+                label: 'Home',
+              ),
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/MyDrobb.jpg',
+                  width: 25,
+                  height: 25,
+                  fit: BoxFit.contain,
+                ),
+                label: 'My Drobb',
+              ),
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/brand.jpg',
+                  width: 25,
+                  height: 25,
+                  fit: BoxFit.contain,
+                ),
+                label: 'Brand',
+              ),
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/bag.jpg',
+                  width: 21.802,
+                  height: 23.544,
+                  fit: BoxFit.contain,
+                ),
+                label: 'Bag',
+              ),
+              BottomNavigationBarItem(
+                icon: Image.asset(
+                  'assets/images/profile.jpg',
+                  width: 22.759,
+                  height: 22,
+                  fit: BoxFit.contain,
+                ),
+                label: 'Profile',
+              ),
+            ],
+            selectedLabelStyle: GoogleFonts.montserrat(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              fontStyle: FontStyle.normal,
+              color: const Color(0xFF550970),
+              height: 32 / 12,
+            ),
+            unselectedLabelStyle: GoogleFonts.montserrat(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              fontStyle: FontStyle.normal,
+              color: const Color(0xFF550970),
+              height: 32 / 12,
+            ),
+          ),
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (context, child) {
+              return Positioned(
+                bottom: 0,
+                left: _indicatorPosition.value,
+                child: Container(
+                  width: 30,
+                  height: 3,
+                  color: const Color(0xFF550970),
+                ),
+              );
+            },
+          ),
         ],
-        selectedLabelStyle: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
-        unselectedLabelStyle:
-            GoogleFonts.montserrat(fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -116,14 +230,28 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
-        backgroundColor: Color(0xFFFFFFFF),
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xFFA666C0),
+                Color(0xFF080930),
+              ],
+            ),
+          ),
+        ),
         elevation: 0,
         title: Text(
-          'All Saved',
+          'My Drobb',
           style: GoogleFonts.montserrat(
-              color: Colors.black, fontWeight: FontWeight.bold),
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         centerTitle: true,
         leading: IconButton(
@@ -152,7 +280,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
               ),
               underline: Container(
                 height: 2,
-                color: Color(0xFFC6AC8F),
+                color: const Color(0xFFC6AC8F),
               ),
               onChanged: (String? newValue) {
                 setState(() {
@@ -220,10 +348,10 @@ class ForYouScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -236,11 +364,11 @@ class ForYouScreen extends StatelessWidget {
         ),
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'For You',
+          'My Drobb',
           style: GoogleFonts.montserrat(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -255,7 +383,7 @@ class ForYouScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Trending this week',
+              '',
               style: GoogleFonts.montserrat(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -264,7 +392,7 @@ class ForYouScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Browse Wishlists',
+              '',
               style: GoogleFonts.montserrat(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -276,10 +404,11 @@ class ForYouScreen extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
+                crossAxisCount: 3, // Adjust this to fit your layout
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 115 / 200,
+                childAspectRatio: 115 /
+                    200, // Set the aspect ratio to match the desired dimensions
               ),
               itemCount: wishlists.length,
               itemBuilder: (context, index) {
@@ -304,14 +433,53 @@ class ForYouScreen extends StatelessWidget {
   }
 }
 
-class BrandsScreen extends StatelessWidget {
+class BrandsScreen extends StatefulWidget {
+  @override
+  _BrandsScreenState createState() => _BrandsScreenState();
+}
+
+class _BrandsScreenState extends State<BrandsScreen> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+  String _selectedFilter = 'All';
+
+  final List<Map<String, String>> carouselItems = [
+    {
+      'image': 'assets/images/12.jpg',
+      'brand': 'Levi\'s',
+      'tagline': 'ON THE LOOSE',
+      'description': 'Featuring Our Relaxed & Loose Fits'
+    },
+    {
+      'image': 'assets/images/13.jpg',
+      'brand': 'Adidas',
+      'tagline': 'SUMMER COLLECTION',
+      'description': 'New Arrivals for Summer'
+    },
+    {
+      'image': 'assets/images/14.jpg',
+      'brand': 'Cider',
+      'tagline': 'NEW SEASON',
+      'description': 'Discover the Latest Trends'
+    },
+  ];
+
+  final List<String> brandImages = [
+    'assets/images/12.jpg',
+    'assets/images/13.jpg',
+    'assets/images/14.jpg',
+    'assets/images/15.jpg',
+    'assets/images/16.jpg',
+    'assets/images/17.jpg',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -333,64 +501,230 @@ class BrandsScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.8,
-          ),
-          itemCount: 6,
-          itemBuilder: (context, index) {
-            final List<String> brandImages = [
-              'assets/images/12.jpg',
-              'assets/images/13.jpg',
-              'assets/images/14.jpg',
-              'assets/images/15.jpg',
-              'assets/images/16.jpg',
-              'assets/images/17.jpg',
-            ];
-
-            final String title = index % 2 == 0 ? 'SnapBack' : 'Binaf';
-
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Container(
+              height: 200,
               child: Stack(
-                fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    brandImages[index],
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.image_not_supported, size: 40),
-                    ),
-                  ),
-                  Container(
-                    alignment: Alignment.bottomLeft,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.black.withOpacity(0.6),
-                          Colors.transparent
+                  PageView.builder(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    itemCount: carouselItems.length,
+                    itemBuilder: (context, index) {
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            carouselItems[index]['image']!,
+                            fit: BoxFit.cover,
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withOpacity(0.7),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 16,
+                            top: 16,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                carouselItems[index]['brand']!,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 16,
+                            bottom: 16,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  carouselItems[index]['tagline']!,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  carouselItems[index]['description']!,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
+                      );
+                    },
+                  ),
+                  Positioned(
+                    bottom: 16,
+                    left: 0,
+                    right: 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        carouselItems.length,
+                        (index) => Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _currentPage == index
+                                ? Colors.white
+                                : Colors.white.withOpacity(0.5),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
               ),
-            );
-          },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    FilterButton(
+                      label: 'All',
+                      isSelected: _selectedFilter == 'All',
+                      onTap: () => setState(() => _selectedFilter = 'All'),
+                    ),
+                    const SizedBox(width: 12),
+                    FilterButton(
+                      label: 'Women',
+                      isSelected: _selectedFilter == 'Women',
+                      onTap: () => setState(() => _selectedFilter = 'Women'),
+                    ),
+                    const SizedBox(width: 12),
+                    FilterButton(
+                      label: 'Men',
+                      isSelected: _selectedFilter == 'Men',
+                      onTap: () => setState(() => _selectedFilter = 'Men'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 0.8,
+                ),
+                itemCount: brandImages.length,
+                itemBuilder: (context, index) {
+                  final brands = ['CIDER', 'ADIDAS', 'LEVI\'S'];
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[300]!),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            brandImages[index],
+                            fit: BoxFit.cover,
+                          ),
+                          Positioned(
+                            bottom: 8,
+                            right: 8,
+                            child: Text(
+                              brands[index % brands.length],
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FilterButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const FilterButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF6A0DAD) : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected ? const Color(0xFF6A0DAD) : Colors.grey,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ),
     );
@@ -438,7 +772,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           isLoading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('User data not found')),
+          const SnackBar(content: Text('User data not found')),
         );
       }
     } catch (e) {
@@ -454,19 +788,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
-        backgroundColor: Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         centerTitle: true,
         title: Text(
           'Profile',
           style: GoogleFonts.montserrat(
-              color: Colors.black, fontWeight: FontWeight.bold),
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: SingleChildScrollView(
                 child: Padding(
@@ -477,50 +817,200 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Color(0xFFFAF1E6),
+                          color: const Color(0xFFF5F5F5),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            Text(
-                              name.isNotEmpty ? name : "Name not available",
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                            CircleAvatar(
+                              radius: 30,
+                              backgroundImage: const NetworkImage(
+                                'https://via.placeholder.com/150',
+                              ),
+                              backgroundColor: Colors.grey[300],
+                              onBackgroundImageError: (_, __) => const Icon(
+                                Icons.person,
+                                size: 40,
+                                color: Colors.grey,
                               ),
                             ),
-                            SizedBox(height: 4),
-                            Text(
-                              email.isNotEmpty ? email : "Email not available",
-                              style: TextStyle(color: Colors.grey),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    name.isNotEmpty
+                                        ? name
+                                        : "Name not available",
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    email.isNotEmpty
+                                        ? email
+                                        : "Email not available",
+                                    style: const TextStyle(
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            SizedBox(height: 4),
-                            Text(
-                              phone.isNotEmpty
-                                  ? phone
-                                  : "No phone number provided",
-                              style: TextStyle(color: Colors.grey),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  PageRouteBuilder(
+                                    pageBuilder: (context, animation,
+                                            secondaryAnimation) =>
+                                        EditProfileScreen(
+                                      currentEmail: email,
+                                      currentPhone: phone,
+                                    ),
+                                    transitionsBuilder: (context, animation,
+                                        secondaryAnimation, child) {
+                                      const begin = Offset(1.0, 0.0);
+                                      const end = Offset.zero;
+                                      const curve = Curves.easeInOut;
+                                      var tween = Tween(begin: begin, end: end)
+                                          .chain(CurveTween(curve: curve));
+                                      return SlideTransition(
+                                        position: animation.drive(tween),
+                                        child: child,
+                                      );
+                                    },
+                                    transitionDuration:
+                                        const Duration(milliseconds: 300),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Edit',
+                                style: TextStyle(
+                                  color: Color(0xFF9C27B0),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      _buildProfileOption(Icons.local_shipping, 'Past Orders'),
-                      _buildProfileOption(Icons.group, 'Share With a Friend'),
-                      _buildProfileOption(Icons.report, 'Report an Error'),
-                      _buildProfileOption(Icons.phone, 'Talk to a Founder'),
-                      const SizedBox(height: 16),
-                      _buildProfileOption(
-                          Icons.straighten, 'Edit your Measurements'),
-                      _buildProfileOption(Icons.block, 'Brand Blacklist'),
-                      _buildProfileOption(Icons.rate_review, 'Drop a Rating'),
-                      _buildProfileOption(Icons.share, 'Follow our Socials'),
+                      Container(
+                        margin: const EdgeInsets.only(top: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF000000),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            _buildProfileOption('My Orders', Icons.list_alt),
+                            _buildProfileOption('Report an issue', Icons.report,
+                                onTap: () {
+                              Navigator.push(
+                                context,
+                                PageRouteBuilder(
+                                  pageBuilder: (context, animation,
+                                          secondaryAnimation) =>
+                                      ReportIssueScreen(),
+                                  transitionsBuilder: (context, animation,
+                                      secondaryAnimation, child) {
+                                    const begin = Offset(1.0, 0.0);
+                                    const end = Offset.zero;
+                                    const curve = Curves.easeInOut;
+                                    var tween = Tween(begin: begin, end: end)
+                                        .chain(CurveTween(curve: curve));
+                                    return SlideTransition(
+                                      position: animation.drive(tween),
+                                      child: child,
+                                    );
+                                  },
+                                  transitionDuration:
+                                      const Duration(milliseconds: 300),
+                                ),
+                              );
+                            }),
+                            _buildProfileOption('Talk to founder', Icons.phone,
+                                onTap: () {
+                              Navigator.push(
+                                context,
+                                PageRouteBuilder(
+                                  pageBuilder: (context, animation,
+                                          secondaryAnimation) =>
+                                      ContactFounderScreen(),
+                                  transitionsBuilder: (context, animation,
+                                      secondaryAnimation, child) {
+                                    const begin = Offset(1.0, 0.0);
+                                    const end = Offset.zero;
+                                    const curve = Curves.easeInOut;
+                                    var tween = Tween(begin: begin, end: end)
+                                        .chain(CurveTween(curve: curve));
+                                    return SlideTransition(
+                                      position: animation.drive(tween),
+                                      child: child,
+                                    );
+                                  },
+                                  transitionDuration:
+                                      const Duration(milliseconds: 300),
+                                ),
+                              );
+                            }),
+                            _buildProfileOption(
+                                'Drop a Rating', Icons.rate_review),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(top: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF000000),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            _buildProfileOption('FAQs', Icons.help),
+                            _buildProfileOption('Terms of use', Icons.info),
+                            _buildProfileOption(
+                                'Privacy policy', Icons.privacy_tip),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder:
+                                    (context, animation, secondaryAnimation) =>
+                                        DeleteAccountConfirmationScreen(),
+                                transitionsBuilder: (context, animation,
+                                    secondaryAnimation, child) {
+                                  const begin = Offset(1.0, 0.0);
+                                  const end = Offset.zero;
+                                  const curve = Curves.easeInOut;
+                                  var tween = Tween(begin: begin, end: end)
+                                      .chain(CurveTween(curve: curve));
+                                  return SlideTransition(
+                                    position: animation.drive(tween),
+                                    child: child,
+                                  );
+                                },
+                                transitionDuration:
+                                    const Duration(milliseconds: 300),
+                              ),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.black,
                             shape: RoundedRectangleBorder(
@@ -531,8 +1021,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: const Text(
                             'Delete Account',
                             style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold),
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -544,19 +1035,404 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileOption(IconData icon, String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: ListTile(
-        leading: Icon(icon, color: Colors.black),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: () {},
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+  Widget _buildProfileOption(String title, IconData icon,
+      {VoidCallback? onTap}) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: Colors.black,
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontWeight: FontWeight.w500,
         ),
-        tileColor: Color(0xFFFAF1E6),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward_ios,
+        size: 16,
+      ),
+      onTap: onTap ?? () {},
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      tileColor: const Color(0xFFF5F5F5),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    );
+  }
+}
+
+class ReportIssueScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFFFFF),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFFFFF),
+        elevation: 0,
+        title: Text(
+          'Report',
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'What type of issue are you facing?',
+              style: GoogleFonts.montserrat(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: 'Enter your issue here...',
+                hintStyle: GoogleFonts.montserrat(),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text('Issue reported successfully')),
+                  );
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF9C27B0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: Text(
+                  'Send',
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ContactFounderScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFFFFF),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFFFFF),
+        elevation: 0,
+        title: Text(
+          'Contact Founder',
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Reach out to the founder:',
+              style: GoogleFonts.montserrat(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Email: founder@drobb.com',
+              style: GoogleFonts.montserrat(
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Phone: +1 123-456-7890',
+              style: GoogleFonts.montserrat(
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DeleteAccountConfirmationScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFFFFF),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFFFFF),
+        elevation: 0,
+        title: Text(
+          'Delete Account',
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Are you sure you want to delete your account?',
+              style: GoogleFonts.montserrat(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Account deleted successfully')),
+                    );
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.black),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16, horizontal: 24),
+                  ),
+                  child: Text(
+                    'Delete',
+                    style: GoogleFonts.montserrat(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C27B0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16, horizontal: 24),
+                  ),
+                  child: Text(
+                    'Stay here',
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EditProfileScreen extends StatefulWidget {
+  final String currentEmail;
+  final String currentPhone;
+
+  const EditProfileScreen({
+    super.key,
+    required this.currentEmail,
+    required this.currentPhone,
+  });
+
+  @override
+  _EditProfileScreenState createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  late TextEditingController _emailController;
+  late TextEditingController _phoneController;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.currentEmail);
+    _phoneController = TextEditingController(text: widget.currentPhone);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFFFFF),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFFFFF),
+        elevation: 0,
+        title: Text(
+          'Edit Profile',
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'My Profile',
+              style: GoogleFonts.montserrat(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _emailController,
+                    decoration: InputDecoration(
+                      labelText: 'Email address',
+                      labelStyle: GoogleFonts.montserrat(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Email updated successfully')),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C27B0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16, horizontal: 16),
+                  ),
+                  child: Text(
+                    'Change',
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _phoneController,
+                    decoration: InputDecoration(
+                      labelText: 'Phone no.',
+                      labelStyle: GoogleFonts.montserrat(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Phone number updated successfully')),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C27B0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16, horizontal: 16),
+                  ),
+                  child: Text(
+                    'Change',
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -565,7 +1441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 class HomeScreen extends StatefulWidget {
   final VoidCallback navigateToSavedScreen;
 
-  HomeScreen({required this.navigateToSavedScreen});
+  const HomeScreen({required this.navigateToSavedScreen});
 
   @override
   _HomeScreenState createState() => _HomeScreenState();
@@ -659,6 +1535,36 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   int _currentIndex = 0;
   SwipeDirection _swipeDirection = SwipeDirection.none;
+
+  String _selectedPriceRange = 'Under 10k';
+  List<String> selectedCategories = [];
+  List<String> selectedBrands = [];
+  List<String> selectedColors = [];
+  List<String> selectedSizes = [];
+  List<String> selectedMaterials = [];
+
+  final List<String> priceRanges = [
+    'Under 10k',
+    '10k to 20k',
+    '20k to 30k',
+    '30k to 40k',
+    '40k to 50k',
+    'Above 50k',
+  ];
+  final List<String> categories = ['Clothing', 'Accessories'];
+  final List<String> brands = [
+    'Commense',
+    'Ardene',
+    'H&M',
+    'Zara',
+    "Levi's",
+    'U.S. Polo',
+    'Nike',
+    'Benetton'
+  ];
+  final List<String> colors = ['Red', 'Blue', 'Black', 'White'];
+  final List<String> sizes = ['XS', 'S', 'M', 'L', 'XL'];
+  final List<String> materials = ['Cotton', 'Linen', 'Polyester'];
 
   @override
   void initState() {
@@ -812,90 +1718,563 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No rejected items to undo')),
+        const SnackBar(content: Text('No rejected items to undo')),
       );
     }
   }
 
-  void _showFilterDialog() {
-    showDialog(
+  void _showShareOptions(BuildContext context) {
+    bool showSendButton = false;
+    String selectedOption = '';
+
+    showModalBottomSheet(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Add Filters',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
               ),
-              _buildDropdownFilter('Brands'),
-              _buildDropdownFilter('Colors / Patterns'),
-              _buildDropdownFilter('Product Type'),
-              SizedBox(height: 16),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    'Apply Filters',
-                    style: GoogleFonts.montserrat(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  style: ButtonStyle(
-                    minimumSize:
-                        MaterialStateProperty.all(Size(double.infinity, 50)),
-                    backgroundColor: MaterialStateProperty.all(Colors.black),
-                    foregroundColor: MaterialStateProperty.all(Colors.white),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Search bar
+                      Container(
+                        height: 48,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: Colors.grey[300]!),
+                        ),
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            const Icon(Icons.search, color: Colors.grey),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Contact options - first row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: List.generate(3, (index) {
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'Contact ${index + 1}';
+                              });
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[200],
+                                    shape: BoxShape.circle,
+                                    border:
+                                        selectedOption == 'Contact ${index + 1}'
+                                            ? Border.all(
+                                                color: const Color(0xFF550970),
+                                                width: 2)
+                                            : null,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'C${index + 1}',
+                                      style: TextStyle(
+                                        color: Colors.grey[700],
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text('Contact ${index + 1}',
+                                    style: TextStyle(fontSize: 12)),
+                              ],
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Contact options - second row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: List.generate(3, (index) {
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'Contact ${index + 4}';
+                              });
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[200],
+                                    shape: BoxShape.circle,
+                                    border:
+                                        selectedOption == 'Contact ${index + 4}'
+                                            ? Border.all(
+                                                color: const Color(0xFF550970),
+                                                width: 2)
+                                            : null,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'C${index + 4}',
+                                      style: TextStyle(
+                                        color: Colors.grey[700],
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text('Contact ${index + 4}',
+                                    style: TextStyle(fontSize: 12)),
+                              ],
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
+
+                      // Social media options
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildSocialOption(
+                            'WhatsApp',
+                            Icons.chat,
+                            () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'WhatsApp';
+                              });
+                            },
+                            isSelected: selectedOption == 'WhatsApp',
+                          ),
+                          _buildSocialOption(
+                            'Instagram',
+                            Icons.camera_alt,
+                            () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'Instagram';
+                              });
+                            },
+                            isSelected: selectedOption == 'Instagram',
+                          ),
+                          _buildSocialOption(
+                            'Pinterest',
+                            Icons.push_pin,
+                            () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'Pinterest';
+                              });
+                            },
+                            isSelected: selectedOption == 'Pinterest',
+                          ),
+                          _buildSocialOption(
+                            'Copy Link',
+                            Icons.link,
+                            () {
+                              setState(() {
+                                showSendButton = true;
+                                selectedOption = 'Copy Link';
+                              });
+                            },
+                            isSelected: selectedOption == 'Copy Link',
+                          ),
+                        ],
+                      ),
+
+                      // Send button
+                      if (showSendButton) ...[
+                        const SizedBox(height: 24),
+                        Container(
+                          width: double.infinity,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF550970), Color(0xFF8B0DAD)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          child: TextButton(
+                            onPressed: () {
+                              // Handle send action
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Shared via $selectedOption'),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              'Send',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                            height: 20), // Add extra padding at the bottom
+                      ],
+                    ],
                   ),
                 ),
               ),
-              SizedBox(height: 10),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () {},
-                  child: Text(
-                    'Clear Filters',
-                    style: GoogleFonts.montserrat(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSocialOption(String title, IconData icon, VoidCallback onTap,
+      {bool isSelected = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              shape: BoxShape.circle,
+              border: isSelected
+                  ? Border.all(color: const Color(0xFF550970), width: 2)
+                  : null,
+            ),
+            child: Icon(
+              icon,
+              color: isSelected ? const Color(0xFF550970) : Colors.grey[700],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showFilterModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.9,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (context, scrollController) {
+            return SingleChildScrollView(
+              controller: scrollController,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
                     ),
-                  ),
-                  style: ButtonStyle(
-                    minimumSize:
-                        MaterialStateProperty.all(Size(double.infinity, 50)),
-                    backgroundColor:
-                        MaterialStateProperty.all(Colors.transparent),
-                    foregroundColor: MaterialStateProperty.all(Colors.black),
-                  ),
+                    Text(
+                      'Filters',
+                      style: GoogleFonts.montserrat(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    _buildFilterSection(
+                      title: 'Price',
+                      children: priceRanges.map((range) {
+                        return RadioListTile<String>(
+                          value: range,
+                          groupValue: _selectedPriceRange,
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedPriceRange = value!;
+                            });
+                          },
+                          title: Text(range),
+                        );
+                      }).toList(),
+                    ),
+                    _buildFilterSection(
+                      title: 'Category',
+                      children: categories.map((category) {
+                        return CheckboxListTile(
+                          value: selectedCategories.contains(category),
+                          onChanged: (value) {
+                            setState(() {
+                              if (value!) {
+                                selectedCategories.add(category);
+                              } else {
+                                selectedCategories.remove(category);
+                              }
+                            });
+                          },
+                          title: Text(category),
+                        );
+                      }).toList(),
+                    ),
+                    _buildFilterSection(
+                      title: 'Brands',
+                      children: brands.map((brand) {
+                        return CheckboxListTile(
+                          value: selectedBrands.contains(brand),
+                          onChanged: (value) {
+                            setState(() {
+                              if (value!) {
+                                selectedBrands.add(brand);
+                              } else {
+                                selectedBrands.remove(brand);
+                              }
+                            });
+                          },
+                          title: Text(brand),
+                        );
+                      }).toList(),
+                    ),
+                    _buildFilterSection(
+                      title: 'Color',
+                      children: colors.map((color) {
+                        return CheckboxListTile(
+                          value: selectedColors.contains(color),
+                          onChanged: (value) {
+                            setState(() {
+                              if (value!) {
+                                selectedColors.add(color);
+                              } else {
+                                selectedColors.remove(color);
+                              }
+                            });
+                          },
+                          title: Text(color),
+                        );
+                      }).toList(),
+                    ),
+                    _buildFilterSection(
+                      title: 'Size & Fit',
+                      children: sizes.map((size) {
+                        return CheckboxListTile(
+                          value: selectedSizes.contains(size),
+                          onChanged: (value) {
+                            setState(() {
+                              if (value!) {
+                                selectedSizes.add(size);
+                              } else {
+                                selectedSizes.remove(size);
+                              }
+                            });
+                          },
+                          title: Text(size),
+                        );
+                      }).toList(),
+                    ),
+                    _buildFilterSection(
+                      title: 'Material',
+                      children: materials.map((material) {
+                        return CheckboxListTile(
+                          value: selectedMaterials.contains(material),
+                          onChanged: (value) {
+                            setState(() {
+                              if (value!) {
+                                selectedMaterials.add(material);
+                              } else {
+                                selectedMaterials.remove(material);
+                              }
+                            });
+                          },
+                          title: Text(material),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _applyFilters();
+                        },
+                        child: Text(
+                          'Apply Filters',
+                          style: GoogleFonts.montserrat(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        style: ButtonStyle(
+                          minimumSize: MaterialStateProperty.all(
+                              const Size(double.infinity, 50)),
+                          backgroundColor:
+                              MaterialStateProperty.all(Colors.black),
+                          foregroundColor:
+                              MaterialStateProperty.all(Colors.white),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _selectedPriceRange = 'Under 10k';
+                            selectedCategories.clear();
+                            selectedBrands.clear();
+                            selectedColors.clear();
+                            selectedSizes.clear();
+                            selectedMaterials.clear();
+                          });
+                        },
+                        child: Text(
+                          'Clear Filters',
+                          style: GoogleFonts.montserrat(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        style: ButtonStyle(
+                          minimumSize: MaterialStateProperty.all(
+                              const Size(double.infinity, 50)),
+                          backgroundColor:
+                              MaterialStateProperty.all(Colors.transparent),
+                          foregroundColor:
+                              MaterialStateProperty.all(Colors.black),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _applyFilters() {
+    setState(() {
+      List<Map<String, String>> filteredProducts = [
+        ...products,
+        ...savedProducts,
+        ...cartProducts,
+        ...rejectedProducts
+      ];
+
+      if (_selectedPriceRange != 'All') {
+        filteredProducts = filteredProducts.where((product) {
+          final price = int.parse(product['price']!.replaceAll('₹', ''));
+          switch (_selectedPriceRange) {
+            case 'Under 10k':
+              return price < 10000;
+            case '10k to 20k':
+              return price >= 10000 && price <= 20000;
+            case '20k to 30k':
+              return price > 20000 && price <= 30000;
+            case '30k to 40k':
+              return price > 30000 && price <= 40000;
+            case '40k to 50k':
+              return price > 40000 && price <= 50000;
+            case 'Above 50k':
+              return price > 50000;
+            default:
+              return true;
+          }
+        }).toList();
+      }
+
+      if (selectedBrands.isNotEmpty) {
+        filteredProducts = filteredProducts
+            .where((product) => selectedBrands.contains(product['brand']))
+            .toList();
+      }
+
+      products.clear();
+      savedProducts.clear();
+      cartProducts.clear();
+      rejectedProducts.clear();
+
+      products.addAll(filteredProducts);
+      _currentIndex = 0;
+    });
+  }
+
+  Widget _buildFilterSection(
+      {required String title, required List<Widget> children}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.montserrat(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
           ),
         ),
-      ),
+        const SizedBox(height: 8),
+        ...children,
+        const SizedBox(height: 16),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
-        backgroundColor: Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         centerTitle: false,
         title: Row(
@@ -907,13 +2286,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ],
         ),
         actions: [
-          IconButton(
-            icon: Icon(Icons.bookmark_border, color: Colors.black),
-            onPressed: widget.navigateToSavedScreen,
+          GestureDetector(
+            onTap: widget.navigateToSavedScreen,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Image.asset(
+                'assets/images/save.jpg',
+                width: 18,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
-          IconButton(
-            icon: Icon(Icons.chat_bubble_outline, color: Colors.black),
-            onPressed: () {
+          GestureDetector(
+            onTap: () {
               Navigator.push(
                 context,
                 PageRouteBuilder(
@@ -935,6 +2321,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
               );
             },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Image.asset(
+                'assets/images/chat.jpg',
+                width: 27,
+                height: 29,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
         ],
       ),
@@ -945,64 +2340,66 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Row(
               children: [
-                IconButton(
-                  icon: Icon(Icons.arrow_back, color: Colors.black),
-                  onPressed: _undoLastRejection,
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                        color: const Color.fromARGB(255, 15, 15, 15)),
+                  ),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: _undoLastRejection,
+                      child: Image.asset(
+                        'assets/images/arrow.jpg',
+                        width: 24,
+                        height: 24,
+                      ),
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Container(
-                    height: 45,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(color: Colors.black),
                     ),
-                    child: TextField(
-                      cursorColor: Colors.black,
-                      decoration: InputDecoration(
-                        hintText: 'Shop drobb',
-                        hintStyle: GoogleFonts.montserrat(
-                          color: Color(0xFF000000),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 12),
+                        const Icon(Icons.search, color: Colors.black),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Shop drobb',
+                              hintStyle: TextStyle(
+                                  color: const Color.fromARGB(255, 15, 15, 15)),
+                              border: InputBorder.none,
+                            ),
+                          ),
                         ),
-                        prefixIcon: Icon(Icons.search, color: Colors.black),
-                        border: InputBorder.none,
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      ),
-                      style: TextStyle(color: Colors.black),
+                      ],
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
-                  margin: EdgeInsets.only(left: 8),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: PopupMenuButton<String>(
-                    icon: Icon(Icons.tune, color: Colors.black),
-                    offset: Offset(0, 40),
-                    onSelected: (value) {
-                      _showFilterDialog();
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'Sale',
-                        child: Text('Sale'),
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: _showFilterModal,
+                      child: Image.asset(
+                        'assets/images/filter.jpg',
+                        width: 48,
+                        height: 48,
                       ),
-                      PopupMenuItem(
-                        value: 'Brand',
-                        child: Text('Brand'),
-                      ),
-                      PopupMenuItem(
-                        value: 'Product',
-                        child: Text('Product'),
-                      ),
-                      PopupMenuItem(
-                        value: 'Color',
-                        child: Text('Color'),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -1010,7 +2407,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           Expanded(
             child: products.isEmpty
-                ? Center(
+                ? const Center(
                     child: Text(
                       'No more products',
                       style:
@@ -1093,7 +2490,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     color: Colors.black.withOpacity(0.1),
                     blurRadius: 5,
                     spreadRadius: 1,
-                    offset: Offset(0, 2),
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
@@ -1182,7 +2579,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            icon: Icon(
+                            icon: const Icon(
                               Icons.bookmark_border,
                               color: Colors.white,
                               size: 24,
@@ -1204,23 +2601,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               });
                             },
                           ),
-                          IconButton(
-                            icon: Icon(
-                              Icons.share,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context)
-                                ..removeCurrentSnackBar()
-                                ..showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                        'Share tapped for: ${product['title']}'),
-                                    duration: const Duration(milliseconds: 500),
-                                  ),
-                                );
+                          GestureDetector(
+                            onTap: () {
+                              _showShareOptions(context);
                             },
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.share,
+                                color: Colors.white,
+                                size: 23,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -1257,75 +2652,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoundedChip(String label) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Chip(
-        label: Text(label),
-        backgroundColor: Colors.grey[200],
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-    );
-  }
-
-  Widget _buildFilterIcon() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: GestureDetector(
-        onTap: _showFilterDialog,
-        child: Container(
-          padding: EdgeInsets.all(8.0),
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Icon(Icons.filter_list, color: Colors.black),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownFilter(String label) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: DropdownButtonFormField<String>(
-        decoration: InputDecoration(
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        value: null,
-        hint: Text(label),
-        items: ['Option 1', 'Option 2', 'Option 3']
-            .map((option) =>
-                DropdownMenuItem(value: option, child: Text(option)))
-            .toList(),
-        onChanged: (value) {},
-      ),
-    );
-  }
-
   @override
   void dispose() {
     _animationController?.dispose();
@@ -1347,7 +2673,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -1364,7 +2690,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
           child: Column(
             children: [
               TextFormField(
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Height (cm)',
                   border: OutlineInputBorder(),
                 ),
@@ -1381,7 +2707,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Weight (kg)',
                   border: OutlineInputBorder(),
                 ),
@@ -1398,7 +2724,7 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Bust (cm)',
                   border: OutlineInputBorder(),
                 ),
@@ -1455,33 +2781,325 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-  String? _selectedSize = 'S'; // Default selected size
+  String? _selectedSize = 'S';
+
+  void _showShareOptions(BuildContext context) {
+    bool showSendButton = false;
+    String selectedOption = '';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Container(
+              padding: const EdgeInsets.all(20),
+              height: MediaQuery.of(context).size.height * 0.6,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Search bar
+                  Container(
+                    height: 48,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Colors.grey[300]!),
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 12),
+                        const Icon(Icons.search, color: Colors.grey),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search',
+                              hintStyle: TextStyle(color: Colors.grey[400]),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Contact options - first row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: List.generate(3, (index) {
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'Contact ${index + 1}';
+                          });
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 60,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                shape: BoxShape.circle,
+                                border: selectedOption == 'Contact ${index + 1}'
+                                    ? Border.all(
+                                        color: const Color(0xFF550970),
+                                        width: 2)
+                                    : null,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'C${index + 1}',
+                                  style: TextStyle(
+                                    color: Colors.grey[700],
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text('Contact ${index + 1}',
+                                style: TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Contact options - second row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: List.generate(3, (index) {
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'Contact ${index + 4}';
+                          });
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 60,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                shape: BoxShape.circle,
+                                border: selectedOption == 'Contact ${index + 4}'
+                                    ? Border.all(
+                                        color: const Color(0xFF550970),
+                                        width: 2)
+                                    : null,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'C${index + 4}',
+                                  style: TextStyle(
+                                    color: Colors.grey[700],
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text('Contact ${index + 4}',
+                                style: TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
+
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const SizedBox(height: 16),
+
+                  // Social media options
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildSocialOption(
+                        'WhatsApp',
+                        Icons.chat,
+                        () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'WhatsApp';
+                          });
+                        },
+                        isSelected: selectedOption == 'WhatsApp',
+                      ),
+                      _buildSocialOption(
+                        'Instagram',
+                        Icons.camera_alt,
+                        () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'Instagram';
+                          });
+                        },
+                        isSelected: selectedOption == 'Instagram',
+                      ),
+                      _buildSocialOption(
+                        'Pinterest',
+                        Icons.push_pin,
+                        () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'Pinterest';
+                          });
+                        },
+                        isSelected: selectedOption == 'Pinterest',
+                      ),
+                      _buildSocialOption(
+                        'Copy Link',
+                        Icons.link,
+                        () {
+                          setState(() {
+                            showSendButton = true;
+                            selectedOption = 'Copy Link';
+                          });
+                        },
+                        isSelected: selectedOption == 'Copy Link',
+                      ),
+                    ],
+                  ),
+
+                  // Send button
+                  if (showSendButton) ...[
+                    const SizedBox(height: 24),
+                    Container(
+                      width: double.infinity,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF550970), Color(0xFF8B0DAD)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: TextButton(
+                        onPressed: () {
+                          // Handle send action
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Shared via $selectedOption'),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Send',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSocialOption(String title, IconData icon, VoidCallback onTap,
+      {bool isSelected = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              shape: BoxShape.circle,
+              border: isSelected
+                  ? Border.all(color: const Color(0xFF550970), width: 2)
+                  : null,
+            ),
+            child: Icon(
+              icon,
+              color: isSelected ? const Color(0xFF550970) : Colors.grey[700],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFFFFFFF),
       appBar: AppBar(
-        backgroundColor: Color(0xFFFFFFFF),
+        backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(
+        leading: Row(
           children: [
-            Image.asset(
-              'assets/images/logo.jpg',
-              height: 30,
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Image.asset(
+                  'assets/images/arrow.jpg',
+                  width: 24,
+                  height: 24,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4.0),
+              child: Image.asset(
+                'assets/images/logo.jpg',
+                height: 30,
+              ),
             ),
           ],
         ),
+        title: null,
+        centerTitle: false,
         actions: [
-          IconButton(
-            icon: Icon(Icons.bookmark_border, color: Colors.black),
-            onPressed: () {
-              // Navigate to saved screen
-            },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Image.asset(
+              'assets/images/save.jpg',
+              width: 16,
+              height: 22,
+              fit: BoxFit.contain,
+            ),
           ),
           IconButton(
-            icon: Icon(Icons.chat_bubble_outline, color: Colors.black),
+            icon: const Icon(Icons.share, color: Colors.black),
             onPressed: () {
+              // Share functionality
+            },
+          ),
+          GestureDetector(
+            onTap: () {
               Navigator.push(
                 context,
                 PageRouteBuilder(
@@ -1503,6 +3121,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
               );
             },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Image.asset(
+                'assets/images/chat.jpg',
+                width: 25,
+                height: 25,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
         ],
       ),
@@ -1510,11 +3137,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product Image
             GestureDetector(
-              onTap: () {
-                // Handle tap to elevate the card
-              },
+              onTap: () {},
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
@@ -1528,8 +3152,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
             ),
             SizedBox(height: 16),
-
-            // Product Title and Brand
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
@@ -1554,93 +3176,55 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
             ),
             SizedBox(height: 16),
-
-            // Buttons: Add to Bag and Buy Now
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 10.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Add to Bag Button
                   Expanded(
                     child: Container(
-                      height: 50, // height: 50px
-                      child: OutlinedButton(
+                      height: 56, // Increased height
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                            color: const Color(0xFF550970), width: 1),
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: TextButton(
                         onPressed: () {
-                          // Add to Bag logic
+                          // Add to bag functionality
                         },
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                              color: Color(0xFF550970),
-                              width: 1), // border: 1px solid #550970
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                30), // border-radius: 30px
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 34.404,
-                            vertical: 12.587,
-                          ), // padding: 12.587px 34.404px
-                        ),
                         child: Text(
                           'Add to Bag',
                           style: GoogleFonts.montserrat(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF550970),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 16),
-
-                  // Buy Now Button
-                  Container(
-                    width: 180, // width: 180px
-                    height: 55, // height: 55px
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Buy Now logic
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 34.404,
-                          vertical: 12.587,
-                        ), // padding: 12.587px 34.404px
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(30), // border-radius: 30px
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      height: 56, // Increased height
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF080930), Color(0xFF550970)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
                         ),
-                        elevation: 0,
-                      ).copyWith(
-                        foregroundColor:
-                            MaterialStateProperty.all(Colors.white),
-                        backgroundColor: MaterialStateProperty.all(
-                            Colors.transparent), // We'll use a gradient
-                        overlayColor: MaterialStateProperty.all(
-                            Colors.white.withOpacity(0.2)),
+                        borderRadius: BorderRadius.circular(28),
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF550970),
-                              Color(0xFF080930),
-                            ], // background: linear-gradient(90deg, #550970 0%, #080930 100%)
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                          ),
-                          borderRadius:
-                              BorderRadius.circular(30), // border-radius: 30px
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Buy Now',
-                            style: GoogleFonts.montserrat(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      child: TextButton(
+                        onPressed: () {
+                          // Buy now functionality
+                        },
+                        child: Text(
+                          'Buy Now',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -1650,8 +3234,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
             ),
             SizedBox(height: 16),
-
-            // Size Selection
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
@@ -1679,8 +3261,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
             ),
             SizedBox(height: 16),
-
-            // Delivery Information
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
@@ -1696,18 +3276,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   ),
                   SizedBox(height: 8),
                   Container(
-                    width: 359, // width: 359px
-                    height: 48, // height: 48px
+                    width: 359,
+                    height: 48,
                     child: TextField(
                       decoration: InputDecoration(
                         hintText: 'Enter PIN Code',
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                              26.65), // border-radius: 26.65px
+                          borderRadius: BorderRadius.circular(26.65),
                           borderSide: BorderSide(
                             color: Color(0xFF550970),
                             width: 1,
-                          ), // border: 1px solid #550970
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(26.65),
@@ -1726,15 +3305,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         suffixIcon: Padding(
                           padding: const EdgeInsets.only(right: 8.0),
                           child: TextButton(
-                            onPressed: () {
-                              // Change delivery location
-                            },
+                            onPressed: () {},
                             child: Text(
                               'Change',
                               style: GoogleFonts.montserrat(
-                                color: Color(0xFF550970), // color: #550970
-                                fontSize: 13.305, // font-size: 13.305px
-                                fontWeight: FontWeight.w500, // font-weight: 500
+                                color: Color(0xFF550970),
+                                fontSize: 13.305,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
@@ -1747,26 +3324,41 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     'Free delivery by tomorrow, 11AM – 9PM',
                     style: GoogleFonts.montserrat(
                       fontSize: 14,
+                      fontWeight: FontWeight.w500,
                       color: Colors.black,
                     ),
                   ),
                   SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildDeliveryIcon(
-                          Icons.currency_rupee, 'Genuine products'),
-                      _buildDeliveryIcon(Icons.qr_code, 'Contactless delivery'),
-                      _buildDeliveryIcon(
-                          Icons.arrow_back_ios, 'Secure payment'),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildFeatureItem(
+                          'assets/images/genuine.jpg',
+                          'Genuine products',
+                          width: 39.097,
+                          height: 44.8,
+                        ),
+                        _buildFeatureItem(
+                          'assets/images/contactless.jpg',
+                          'Contactless delivery',
+                          width: 43.385,
+                          height: 35.463,
+                        ),
+                        _buildFeatureItem(
+                          'assets/images/secure.jpg',
+                          'Secure payment',
+                          width: 43.254,
+                          height: 39.28,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
             SizedBox(height: 16),
-
-            // Product Details
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: ExpansionTile(
@@ -1815,7 +3407,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
-  // Helper method to build size options
   Widget _buildSizeOption(String size) {
     bool isSelected = _selectedSize == size;
     return GestureDetector(
@@ -1843,22 +3434,24 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
-  // Helper method to build delivery icons
-  Widget _buildDeliveryIcon(IconData icon, String label) {
+  Widget _buildFeatureItem(String imagePath, String label,
+      {required double width, required double height}) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: Colors.black, // Changed to black for outline effect
-          size: 32,
+        Image.asset(
+          imagePath,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(
           label,
           style: GoogleFonts.montserrat(
             fontSize: 12,
-            color: Colors.grey,
+            color: Colors.black,
           ),
+          textAlign: TextAlign.center,
         ),
       ],
     );
