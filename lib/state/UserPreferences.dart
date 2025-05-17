@@ -38,6 +38,11 @@ class UserPreferences {
     await prefs.setString(_keyGender, gender);
   }
 
+  static Future<String?> getUserGender() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyGender);
+  }
+
   // Save user date of birth
   static Future<void> saveUserDateOfBirth(String dateOfBirth) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -71,6 +76,12 @@ class UserPreferences {
   static Future<void> updateDisplayName(String name) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyDisplayName, name);
+  }
+
+  // Get user display name
+  static Future<String?> getDisplayName() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyDisplayName);
   }
 
   // Update user email
