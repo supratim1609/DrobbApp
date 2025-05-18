@@ -69,9 +69,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Center(
                   child: Image.asset(
                     'assets/images/intrologo.gif',
-                    width: 2500, // Enlarged width to 2500px
-                    height: 2500, // Enlarged height to 2500px
-                    fit: BoxFit.contain, // Ensure the GIF scales properly
+                    width: 2500,
+                    height: 2500,
+                    fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => Container(
                       width: 2500,
                       height: 2500,
@@ -111,20 +111,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
-                      width: 333, // Set width to 333px
-                      height: 50, // Set height to 50px
+                      width: 333,
+                      height: 50,
                       child: TextField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
                           labelText: 'Phone Number',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                                24), // More circular border
+                            borderRadius: BorderRadius.circular(24),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                                24), // More circular border
+                            borderRadius: BorderRadius.circular(24),
                             borderSide:
                                 BorderSide(color: Color(0xFF9C27B0), width: 2),
                           ),
@@ -151,8 +149,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               );
                             },
                             child: Container(
-                              margin: const EdgeInsets.all(
-                                  5), // Add some margin inside the TextField
+                              margin: const EdgeInsets.all(5),
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
@@ -205,8 +202,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: List.generate(
                         4,
                         (index) => Container(
-                          width: 50, // Adjusted width to 50px per field
-                          height: 50, // Set height to 50px
+                          width: 50,
+                          height: 50,
                           margin: const EdgeInsets.symmetric(horizontal: 8),
                           child: TextField(
                             controller: _otpControllers[index],
@@ -216,12 +213,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             decoration: InputDecoration(
                               counterText: '',
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                    16), // More circular border
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                    16), // More circular border
+                                borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide(
                                     color: Color(0xFF9C27B0), width: 2),
                               ),
@@ -311,7 +306,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () {
-                        // Handle resend code logic
                         for (var controller in _otpControllers) {
                           controller.clear();
                         }
@@ -359,19 +353,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
-                      width: 333, // Set width to 333px
-                      height: 50, // Set height to 50px
+                      width: 333,
+                      height: 50,
                       child: TextField(
                         controller: _nameController,
                         decoration: InputDecoration(
                           labelText: 'Name',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                                24), // More circular border
+                            borderRadius: BorderRadius.circular(24),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                                24), // More circular border
+                            borderRadius: BorderRadius.circular(24),
                             borderSide:
                                 BorderSide(color: Color(0xFF9C27B0), width: 2),
                           ),
@@ -379,10 +371,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Image.asset(
                               'assets/images/namelogo.jpg',
-                              width: 16.667, // Set width to 16.667px
-                              height: 16.667, // Set height to 16.667px
-                              fit: BoxFit
-                                  .contain, // Ensure the image scales properly
+                              width: 16.667,
+                              height: 16.667,
+                              fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) =>
                                   const Icon(
                                 Icons.person,
@@ -509,8 +500,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               padding: const EdgeInsets.symmetric(
                                   vertical: 16, horizontal: 24),
-                              minimumSize: const Size(120,
-                                  50), // Set width to 393px, height to 852px
+                              minimumSize: const Size(120, 50),
                             ),
                             child: Text(
                               'Male',
@@ -542,8 +532,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               padding: const EdgeInsets.symmetric(
                                   vertical: 16, horizontal: 24),
-                              minimumSize: const Size(120,
-                                  50), // Set width to 393px, height to 852px
+                              minimumSize: const Size(120, 50),
                             ),
                             child: Text(
                               'Female',
@@ -581,90 +570,100 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(height: 16),
                           Expanded(
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2, // 2 images per row
-                                mainAxisSpacing: 16, // Vertical spacing
-                                crossAxisSpacing: 16, // Horizontal spacing
-                                childAspectRatio: 170 /
-                                    (135 +
-                                        20), // Adjust for image height + caption
-                              ),
-                              itemCount: 6,
-                              itemBuilder: (context, index) {
-                                final imagePaths = [
-                                  'assets/images/firstimage.jpg',
-                                  'assets/images/secondimage.jpg',
-                                  'assets/images/thirdimage.jpg',
-                                  'assets/images/fourthimage.jpg',
-                                  'assets/images/fifthimage.jpg',
-                                  'assets/images/sixthimage.jpg',
-                                ];
-                                final captions = [
-                                  'Caption 1',
-                                  'Caption 2',
-                                  'Caption 3',
-                                  'Caption 4',
-                                  'Caption 5',
-                                  'Caption 6',
-                                ];
-                                return Column(
-                                  children: [
-                                    Container(
-                                      width: 170,
-                                      height: 135,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        border: Border.all(
-                                          color: const Color(0xFF550970),
-                                          width: 1.5,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color:
-                                                Color.fromRGBO(0, 0, 0, 0.05),
-                                            offset: Offset(0, 4),
-                                            blurRadius: 4,
-                                            spreadRadius: 0,
+                            child: SingleChildScrollView(
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 16,
+                                  crossAxisSpacing: 16,
+                                  childAspectRatio: 170 / (135 + 20),
+                                ),
+                                itemCount: 10,
+                                itemBuilder: (context, index) {
+                                  final imagePaths = [
+                                    'assets/images/plaintshirts.jpg',
+                                    'assets/images/casualshirts.jpg',
+                                    'assets/images/formal shirts.jpg',
+                                    'assets/images/jeans.jpg',
+                                    'assets/images/chinos.jpg',
+                                    'assets/images/joggers.jpg',
+                                    'assets/images/shorts.jpg',
+                                    'assets/images/hoodies.jpg',
+                                    'assets/images/jackets.jpg',
+                                    'assets/images/blazer.jpg',
+                                  ];
+                                  final captions = [
+                                    'Plain T-Shirts',
+                                    'Casual Shirts',
+                                    'Formal Shirts',
+                                    'Jeans (blue/black)',
+                                    'Chinos',
+                                    'Joggers or Sweatpants',
+                                    'Shorts',
+                                    'Hoodies or Sweatshirts',
+                                    'Jackets',
+                                    'Blazers or Casual Coat',
+                                  ];
+                                  return Column(
+                                    children: [
+                                      Container(
+                                        width: 170,
+                                        height: 135,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          border: Border.all(
+                                            color: const Color(0xFF550970),
+                                            width: 1.5,
                                           ),
-                                        ],
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(15),
-                                        child: Image.asset(
-                                          imagePaths[index],
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) =>
-                                                  Container(
-                                            color: Colors.grey[300],
-                                            child: const Center(
-                                              child: Icon(
-                                                Icons.image_not_supported,
-                                                size: 40,
-                                                color: Colors.grey,
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color:
+                                                  Color.fromRGBO(0, 0, 0, 0.05),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 4,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          child: Image.asset(
+                                            imagePaths[index],
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Container(
+                                              color: Colors.grey[300],
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.image_not_supported,
+                                                  size: 40,
+                                                  color: Colors.grey,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      captions[index],
-                                      style: GoogleFonts.montserrat(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        captions[index],
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                        textAlign: TextAlign.center,
                                       ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                );
-                              },
+                                    ],
+                                  );
+                                },
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -734,90 +733,104 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(height: 16),
                           Expanded(
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2, // 2 images per row
-                                mainAxisSpacing: 16, // Vertical spacing
-                                crossAxisSpacing: 16, // Horizontal spacing
-                                childAspectRatio: 170 /
-                                    (135 +
-                                        20), // Adjust for image height + caption
-                              ),
-                              itemCount: 6,
-                              itemBuilder: (context, index) {
-                                final imagePaths = [
-                                  'assets/images/firstimage_f.jpg',
-                                  'assets/images/secondimage_f.jpg',
-                                  'assets/images/thirdimage_f.jpg',
-                                  'assets/images/fourthimage_f.jpg',
-                                  'assets/images/fifthimage_f.jpg',
-                                  'assets/images/sixthimage_f.jpg',
-                                ];
-                                final captions = [
-                                  'Caption 1',
-                                  'Caption 2',
-                                  'Caption 3',
-                                  'Caption 4',
-                                  'Caption 5',
-                                  'Caption 6',
-                                ];
-                                return Column(
-                                  children: [
-                                    Container(
-                                      width: 170,
-                                      height: 135,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        border: Border.all(
-                                          color: const Color(0xFF550970),
-                                          width: 1.5,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color:
-                                                Color.fromRGBO(0, 0, 0, 0.05),
-                                            offset: Offset(0, 4),
-                                            blurRadius: 4,
-                                            spreadRadius: 0,
+                            child: SingleChildScrollView(
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 16,
+                                  crossAxisSpacing: 16,
+                                  childAspectRatio: 170 / (135 + 20),
+                                ),
+                                itemCount: 12,
+                                itemBuilder: (context, index) {
+                                  final imagePaths = [
+                                    'assets/images/basictees.jpg',
+                                    'assets/images/blouses.jpg',
+                                    'assets/images/wjeans.jpg',
+                                    'assets/images/leggings.jpg',
+                                    'assets/images/skirt.jpg',
+                                    'assets/images/dresses.jpg',
+                                    'assets/images/pallazos.jpg',
+                                    'assets/images/sweatshirts.jpg',
+                                    'assets/images/cardigans.jpg',
+                                    'assets/images/ethnic.jpg',
+                                    'assets/images/bodysuit.jpg',
+                                    'assets/images/cargs.jpg',
+                                  ];
+                                  final captions = [
+                                    'Basic Tees or Tops',
+                                    'Blouses or Shirts',
+                                    'Jeans',
+                                    'Leggings or Trousers',
+                                    'Skirts ',
+                                    'Dresses',
+                                    'Palazzos or Culottes',
+                                    'Sweatshirts or Hoodies',
+                                    'Cardigans',
+                                    'Ethnic Wear Basics',
+                                    'Bodysuits',
+                                    'Cargos',
+                                  ];
+                                  return Column(
+                                    children: [
+                                      Container(
+                                        width: 170,
+                                        height: 135,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          border: Border.all(
+                                            color: const Color(0xFF550970),
+                                            width: 1.5,
                                           ),
-                                        ],
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(15),
-                                        child: Image.asset(
-                                          imagePaths[index],
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) =>
-                                                  Container(
-                                            color: Colors.grey[300],
-                                            child: const Center(
-                                              child: Icon(
-                                                Icons.image_not_supported,
-                                                size: 40,
-                                                color: Colors.grey,
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color:
+                                                  Color.fromRGBO(0, 0, 0, 0.05),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 4,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          child: Image.asset(
+                                            imagePaths[index],
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Container(
+                                              color: Colors.grey[300],
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.image_not_supported,
+                                                  size: 40,
+                                                  color: Colors.grey,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      captions[index],
-                                      style: GoogleFonts.montserrat(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        captions[index],
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                        textAlign: TextAlign.center,
                                       ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                );
-                              },
+                                    ],
+                                  );
+                                },
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),

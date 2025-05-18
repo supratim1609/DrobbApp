@@ -4,6 +4,107 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'cartScreen.dart';
 import 'messagesScreen.dart';
 
+class BrandDetailScreen extends StatelessWidget {
+  final String brandName;
+
+  const BrandDetailScreen({Key? key, required this.brandName})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // Sample product images for the brand
+    final List<String> productImages = [
+      'assets/images/12.jpg',
+      'assets/images/13.jpg',
+      'assets/images/14.jpg',
+      'assets/images/15.jpg',
+      'assets/images/16.jpg',
+      'assets/images/17.jpg',
+      'assets/images/18.jpg',
+      'assets/images/19.jpg',
+      'assets/images/20.jpg',
+    ];
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: PreferredSize(
+        preferredSize:
+            const Size(393, 116), // Set exact dimensions as requested
+        child: AppBar(
+          flexibleSpace: Container(
+            width: 393,
+            height: 116,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Color(0xFFA666C0),
+                  Color(0xFF080930),
+                ],
+              ),
+            ),
+          ),
+          elevation: 0,
+          title: Text(
+            brandName,
+            style: GoogleFonts.montserrat(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          centerTitle: false, // Align title to the left
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Grid of products - 3 in a row
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio:
+                      115 / 200, // Width/Height ratio as per your requirements
+                ),
+                itemCount: productImages.length,
+                itemBuilder: (context, index) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      productImages[index],
+                      width: 115,
+                      height: 200,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 115,
+                        height: 200,
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.image_not_supported, size: 40),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 enum SwipeDirection { none, left, right, up }
 
 class SwipeableProductScreen extends StatefulWidget {
@@ -131,7 +232,7 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
                       fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.normal,
                       color: const Color(0xFF550970),
-                      height: 16 / 18, // lineHeight 32px / fontSize 28px
+                      height: 16 / 18,
                     ),
                   ),
                 ),
@@ -404,11 +505,10 @@ class ForYouScreen extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3, // Adjust this to fit your layout
+                crossAxisCount: 3,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 115 /
-                    200, // Set the aspect ratio to match the desired dimensions
+                childAspectRatio: 115 / 200,
               ),
               itemCount: wishlists.length,
               itemBuilder: (context, index) {
@@ -465,12 +565,9 @@ class _BrandsScreenState extends State<BrandsScreen> {
   ];
 
   final List<String> brandImages = [
-    'assets/images/12.jpg',
-    'assets/images/13.jpg',
-    'assets/images/14.jpg',
-    'assets/images/15.jpg',
-    'assets/images/16.jpg',
-    'assets/images/17.jpg',
+    'assets/images/12.jpg', // Adidas
+    'assets/images/13.jpg', // Levi's
+    'assets/images/14.jpg', // CIDER
   ];
 
   @override
@@ -626,12 +723,14 @@ class _BrandsScreenState extends State<BrandsScreen> {
                       label: 'Women',
                       isSelected: _selectedFilter == 'Women',
                       onTap: () => setState(() => _selectedFilter = 'Women'),
+                      iconPath: 'assets/images/womenlogo.jpg',
                     ),
                     const SizedBox(width: 12),
                     FilterButton(
                       label: 'Men',
                       isSelected: _selectedFilter == 'Men',
                       onTap: () => setState(() => _selectedFilter = 'Men'),
+                      iconPath: 'assets/images/menlogo.jpg',
                     ),
                   ],
                 ),
@@ -639,49 +738,356 @@ class _BrandsScreenState extends State<BrandsScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.8,
-                ),
-                itemCount: brandImages.length,
-                itemBuilder: (context, index) {
-                  final brands = ['CIDER', 'ADIDAS', 'LEVI\'S'];
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey[300]!),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            brandImages[index],
-                            fit: BoxFit.cover,
-                          ),
-                          Positioned(
-                            bottom: 8,
-                            right: 8,
-                            child: Text(
-                              brands[index % brands.length],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+              child: Column(
+                children: [
+                  // First row
+                  Row(
+                    children: [
+                      // Left large image
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BrandDetailScreen(
+                                  brandName: 'Adidas',
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 240,
+                            margin: const EdgeInsets.only(right: 8, bottom: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              image: DecorationImage(
+                                image: AssetImage(brandImages[0]),
+                                fit: BoxFit.cover,
                               ),
                             ),
+                            child: Stack(
+                              alignment: Alignment.bottomLeft,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black.withOpacity(0.7),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Text(
+                                    'adidas',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                      // Right column with two small images
+                      Expanded(
+                        child: Column(
+                          children: [
+                            // Top small image
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BrandDetailScreen(
+                                      brandName: 'CIDER',
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                height: 112,
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: DecorationImage(
+                                    image: AssetImage(brandImages[2]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.bottomLeft,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withOpacity(0.7),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Text(
+                                        'CIDER',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            // Bottom small image
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BrandDetailScreen(
+                                      brandName: 'Levi\'s',
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                height: 112,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: DecorationImage(
+                                    image: AssetImage(brandImages[1]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.bottomLeft,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withOpacity(0.7),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Text(
+                                        'Levi\'s',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Second row (reversed layout)
+                  Row(
+                    children: [
+                      // Left column with two small images
+                      Expanded(
+                        child: Column(
+                          children: [
+                            // Top small image
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BrandDetailScreen(
+                                      brandName: 'CIDER',
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                height: 112,
+                                margin:
+                                    const EdgeInsets.only(right: 8, bottom: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: DecorationImage(
+                                    image: AssetImage(brandImages[2]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.bottomLeft,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withOpacity(0.7),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Text(
+                                        'CIDER',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            // Bottom small image
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BrandDetailScreen(
+                                      brandName: 'Levi\'s',
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                height: 112,
+                                margin: const EdgeInsets.only(right: 8),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: DecorationImage(
+                                    image: AssetImage(brandImages[1]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.bottomLeft,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withOpacity(0.7),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Text(
+                                        'Levi\'s',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Right large image
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BrandDetailScreen(
+                                  brandName: 'Adidas',
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 240,
+                            margin: const EdgeInsets.only(left: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              image: DecorationImage(
+                                image: AssetImage(brandImages[0]),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            child: Stack(
+                              alignment: Alignment.bottomLeft,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black.withOpacity(0.7),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Text(
+                                    'adidas',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
@@ -695,11 +1101,13 @@ class FilterButton extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final String? iconPath;
 
   const FilterButton({
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.iconPath,
   });
 
   @override
@@ -718,12 +1126,26 @@ class FilterButton extends StatelessWidget {
               color: isSelected ? const Color(0xFF6A0DAD) : Colors.grey,
             ),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? Colors.white : Colors.black,
-              fontWeight: FontWeight.bold,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (iconPath != null) ...[
+                Image.asset(
+                  iconPath!,
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1012,16 +1434,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
+                            backgroundColor: Colors.white,
+                            minimumSize: Size(340, 55),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(36),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            side: BorderSide(
+                              color: Color(0xFF000000),
+                              width: 1,
+                            ),
                           ),
                           child: const Text(
                             'Delete Account',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1747,7 +2173,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Search bar
                       Container(
                         height: 48,
                         margin: const EdgeInsets.only(bottom: 20),
@@ -1773,8 +2198,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ],
                         ),
                       ),
-
-                      // Contact options - first row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: List.generate(3, (index) {
@@ -1818,10 +2241,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           );
                         }),
                       ),
-
                       const SizedBox(height: 16),
-
-                      // Contact options - second row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: List.generate(3, (index) {
@@ -1865,12 +2285,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           );
                         }),
                       ),
-
                       const SizedBox(height: 24),
                       const Divider(),
                       const SizedBox(height: 16),
-
-                      // Social media options
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
@@ -1920,8 +2337,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                         ],
                       ),
-
-                      // Send button
                       if (showSendButton) ...[
                         const SizedBox(height: 24),
                         Container(
@@ -1937,7 +2352,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                           child: TextButton(
                             onPressed: () {
-                              // Handle send action
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1956,8 +2370,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             ),
                           ),
                         ),
-                        const SizedBox(
-                            height: 20), // Add extra padding at the bottom
+                        const SizedBox(height: 20),
                       ],
                     ],
                   ),
@@ -2280,7 +2693,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         title: Row(
           children: [
             Image.asset(
-              'assets/images/logo.jpg',
+              'assets/images/phonelogo.jpg',
               height: 30,
             ),
           ],
@@ -3074,7 +3487,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4.0),
               child: Image.asset(
-                'assets/images/logo.jpg',
+                'assets/images/phonelogo.jpg',
                 height: 30,
               ),
             ),
