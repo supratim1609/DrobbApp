@@ -21,6 +21,8 @@ dependencies:
   firebase_auth: ^5.5.3
   google_sign_in: ^6.1.0
   shared_preferences: ^2.1.0
+  http: ^1.3.0
+  flutter_dotenv: ^5.0.2
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +33,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/.env
     - assets/images/011.jpg
     - assets/images/12.jpg
     - assets/images/012.jpg
@@ -96,3 +99,29 @@ flutter:
     - assets/images/blazer.jpg
     - assets/images/womenlogo.jpg
     - assets/images/menlogo.jpg
+    - assets/images/barbiecore.jpg
+    - assets/images/cleangirl.jpg
+    - assets/images/coquette.jpg
+    - assets/images/cozy.jpg
+    - assets/images/minimalist.jpg
+    - assets/images/sportswear.jpg
+    - assets/images/wethnic.png
+    - assets/images/wlight.jpg
+    - assets/images/wdark.jpg
+    - assets/images/wtrendy.jpg
+    - assets/images/y2k.jpg
+    - assets/images/softgirl.jpg
+    - assets/images/elegant.jpg
+
+    - assets/images/casual.jpg
+    - assets/images/racer.jpg
+    - assets/images/my2k.jpg
+    - assets/images/mdark.jpg
+    - assets/images/mlight.jpg
+    - assets/images/sports.jpg
+    - assets/images/melegant.jpg
+    - assets/images/goth.jpg
+    - assets/images/methnic.jpg
+    - assets/images/wtrendy.jpg
+    - assets/images/noti.jpg
+    

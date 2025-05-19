@@ -17,6 +17,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       List.generate(4, (_) => TextEditingController());
   String? selectedGender;
 
+  // Sets to track selected images for each screen
+  Set<int> selectedIndicesMaleScreen6 = {};
+  Set<int> selectedIndicesMaleScreen7 = {};
+  Set<int> selectedIndicesFemaleScreen6 = {};
+  Set<int> selectedIndicesFemaleScreen7 = {};
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -318,7 +324,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 color: Colors.white,
                               ),
                             ),
-                            backgroundColor: Colors.green,
+                            backgroundColor: Color(0xFF080930),
                           ),
                         );
                       },
@@ -551,7 +557,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 6: Conditional layout based on selected gender
+              // Screen 6: Conditional layout based on selected gender with selectable images
               selectedGender == 'Male'
                   ? Container(
                       color: Colors.white,
@@ -605,62 +611,95 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     'Shorts',
                                     'Hoodies or Sweatshirts',
                                     'Jackets',
-                                    'Blazers or Casual Coat',
+                                    'Blazers or Casual Coat',
                                   ];
-                                  return Column(
-                                    children: [
-                                      Container(
-                                        width: 170,
-                                        height: 135,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          border: Border.all(
-                                            color: const Color(0xFF550970),
-                                            width: 1.5,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color:
-                                                  Color.fromRGBO(0, 0, 0, 0.05),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 4,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          child: Image.asset(
-                                            imagePaths[index],
-                                            fit: BoxFit.cover,
-                                            errorBuilder:
-                                                (context, error, stackTrace) =>
-                                                    Container(
-                                              color: Colors.grey[300],
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.image_not_supported,
-                                                  size: 40,
-                                                  color: Colors.grey,
+                                  bool isSelected = selectedIndicesMaleScreen6
+                                      .contains(index);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if (isSelected) {
+                                          selectedIndicesMaleScreen6
+                                              .remove(index);
+                                        } else {
+                                          selectedIndicesMaleScreen6.add(index);
+                                        }
+                                      });
+                                    },
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 170,
+                                              height: 135,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? Color(0xFF080930)
+                                                      : const Color(0xFF550970),
+                                                  width: isSelected ? 3 : 1.5,
+                                                ),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color.fromRGBO(
+                                                        0, 0, 0, 0.05),
+                                                    offset: Offset(0, 4),
+                                                    blurRadius: 4,
+                                                    spreadRadius: 0,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                child: Image.asset(
+                                                  imagePaths[index],
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Container(
+                                                    color: Colors.grey[300],
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
+                                            if (isSelected)
+                                              const Positioned(
+                                                top: 8,
+                                                right: 8,
+                                                child: Icon(
+                                                  Icons.check_circle,
+                                                  color: Color(0xFF080930),
+                                                  size: 24,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          captions[index],
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        captions[index],
-                                        style: GoogleFonts.montserrat(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   );
                                 },
                               ),
@@ -672,7 +711,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: BackdropFilter(
                               filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
                               child: ElevatedButton(
-                                onPressed: _navigateToMainScreen,
+                                onPressed: () {
+                                  _pageController.nextPage(
+                                    duration: Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                },
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   backgroundColor: Colors.transparent,
@@ -702,7 +746,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/5)',
+                                    'Continue (5/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -765,7 +809,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     'Blouses or Shirts',
                                     'Jeans',
                                     'Leggings or Trousers',
-                                    'Skirts ',
+                                    'Skirts',
                                     'Dresses',
                                     'Palazzos or Culottes',
                                     'Sweatshirts or Hoodies',
@@ -774,60 +818,298 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     'Bodysuits',
                                     'Cargos',
                                   ];
-                                  return Column(
-                                    children: [
-                                      Container(
-                                        width: 170,
-                                        height: 135,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          border: Border.all(
-                                            color: const Color(0xFF550970),
-                                            width: 1.5,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color:
-                                                  Color.fromRGBO(0, 0, 0, 0.05),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 4,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          child: Image.asset(
-                                            imagePaths[index],
-                                            fit: BoxFit.cover,
-                                            errorBuilder:
-                                                (context, error, stackTrace) =>
-                                                    Container(
-                                              color: Colors.grey[300],
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.image_not_supported,
-                                                  size: 40,
-                                                  color: Colors.grey,
+                                  bool isSelected = selectedIndicesFemaleScreen6
+                                      .contains(index);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if (isSelected) {
+                                          selectedIndicesFemaleScreen6
+                                              .remove(index);
+                                        } else {
+                                          selectedIndicesFemaleScreen6
+                                              .add(index);
+                                        }
+                                      });
+                                    },
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 170,
+                                              height: 135,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? Color(0xFF080930)
+                                                      : const Color(0xFF550970),
+                                                  width: isSelected ? 3 : 1.5,
+                                                ),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color.fromRGBO(
+                                                        0, 0, 0, 0.05),
+                                                    offset: Offset(0, 4),
+                                                    blurRadius: 4,
+                                                    spreadRadius: 0,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                child: Image.asset(
+                                                  imagePaths[index],
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Container(
+                                                    color: Colors.grey[300],
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
+                                            if (isSelected)
+                                              const Positioned(
+                                                top: 8,
+                                                right: 8,
+                                                child: Icon(
+                                                  Icons.check_circle,
+                                                  color: Color(0xFF080930),
+                                                  size: 24,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          captions[index],
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        captions[index],
-                                        style: GoogleFonts.montserrat(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  _pageController.nextPage(
+                                    duration: Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  minimumSize: const Size(180, 50),
+                                ).copyWith(
+                                  backgroundColor: MaterialStateProperty.all(
+                                      Colors.transparent),
+                                  foregroundColor:
+                                      MaterialStateProperty.all(Colors.white),
+                                  overlayColor: MaterialStateProperty.all(
+                                      Colors.transparent),
+                                ),
+                                child: Container(
+                                  width: 400,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF550970),
+                                        Color(0xFF080930),
+                                      ],
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    'Continue (5/6)',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+              // Screen 7: Additional style page based on selected gender
+              selectedGender == 'Male'
+                  ? Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Men\'s style',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF550970),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 16,
+                                  crossAxisSpacing: 16,
+                                  childAspectRatio: 170 / (135 + 20),
+                                ),
+                                itemCount: 10,
+                                itemBuilder: (context, index) {
+                                  final imagePaths = [
+                                    'assets/images/casual.jpg',
+                                    'assets/images/racer.jpg',
+                                    'assets/images/my2k.jpg',
+                                    'assets/images/mdark.jpg',
+                                    'assets/images/mlight.jpg',
+                                    'assets/images/sports.jpg',
+                                    'assets/images/melegant.jpg',
+                                    'assets/images/goth.jpg',
+                                    'assets/images/methnic.jpg',
+                                    'assets/images/wtrendy.jpg',
+                                  ];
+                                  final captions = [
+                                    'Casual',
+                                    'Racerfit',
+                                    'Y2k',
+                                    'Dark Academia',
+                                    'Light Academia',
+                                    'Sports Wear',
+                                    'Elegant',
+                                    'Goth',
+                                    'Ethnic',
+                                    'Trendy & Edgy',
+                                  ];
+                                  bool isSelected = selectedIndicesMaleScreen7
+                                      .contains(index);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if (isSelected) {
+                                          selectedIndicesMaleScreen7
+                                              .remove(index);
+                                        } else {
+                                          selectedIndicesMaleScreen7.add(index);
+                                        }
+                                      });
+                                    },
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 170,
+                                              height: 135,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? Color(0xFF080930)
+                                                      : const Color(0xFF550970),
+                                                  width: isSelected ? 3 : 1.5,
+                                                ),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color.fromRGBO(
+                                                        0, 0, 0, 0.05),
+                                                    offset: Offset(0, 4),
+                                                    blurRadius: 4,
+                                                    spreadRadius: 0,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                child: Image.asset(
+                                                  imagePaths[index],
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Container(
+                                                    color: Colors.grey[300],
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            if (isSelected)
+                                              const Positioned(
+                                                top: 8,
+                                                right: 8,
+                                                child: Icon(
+                                                  Icons.check_circle,
+                                                  color: Color(0xFF080930),
+                                                  size: 24,
+                                                ),
+                                              ),
+                                          ],
                                         ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ],
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          captions[index],
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
                                   );
                                 },
                               ),
@@ -869,7 +1151,208 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/5)',
+                                    'Continue (6/6)',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Women\'s style',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF550970),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 16,
+                                  crossAxisSpacing: 16,
+                                  childAspectRatio: 170 / (135 + 20),
+                                ),
+                                itemCount: 12,
+                                itemBuilder: (context, index) {
+                                  final imagePaths = [
+                                    'assets/images/barbiecore.jpg',
+                                    'assets/images/cleangirl.jpg',
+                                    'assets/images/y2k.jpg',
+                                    'assets/images/wdark.jpg',
+                                    'assets/images/wlight.jpg',
+                                    'assets/images/wethnic.png',
+                                    'assets/images/softgirl.jpg',
+                                    'assets/images/coquette.jpg',
+                                    'assets/images/wtrendy.jpg',
+                                    'assets/images/minimalist.jpg',
+                                    'assets/images/cozy.jpg',
+                                    'assets/images/elegant.jpg',
+                                  ];
+                                  final captions = [
+                                    'Barbiecore',
+                                    'Clean Girl',
+                                    'Y2k',
+                                    'Dark Academia',
+                                    'Light Academia',
+                                    'Ethnic Wear',
+                                    'Soft Girl',
+                                    'Coquette',
+                                    'Trendy & Edgy',
+                                    'Minimalist',
+                                    'Cozy',
+                                    'Elegant',
+                                  ];
+                                  bool isSelected = selectedIndicesFemaleScreen7
+                                      .contains(index);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if (isSelected) {
+                                          selectedIndicesFemaleScreen7
+                                              .remove(index);
+                                        } else {
+                                          selectedIndicesFemaleScreen7
+                                              .add(index);
+                                        }
+                                      });
+                                    },
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 170,
+                                              height: 135,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? Color(0xFF080930)
+                                                      : const Color(0xFF550970),
+                                                  width: isSelected ? 3 : 1.5,
+                                                ),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color.fromRGBO(
+                                                        0, 0, 0, 0.05),
+                                                    offset: Offset(0, 4),
+                                                    blurRadius: 4,
+                                                    spreadRadius: 0,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                child: Image.asset(
+                                                  imagePaths[index],
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Container(
+                                                    color: Colors.grey[300],
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            if (isSelected)
+                                              const Positioned(
+                                                top: 8,
+                                                right: 8,
+                                                child: Icon(
+                                                  Icons.check_circle,
+                                                  color: Color(0xFF080930),
+                                                  size: 24,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          captions[index],
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                              child: ElevatedButton(
+                                onPressed: _navigateToMainScreen,
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  minimumSize: const Size(180, 50),
+                                ).copyWith(
+                                  backgroundColor: MaterialStateProperty.all(
+                                      Colors.transparent),
+                                  foregroundColor:
+                                      MaterialStateProperty.all(Colors.white),
+                                  overlayColor: MaterialStateProperty.all(
+                                      Colors.transparent),
+                                ),
+                                child: Container(
+                                  width: 400,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF550970),
+                                        Color(0xFF080930),
+                                      ],
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    'Continue (6/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,

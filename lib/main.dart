@@ -1,6 +1,7 @@
 import 'package:drobb/Screens/mainScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'Screens/onboarding_screen.dart';
 import 'package:drobb/Screens/gender.dart';
@@ -40,6 +41,7 @@ void main() async {
       prefs.getString("user_date_of_birth")?.isNotEmpty == true &&
       prefs.containsKey("user_gender") &&
       prefs.getString("user_gender")?.isNotEmpty == true;
+  await dotenv.load(fileName: ".env");
   runApp(MyApp(initialScreen: hasAllData ? SwipeableProductScreen() : OnboardingScreen()));
 
 }
