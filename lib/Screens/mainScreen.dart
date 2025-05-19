@@ -2496,9 +2496,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             width: 40,
             child: IconButton(
               icon: Image.asset(
-                'assets/images/chat.jpg',
-                width: 24,
-                height: 24,
+                'assets/images/pchat.png',
+                width: 26,
+                height: 26,
                 fit: BoxFit.contain,
               ),
               padding: EdgeInsets.zero,

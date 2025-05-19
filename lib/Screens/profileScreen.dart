@@ -110,8 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 // Delete Button
                 SizedBox(
-                  width: 160,
-                  height: 50,
+                  width: 165,
+                  height: 55,
                   child: ElevatedButton(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(

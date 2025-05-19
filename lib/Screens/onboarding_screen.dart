@@ -57,6 +57,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  // Helper method to show a SnackBar when the selection limit is reached for a screen
+  void _showSelectionLimitSnackBar() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'You can only select up to 5 items on this screen!',
+          style: GoogleFonts.montserrat(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: Color(0xFF550970),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -131,7 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
                             borderSide:
-                                BorderSide(color: Color(0xFF9C27B0), width: 2),
+                                BorderSide(color: Color(0xFF550970), width: 2),
                           ),
                           suffixIcon: GestureDetector(
                             onTap: () {
@@ -145,7 +161,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         color: Colors.white,
                                       ),
                                     ),
-                                    backgroundColor: Colors.red,
+                                    backgroundColor: Color(0xFF550970),
                                   ),
                                 );
                                 return;
@@ -284,7 +300,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide(
-                                    color: Color(0xFF9C27B0), width: 2),
+                                    color: Color(0xFF550970), width: 2),
                               ),
                             ),
                             style: GoogleFonts.montserrat(
@@ -319,7 +335,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       color: Colors.white,
                                     ),
                                   ),
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: Color(0xFF550970),
                                 ),
                               );
                               return;
@@ -431,7 +447,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
                             borderSide:
-                                BorderSide(color: Color(0xFF9C27B0), width: 2),
+                                BorderSide(color: Color(0xFF550970), width: 2),
                           ),
                           alignLabelWithHint: true,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16),
@@ -459,7 +475,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       color: Colors.white,
                                     ),
                                   ),
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: Color(0xff550970),
                                 ),
                               );
                               return;
@@ -548,7 +564,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               backgroundColor: Colors.white,
                               side: BorderSide(
                                 color: selectedGender == 'Male'
-                                    ? Color(0xFF9C27B0)
+                                    ? Color(0xFF550970)
                                     : Colors.grey,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -559,7 +575,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               'Male',
                               style: GoogleFonts.montserrat(
                                 color: selectedGender == 'Male'
-                                    ? Color(0xFF9C27B0)
+                                    ? Color(0xFF550970)
                                     : Colors.black,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -580,7 +596,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               backgroundColor: Colors.white,
                               side: BorderSide(
                                 color: selectedGender == 'Female'
-                                    ? Color(0xFF9C27B0)
+                                    ? Color(0xFF550970)
                                     : Colors.grey,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -591,7 +607,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               'Female',
                               style: GoogleFonts.montserrat(
                                 color: selectedGender == 'Female'
-                                    ? Color(0xFF9C27B0)
+                                    ? Color(0xFF550970)
                                     : Colors.black,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -669,6 +685,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           selectedIndicesMaleScreen6
                                               .remove(index);
                                         } else {
+                                          if (selectedIndicesMaleScreen6
+                                                  .length >=
+                                              5) {
+                                            _showSelectionLimitSnackBar();
+                                            return;
+                                          }
                                           selectedIndicesMaleScreen6.add(index);
                                         }
                                       });
@@ -874,6 +896,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           selectedIndicesFemaleScreen6
                                               .remove(index);
                                         } else {
+                                          if (selectedIndicesFemaleScreen6
+                                                  .length >=
+                                              5) {
+                                            _showSelectionLimitSnackBar();
+                                            return;
+                                          }
                                           selectedIndicesFemaleScreen6
                                               .add(index);
                                         }
@@ -1079,6 +1107,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           selectedIndicesMaleScreen7
                                               .remove(index);
                                         } else {
+                                          if (selectedIndicesMaleScreen7
+                                                  .length >=
+                                              5) {
+                                            _showSelectionLimitSnackBar();
+                                            return;
+                                          }
                                           selectedIndicesMaleScreen7.add(index);
                                         }
                                       });
@@ -1279,6 +1313,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           selectedIndicesFemaleScreen7
                                               .remove(index);
                                         } else {
+                                          if (selectedIndicesFemaleScreen7
+                                                  .length >=
+                                              5) {
+                                            _showSelectionLimitSnackBar();
+                                            return;
+                                          }
                                           selectedIndicesFemaleScreen7
                                               .add(index);
                                         }
