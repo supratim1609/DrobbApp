@@ -7,28 +7,69 @@ class FAQScreen extends StatelessWidget {
     // List of FAQ items with questions and answers
     final List<Map<String, String>> faqItems = [
       {
-        'question': 'How do I place an order?',
-        'answer': 'Browse products, select your size, add to bag, and proceed to checkout. Follow the payment steps to complete your order.'
+        'question': 'What is Drobb?',
+        'answer':
+            'Drobb is a unique clothing marketplace where users can discover, swipe, and purchase clothing items directly from a curated selection of small brands. '
       },
       {
-        'question': 'What payment methods do you accept?',
-        'answer': 'We accept credit/debit cards, UPI, net banking, and wallet payments.'
+        'question': 'Who owns Drobb?',
+        'answer':
+            'Drobb is owned and operated by Gaze MySutra Services PVT. LTD.'
       },
       {
-        'question': 'How long will shipping take?',
-        'answer': 'Delivery typically takes 3-7 business days depending on your location.'
+        'question': 'How does Drobb work?',
+        'answer':
+            'Users can swipe right to like a product or swipe left to skip. Liked products can be purchased directly through the app, offering a seamless shopping experience.'
       },
       {
-        'question': 'What is your return policy?',
-        'answer': 'You can return items within 7 days of delivery. Items must be unworn and in original packaging.'
+        'question': 'Is Drobb available in my area?',
+        'answer':
+            'Currently, Drobb operates throughout India, with plans to expand further in the future.'
       },
       {
-        'question': 'How do I track my order?',
-        'answer': 'You can track your order in the Orders section of your profile or through the tracking link sent in your order confirmation email.'
+        'question': 'How do I create an account on Drobb?',
+        'answer':
+            'To create an account, download the Drobb app, enter your mobile number, verify it with an OTP, and complete your profile details.'
       },
       {
-        'question': 'Do you offer international shipping?',
-        'answer': 'Currently, we only ship within India.'
+        'question': 'Can I delete my Drobb account?',
+        'answer':
+            'Yes, you can delete your account by navigating to the account settings and selecting Delete Account.'
+      },
+      {
+        'question': 'What should I do if I forget my password?',
+        'answer':
+            'If you forget your password, you can reset it using the Forgot Password option on the login page'
+      },
+      {
+        'question': 'How do I buy products on Drobb?',
+        'answer':
+            'You can buy products by swiping right on them, adding them to your cart, and completing the checkout process.'
+      },
+      {
+        'question': 'What payment methods are accepted?',
+        'answer':
+            'Drobb accepts multiple payment methods, including UPI, debit/credit cards, net banking, and COD(Cash on Delivery)'
+      },
+      {
+        'question': 'Are my payment details secure?',
+        'answer':
+            'Yes, Drobb ensures that all payment transactions are secured using industry-standard encryption and secure payment gateways.'
+      },
+      {
+        'question': 'How long does delivery take?',
+        'answer':
+            'Delivery times vary depending on the sellers location, but most orders are delivered within 5-7 business days.'
+      },
+      {
+        'question': 'How can I track my order?',
+        'answer':
+            'You can track your order directly from the My Orders section in the app.'
+      },
+      {
+        'question': 'What if I receive a damaged or wrong product?',
+        'answer':
+            'If you receive a damaged or incorrect product, you can initiate a return or exchange directly through the app.'
       },
     ];
 
@@ -67,7 +108,8 @@ class FAQScreen extends StatelessWidget {
             elevation: 0,
             color: const Color(0xFFF5F5F5),
             child: ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              tilePadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Text(
                 faqItems[index]['question']!,
                 style: GoogleFonts.montserrat(
@@ -78,14 +120,15 @@ class FAQScreen extends StatelessWidget {
               ),
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       faqItems[index]['answer']!,
                       style: GoogleFonts.montserrat(
                         fontSize: 14,
-                        color: Colors.black87,
+                        color: Color(0xFF550970),
                       ),
                     ),
                   ),

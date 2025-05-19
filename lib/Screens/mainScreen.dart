@@ -451,21 +451,12 @@ class _BrandsScreenState extends State<BrandsScreen> {
   final List<Map<String, String>> carouselItems = [
     {
       'image': 'assets/images/12.jpg',
-      'brand': 'Levi\'s',
-      'tagline': 'ON THE LOOSE',
-      'description': 'Featuring Our Relaxed & Loose Fits'
     },
     {
       'image': 'assets/images/13.jpg',
-      'brand': 'Adidas',
-      'tagline': 'SUMMER COLLECTION',
-      'description': 'New Arrivals for Summer'
     },
     {
       'image': 'assets/images/14.jpg',
-      'brand': 'Cider',
-      'tagline': 'NEW SEASON',
-      'description': 'Discover the Latest Trends'
     },
   ];
 
@@ -517,108 +508,61 @@ class _BrandsScreenState extends State<BrandsScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Container(
-              height: 200,
-              child: Stack(
-                children: [
-                  PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: (index) {
-                      setState(() {
-                        _currentPage = index;
-                      });
-                    },
-                    itemCount: carouselItems.length,
-                    itemBuilder: (context, index) {
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            carouselItems[index]['image']!,
-                            fit: BoxFit.cover,
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  Colors.black.withOpacity(0.7),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 16,
-                            top: 16,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                carouselItems[index]['brand']!,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 16,
-                            bottom: 16,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  carouselItems[index]['tagline']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  carouselItems[index]['description']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  Positioned(
-                    bottom: 16,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        carouselItems.length,
-                        (index) => Container(
-                          width: 8,
-                          height: 8,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Container(
+                width: 380,
+                height: 192,
+                child: Stack(
+                  children: [
+                    PageView.builder(
+                      controller: _pageController,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _currentPage = index;
+                        });
+                      },
+                      itemCount: carouselItems.length,
+                      itemBuilder: (context, index) {
+                        return Container(
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _currentPage == index
-                                ? Colors.white
-                                : Colors.white.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: Image.asset(
+                              carouselItems[index]['image']!,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    Positioned(
+                      bottom: 16,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          carouselItems.length,
+                          (index) => Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _currentPage == index
+                                  ? Colors.white
+                                  : Colors.white.withOpacity(0.5),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -1265,7 +1209,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _animationController?.dispose();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 1200),
       debugLabel: 'swipeAnimation',
     )..addListener(() {
         setState(() {});
@@ -1959,27 +1903,34 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                       children: [
                                         Text(
                                           product['price']!,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
+                                          style: GoogleFonts.montserrat(
+                                            color: const Color(0xFFFFFFFF),
+                                            fontSize: 19,
+                                            fontStyle: FontStyle.normal,
+                                            fontWeight: FontWeight.w700,
+                                            height: 19.75 / 18,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           product['title']!,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: GoogleFonts.montserrat(
+                                            color: const Color(0xFFFFFFFF),
                                             fontSize: 16,
-                                            fontWeight: FontWeight.bold,
+                                            fontStyle: FontStyle.normal,
+                                            fontWeight: FontWeight.w600,
+                                            height: 19.75 / 18,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           product['brand']!,
-                                          style: const TextStyle(
-                                            color: Colors.white70,
+                                          style: GoogleFonts.montserrat(
+                                            color: const Color(0xFFFFFFFF),
                                             fontSize: 14,
+                                            fontStyle: FontStyle.normal,
+                                            fontWeight: FontWeight.w400,
+                                            height: 19.75 / 18,
                                           ),
                                         ),
                                       ],
@@ -2610,16 +2561,39 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       Text(
                         widget.product['title'],
                         style: GoogleFonts.montserrat(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 20, // Adjustable font size for dress name
+                          fontWeight: FontWeight.w600, // Adjustable font weight
                           color: Colors.black,
                         ),
                       ),
                       Text(
                         widget.product['brand'],
                         style: GoogleFonts.montserrat(
-                          fontSize: 16,
-                          color: Colors.grey,
+                          fontSize: 16, // Adjustable font size for brand
+                          fontWeight: FontWeight.w500, // Adjustable font weight
+                          color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: 4), // Space between brand and price
+                      Text(
+                        widget.product['price'],
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16, // Matching the title's font size
+                          fontWeight: FontWeight
+                              .w600, // Matching the title's font weight
+                          color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(
+                          height: 2), // Space between price and constant text
+                      Text(
+                        '(MRP Inclusive of All Taxes)',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w400,
+                          fontStyle: FontStyle.normal,
+                          color: Color(0xFF464646),
+                          height: 1, // Normal line height
                         ),
                       ),
                     ],
@@ -2662,7 +2636,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     }),
                   ),
                 ),
-                SizedBox(height: 16),
+                SizedBox(height: 13),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Column(
@@ -2671,12 +2645,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       Text(
                         'Select Size:',
                         style: GoogleFonts.montserrat(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontSize:
+                              14, // Adjustable font size for "Select Size"
+                          fontWeight: FontWeight.w600, // Adjustable font weight
                           color: Colors.black,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      SizedBox(height: 6),
                       Row(
                         children: [
                           _buildSizeOption('XS'),
@@ -2698,8 +2673,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       Text(
                         'Delivery',
                         style: GoogleFonts.montserrat(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14, // Adjustable font size for "Delivery"
+                          fontWeight: FontWeight.w600, // Adjustable font weight
                           color: Colors.black,
                         ),
                       ),
@@ -2752,7 +2727,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       Text(
                         'Free delivery by tomorrow, 11AM – 9PM',
                         style: GoogleFonts.montserrat(
-                          fontSize: 14,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: Colors.black,
                         ),
@@ -2794,8 +2769,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     title: Text(
                       'Product Details',
                       style: GoogleFonts.montserrat(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                         color: Colors.black,
                       ),
                     ),
