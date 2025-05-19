@@ -5,6 +5,7 @@ import 'cartScreen.dart';
 import 'messagesScreen.dart';
 import 'FilterScreen.dart';
 import 'notificationScreen.dart';
+import 'profileScreen.dart'; // Importing the new ProfileScreen
 
 enum SwipeDirection { none, left, right, up }
 
@@ -29,7 +30,9 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
       ForYouScreen(),
       BrandsScreen(),
       CartScreen(),
-      ProfileScreen(userEmail: ''),
+      ProfileScreen(
+          userEmail:
+              'user@example.com'), // Now navigating to the new ProfileScreen
     ];
 
     _animationController = AnimationController(
@@ -245,7 +248,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -333,6 +336,11 @@ class ForYouScreen extends StatelessWidget {
     {'image': 'assets/images/26.jpg', 'title': 'Binaf'},
     {'image': 'assets/images/25.jpg', 'title': 'SnapBack'},
     {'image': 'assets/images/24.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/12.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/13.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/14.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/15.jpg', 'title': 'Binaf'},
+    {'image': 'assets/images/17.jpg', 'title': 'Binaf'},
   ];
 
   @override
@@ -354,8 +362,16 @@ class ForYouScreen extends StatelessWidget {
         ),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+          onPressed: () {
+            // Navigate to the first tab (HomeScreen) in the bottom navigation
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => SwipeableProductScreen(),
+              ),
+              (route) => false,
+            );
+          },
         ),
         title: Text(
           'My Drobb',
@@ -477,6 +493,17 @@ class _BrandsScreenState extends State<BrandsScreen> {
           ),
         ),
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+          onPressed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => SwipeableProductScreen(),
+              ),
+              (route) => false,
+            );
+          },
+        ),
         title: Text(
           'Brands',
           style: GoogleFonts.montserrat(
@@ -1082,7 +1109,8 @@ class BrandDetailScreen extends StatelessWidget {
           ),
           centerTitle: false,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            icon:
+                const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -1125,955 +1153,6 @@ class BrandDetailScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class ProfileScreen extends StatefulWidget {
-  final String userEmail;
-
-  const ProfileScreen({super.key, required this.userEmail});
-
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  String name = '';
-  String email = '';
-  String phone = '';
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchUserData();
-  }
-
-  Future<void> _fetchUserData() async {
-    try {
-      final DocumentSnapshot userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.userEmail)
-          .get();
-
-      if (userDoc.exists) {
-        final data = userDoc.data() as Map<String, dynamic>;
-        setState(() {
-          name = data['name'] ?? '';
-          email = data['email'] ?? '';
-          phone = data['phone'] ?? '';
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User data not found')),
-        );
-      }
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error fetching data: $e')),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          'Profile',
-          style: GoogleFonts.montserrat(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F5),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 30,
-                              backgroundImage: const NetworkImage(
-                                'https://via.placeholder.com/150',
-                              ),
-                              backgroundColor: Colors.grey[300],
-                              onBackgroundImageError: (_, __) => const Icon(
-                                Icons.person,
-                                size: 40,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name.isNotEmpty
-                                        ? name
-                                        : "Name not available",
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    email.isNotEmpty
-                                        ? email
-                                        : "Email not available",
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  PageRouteBuilder(
-                                    pageBuilder: (context, animation,
-                                            secondaryAnimation) =>
-                                        EditProfileScreen(
-                                      currentEmail: email,
-                                      currentPhone: phone,
-                                    ),
-                                    transitionsBuilder: (context, animation,
-                                        secondaryAnimation, child) {
-                                      const begin = Offset(1.0, 0.0);
-                                      const end = Offset.zero;
-                                      const curve = Curves.easeInOut;
-                                      var tween = Tween(begin: begin, end: end)
-                                          .chain(CurveTween(curve: curve));
-                                      return SlideTransition(
-                                        position: animation.drive(tween),
-                                        child: child,
-                                      );
-                                    },
-                                    transitionDuration:
-                                        const Duration(milliseconds: 300),
-                                  ),
-                                );
-                              },
-                              child: const Text(
-                                'Edit',
-                                style: TextStyle(
-                                  color: Color(0xFF9C27B0),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.only(top: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFF000000),
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildProfileOption('My Orders', Icons.list_alt,
-                                onTap: () {
-                              Navigator.push(
-                                context,
-                                PageRouteBuilder(
-                                  pageBuilder: (context, animation,
-                                          secondaryAnimation) =>
-                                      MyOrdersScreen(),
-                                  transitionsBuilder: (context, animation,
-                                      secondaryAnimation, child) {
-                                    const begin = Offset(1.0, 0.0);
-                                    const end = Offset.zero;
-                                    const curve = Curves.easeInOut;
-                                    var tween = Tween(begin: begin, end: end)
-                                        .chain(CurveTween(curve: curve));
-                                    return SlideTransition(
-                                      position: animation.drive(tween),
-                                      child: child,
-                                    );
-                                  },
-                                  transitionDuration:
-                                      const Duration(milliseconds: 300),
-                                ),
-                              );
-                            }),
-                            _buildProfileOption('Report an issue', Icons.report,
-                                onTap: () {
-                              Navigator.push(
-                                context,
-                                PageRouteBuilder(
-                                  pageBuilder: (context, animation,
-                                          secondaryAnimation) =>
-                                      ReportIssueScreen(),
-                                  transitionsBuilder: (context, animation,
-                                      secondaryAnimation, child) {
-                                    const begin = Offset(1.0, 0.0);
-                                    const end = Offset.zero;
-                                    const curve = Curves.easeInOut;
-                                    var tween = Tween(begin: begin, end: end)
-                                        .chain(CurveTween(curve: curve));
-                                    return SlideTransition(
-                                      position: animation.drive(tween),
-                                      child: child,
-                                    );
-                                  },
-                                  transitionDuration:
-                                      const Duration(milliseconds: 300),
-                                ),
-                              );
-                            }),
-                            _buildProfileOption('Talk to founder', Icons.phone,
-                                onTap: () {
-                              Navigator.push(
-                                context,
-                                PageRouteBuilder(
-                                  pageBuilder: (context, animation,
-                                          secondaryAnimation) =>
-                                      ContactFounderScreen(),
-                                  transitionsBuilder: (context, animation,
-                                      secondaryAnimation, child) {
-                                    const begin = Offset(1.0, 0.0);
-                                    const end = Offset.zero;
-                                    const curve = Curves.easeInOut;
-                                    var tween = Tween(begin: begin, end: end)
-                                        .chain(CurveTween(curve: curve));
-                                    return SlideTransition(
-                                      position: animation.drive(tween),
-                                      child: child,
-                                    );
-                                  },
-                                  transitionDuration:
-                                      const Duration(milliseconds: 300),
-                                ),
-                              );
-                            }),
-                            _buildProfileOption(
-                                'Drop a Rating', Icons.rate_review),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.only(top: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFF000000),
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildProfileOption('FAQs', Icons.help),
-                            _buildProfileOption('Terms of use', Icons.info),
-                            _buildProfileOption(
-                                'Privacy policy', Icons.privacy_tip),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              PageRouteBuilder(
-                                pageBuilder:
-                                    (context, animation, secondaryAnimation) =>
-                                        DeleteAccountConfirmationScreen(),
-                                transitionsBuilder: (context, animation,
-                                    secondaryAnimation, child) {
-                                  const begin = Offset(1.0, 0.0);
-                                  const end = Offset.zero;
-                                  const curve = Curves.easeInOut;
-                                  var tween = Tween(begin: begin, end: end)
-                                      .chain(CurveTween(curve: curve));
-                                  return SlideTransition(
-                                    position: animation.drive(tween),
-                                    child: child,
-                                  );
-                                },
-                                transitionDuration:
-                                    const Duration(milliseconds: 300),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            minimumSize: Size(340, 55),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(36),
-                            ),
-                            side: BorderSide(
-                              color: Color(0xFF000000),
-                              width: 1,
-                            ),
-                          ),
-                          child: const Text(
-                            'Delete Account',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-    );
-  }
-
-  Widget _buildProfileOption(String title, IconData icon,
-      {VoidCallback? onTap}) {
-    return ListTile(
-      leading: Icon(
-        icon,
-        color: Colors.black,
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-      ),
-      onTap: onTap ?? () {},
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      tileColor: const Color(0xFFF5F5F5),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    );
-  }
-}
-
-class ReportIssueScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        title: Text(
-          'Report',
-          style: GoogleFonts.montserrat(
-            color: Colors.black,
-            fontWeight: FontWeight.w700,
-            fontSize: 20,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'What type of issue are you facing?',
-              style: GoogleFonts.montserrat(
-                fontSize: 17,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              maxLines: 5,
-              decoration: InputDecoration(
-                hintText: 'Enter your issue here...',
-                hintStyle: GoogleFonts.montserrat(),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Issue reported successfully')),
-                  );
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF9C27B0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: Text(
-                  'Send',
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ContactFounderScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        title: Text(
-          'Contact Founder',
-          style: GoogleFonts.montserrat(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Reach out to the founder:',
-              style: GoogleFonts.montserrat(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Email: founder@drobb.com',
-              style: GoogleFonts.montserrat(
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Phone: +1 123-456-7890',
-              style: GoogleFonts.montserrat(
-                fontSize: 16,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class DeleteAccountConfirmationScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        title: Text(
-          'Delete Account',
-          style: GoogleFonts.montserrat(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Are you sure you want to delete your account?',
-              style: GoogleFonts.montserrat(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Account deleted successfully')),
-                    );
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.black),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 24),
-                  ),
-                  child: Text(
-                    'Delete',
-                    style: GoogleFonts.montserrat(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C27B0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 24),
-                  ),
-                  child: Text(
-                    'Stay here',
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class EditProfileScreen extends StatefulWidget {
-  final String currentEmail;
-  final String currentPhone;
-
-  const EditProfileScreen({
-    super.key,
-    required this.currentEmail,
-    required this.currentPhone,
-  });
-
-  @override
-  _EditProfileScreenState createState() => _EditProfileScreenState();
-}
-
-class _EditProfileScreenState extends State<EditProfileScreen> {
-  late TextEditingController _emailController;
-  late TextEditingController _phoneController;
-
-  @override
-  void initState() {
-    super.initState();
-    _emailController = TextEditingController(text: widget.currentEmail);
-    _phoneController = TextEditingController(text: widget.currentPhone);
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _phoneController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        title: Text(
-          'Edit Profile',
-          style: GoogleFonts.montserrat(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'My Profile',
-              style: GoogleFonts.montserrat(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _emailController,
-                    decoration: InputDecoration(
-                      labelText: 'Email address',
-                      labelStyle: GoogleFonts.montserrat(),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Email updated successfully')),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C27B0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 16),
-                  ),
-                  child: Text(
-                    'Change',
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _phoneController,
-                    decoration: InputDecoration(
-                      labelText: 'Phone no.',
-                      labelStyle: GoogleFonts.montserrat(),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Phone number updated successfully')),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C27B0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 16),
-                  ),
-                  child: Text(
-                    'Change',
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MyOrdersScreen extends StatelessWidget {
-  const MyOrdersScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> orders = [
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-    ];
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        title: Text(
-          'My Orders',
-          style: GoogleFonts.montserrat(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: orders.isEmpty
-          ? const Center(
-              child: Text(
-                'No orders found',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final order = orders[index];
-                return Container(
-                  width: 361,
-                  height: 152,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: const Color(0xFFD8D8D8),
-                      width: 1,
-                    ),
-                    color: const Color(0xFFFCFCFC),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(9.392),
-                          child: Image.asset(
-                            order['image'],
-                            width: 93.915,
-                            height: 125.22,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 93.915,
-                              height: 125.22,
-                              color: Colors.grey[300],
-                              child: const Icon(
-                                Icons.image_not_supported,
-                                size: 40,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                order['title'],
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFF000000),
-                                  fontSize: 16,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.5,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '₹${order['price']}',
-                                    style: GoogleFonts.montserrat(
-                                      color: const Color(0xFF000000),
-                                      fontSize: 14,
-                                      fontStyle: FontStyle.normal,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '₹${order['originalPrice']}',
-                                    style: GoogleFonts.montserrat(
-                                      color: const Color(0xFFA5A5A5),
-                                      fontSize: 10,
-                                      fontStyle: FontStyle.normal,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.3,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Black T-Shirt',
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFFA5A5A5),
-                                  fontSize: 10,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Size: ${order['size']}',
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFFA5A5A5),
-                                  fontSize: 10,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                width: 134,
-                                height: 37.222,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF550970),
-                                  borderRadius: BorderRadius.circular(6.204),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.check_circle,
-                                      color: Colors.white,
-                                      size: 10.37,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Status: ${order['status']}',
-                                      style: GoogleFonts.montserrat(
-                                        color: const Color(0xFFFFFFFF),
-                                        fontSize: 12,
-                                        fontStyle: FontStyle.normal,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.0,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
     );
   }
 }
@@ -2834,19 +1913,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           child: Opacity(
             opacity: isAnimating ? (_opacity?.value ?? 1) : 1,
             child: Container(
-              width: MediaQuery.of(context).size.width * 0.85,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 5,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              width: 380,
+              height: 591,
               child: Stack(
                 children: [
                   Column(
@@ -2854,7 +1922,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                              27), // Removed border radius
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
@@ -2978,7 +2047,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.7),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius:
+                            BorderRadius.zero, // Removed border radius
                       ),
                       child: Center(
                         child: Icon(
@@ -3135,6 +2205,7 @@ class ProductDetailsScreen extends StatefulWidget {
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   String? _selectedSize = 'S';
+  int? _selectedBoxIndex; // To track the selected box
 
   void _showShareOptions(BuildContext context) {
     bool showSendButton = false;
@@ -3407,355 +2478,440 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFFFFF),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: Row(
-          children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Image.asset(
-                  'assets/images/arrow.jpg',
-                  width: 24,
-                  height: 24,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 4.0),
-              child: Image.asset(
-                'assets/images/phonelogo.jpg',
-                height: 30,
-              ),
-            ),
-          ],
+        leading: IconButton(
+          icon: Image.asset(
+            'assets/images/parrow.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+          ),
+          onPressed: () => Navigator.pop(context),
         ),
-        title: null,
+        title: Container(
+          height: 30,
+          child: Image.asset(
+            'assets/images/product.png',
+            fit: BoxFit.contain,
+          ),
+        ),
         centerTitle: false,
         actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Image.asset(
-              'assets/images/save.jpg',
-              width: 16,
-              height: 22,
-              fit: BoxFit.contain,
+          Container(
+            width: 40,
+            child: IconButton(
+              icon: Image.asset(
+                'assets/images/save.jpg',
+                width: 24,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints.tightFor(width: 40),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        SavedProductsScreen(),
+                    transitionsBuilder:
+                        (context, animation, secondaryAnimation, child) {
+                      const begin = Offset(1.0, 0.0);
+                      const end = Offset.zero;
+                      const curve = Curves.easeInOut;
+                      var tween = Tween(begin: begin, end: end)
+                          .chain(CurveTween(curve: curve));
+                      return SlideTransition(
+                        position: animation.drive(tween),
+                        child: child,
+                      );
+                    },
+                    transitionDuration: const Duration(milliseconds: 300),
+                  ),
+                );
+              },
             ),
           ),
           IconButton(
             icon: const Icon(Icons.share, color: Colors.black),
             onPressed: () {
-              // Share functionality
+              _showShareOptions(context);
             },
           ),
-          GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) =>
-                      MessagesScreen(),
-                  transitionsBuilder:
-                      (context, animation, secondaryAnimation, child) {
-                    const begin = Offset(1.0, 0.0);
-                    const end = Offset.zero;
-                    const curve = Curves.easeInOut;
-                    var tween = Tween(begin: begin, end: end)
-                        .chain(CurveTween(curve: curve));
-                    return SlideTransition(
-                      position: animation.drive(tween),
-                      child: child,
-                    );
-                  },
-                  transitionDuration: const Duration(milliseconds: 300),
-                ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Image.asset(
+          Container(
+            width: 40,
+            child: IconButton(
+              icon: Image.asset(
                 'assets/images/chat.jpg',
-                width: 25,
-                height: 25,
+                width: 24,
+                height: 24,
                 fit: BoxFit.contain,
               ),
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints.tightFor(width: 40),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        MessagesScreen(),
+                    transitionsBuilder:
+                        (context, animation, secondaryAnimation, child) {
+                      const begin = Offset(1.0, 0.0);
+                      const end = Offset.zero;
+                      const curve = Curves.easeInOut;
+                      var tween = Tween(begin: begin, end: end)
+                          .chain(CurveTween(curve: curve));
+                      return SlideTransition(
+                        position: animation.drive(tween),
+                        child: child,
+                      );
+                    },
+                    transitionDuration: const Duration(milliseconds: 300),
+                  ),
+                );
+              },
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: () {},
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  widget.product['image']!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: Colors.grey[300],
-                    child: const Icon(Icons.image_not_supported, size: 40),
+      body: Stack(
+        children: [
+          // Scrollable content with bottom padding to ensure content isn't hidden behind buttons
+          SingleChildScrollView(
+            padding: EdgeInsets.only(
+                bottom: 80), // Add padding to account for fixed buttons
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () {},
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.zero,
+                    child: Image.asset(
+                      widget.product['image']!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.image_not_supported, size: 40),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.product['title'],
-                    style: GoogleFonts.montserrat(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  Text(
-                    widget.product['brand'],
-                    style: GoogleFonts.montserrat(
-                      fontSize: 16,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 56, // Increased height
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color(0xFF550970), width: 1),
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      child: TextButton(
-                        onPressed: () {
-                          // Add to bag functionality
-                        },
-                        child: Text(
-                          'Add to Bag',
-                          style: GoogleFonts.montserrat(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF550970),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Container(
-                      height: 56, // Increased height
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF080930), Color(0xFF550970)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      child: TextButton(
-                        onPressed: () {
-                          // Buy now functionality
-                        },
-                        child: Text(
-                          'Buy Now',
-                          style: GoogleFonts.montserrat(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Select Size:',
-                    style: GoogleFonts.montserrat(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Row(
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildSizeOption('XS'),
-                      _buildSizeOption('S'),
-                      _buildSizeOption('M'),
-                      _buildSizeOption('L'),
-                      _buildSizeOption('XL'),
+                      Text(
+                        widget.product['title'],
+                        style: GoogleFonts.montserrat(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                      Text(
+                        widget.product['brand'],
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Delivery',
-                    style: GoogleFonts.montserrat(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
+                ),
+                SizedBox(height: 16),
+                // Updated: Four clickable boxes aligned to the left with spacing
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: List.generate(4, (index) {
+                      return Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _selectedBoxIndex = index;
+                              });
+                            },
+                            child: Container(
+                              width: 48,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: Color(0xFFD9D9D9),
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(
+                                  color: _selectedBoxIndex == index
+                                      ? Color(0xFF550970)
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (index < 3)
+                            const SizedBox(width: 8), // Spacing between boxes
+                        ],
+                      );
+                    }),
                   ),
-                  SizedBox(height: 8),
-                  Container(
-                    width: 359,
-                    height: 48,
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Enter PIN Code',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(26.65),
-                          borderSide: BorderSide(
-                            color: Color(0xFF550970),
-                            width: 1,
-                          ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Select Size:',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(26.65),
-                          borderSide: BorderSide(
-                            color: Color(0xFF550970),
-                            width: 1,
-                          ),
+                      ),
+                      SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _buildSizeOption('XS'),
+                          _buildSizeOption('S'),
+                          _buildSizeOption('M'),
+                          _buildSizeOption('L'),
+                          _buildSizeOption('XL'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Delivery',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(26.65),
-                          borderSide: BorderSide(
-                            color: Color(0xFF550970),
-                            width: 1,
-                          ),
-                        ),
-                        suffixIcon: Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              'Change',
-                              style: GoogleFonts.montserrat(
+                      ),
+                      SizedBox(height: 8),
+                      Container(
+                        width: 359,
+                        height: 48,
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: 'Enter PIN Code',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26.65),
+                              borderSide: BorderSide(
                                 color: Color(0xFF550970),
-                                fontSize: 13.305,
-                                fontWeight: FontWeight.w500,
+                                width: 1,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26.65),
+                              borderSide: BorderSide(
+                                color: Color(0xFF550970),
+                                width: 1,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26.65),
+                              borderSide: BorderSide(
+                                color: Color(0xFF550970),
+                                width: 1,
+                              ),
+                            ),
+                            suffixIcon: Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: TextButton(
+                                onPressed: () {},
+                                child: Text(
+                                  'Change',
+                                  style: GoogleFonts.montserrat(
+                                    color: Color(0xFF550970),
+                                    fontSize: 13.305,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Free delivery by tomorrow, 11AM – 9PM',
-                    style: GoogleFonts.montserrat(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildFeatureItem(
-                          'assets/images/genuine.jpg',
-                          'Genuine products',
-                          width: 39.097,
-                          height: 44.8,
+                      SizedBox(height: 16),
+                      Text(
+                        'Free delivery by tomorrow, 11AM – 9PM',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
                         ),
-                        _buildFeatureItem(
-                          'assets/images/contactless.jpg',
-                          'Contactless delivery',
-                          width: 43.385,
-                          height: 35.463,
+                      ),
+                      SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildFeatureItem(
+                              'assets/images/genuine.jpg',
+                              'Genuine products',
+                              width: 49,
+                              height: 36,
+                            ),
+                            _buildFeatureItem(
+                              'assets/images/contactless.jpg',
+                              'Contactless delivery',
+                              width: 43.385,
+                              height: 36.463,
+                            ),
+                            _buildFeatureItem(
+                              'assets/images/secure.jpg',
+                              'Secure payment',
+                              width: 43.254,
+                              height: 37.28,
+                            ),
+                          ],
                         ),
-                        _buildFeatureItem(
-                          'assets/images/secure.jpg',
-                          'Secure payment',
-                          width: 43.254,
-                          height: 39.28,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: ExpansionTile(
-                title: Text(
-                  'Product Details',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                      ),
+                    ],
                   ),
                 ),
-                children: [
-                  ListTile(
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ExpansionTile(
                     title: Text(
-                      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                      'Product Details',
                       style: GoogleFonts.montserrat(
-                        fontSize: 14,
-                        color: Colors.grey,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
                       ),
                     ),
+                    children: [
+                      ListTile(
+                        title: Text(
+                          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      ListTile(
+                        title: Text(
+                          'Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      ListTile(
+                        title: Text(
+                          'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae;',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  ListTile(
-                    title: Text(
-                      'Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.',
-                      style: GoogleFonts.montserrat(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    title: Text(
-                      'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae;',
-                      style: GoogleFonts.montserrat(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    ),
+                ),
+              ],
+            ),
+          ),
+
+          // Fixed buttons at the bottom
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 70,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 5,
+                    offset: Offset(0, -3),
                   ),
                 ],
               ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 56, // Increased height
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color(0xFF550970), width: 1),
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: TextButton(
+                          onPressed: () {
+                            // Add to bag functionality
+                          },
+                          child: Text(
+                            'Add to Bag',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF550970),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Container(
+                        height: 56, // Increased height
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF080930), Color(0xFF550970)],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ),
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: TextButton(
+                          onPressed: () {
+                            // Buy now functionality
+                          },
+                          child: Text(
+                            'Buy Now',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

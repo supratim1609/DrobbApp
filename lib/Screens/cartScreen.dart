@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:ui';
+import 'mainScreen.dart';
 
 class CartScreen extends StatefulWidget {
   @override
@@ -51,6 +52,18 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         backgroundColor: Color(0xFFFFFFFF),
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
+          onPressed: () {
+            // Navigate to the home screen instead of just popping
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => SwipeableProductScreen(),
+              ),
+              (route) => false,
+            );
+          },
+        ),
         title: Text(
           'Bags(${cartItems.length})',
           style: GoogleFonts.montserrat(
@@ -869,7 +882,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
             const SizedBox(height: 10),
             Container(
               width: 361,
-              height: 283,
+              height: 310,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: Color(0xFFF6F2F8), width: 0.5),
@@ -924,6 +937,30 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+// Add the new phone number input field
+                  Container(
+                    width: 309,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: _addressFocusNode.hasFocus
+                            ? Color(0xFF550970)
+                            : Color.fromRGBO(126, 126, 126, 0.80),
+                        width: 0.883,
+                      ),
+                      borderRadius: BorderRadius.circular(44.143),
+                    ),
+                    child: TextField(
+                      focusNode: _addressFocusNode,
+                      decoration: InputDecoration(
+                        hintText: 'Phone number',
+                        border: InputBorder.none,
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Container(
                     width: 309,
                     height: 40,
@@ -951,7 +988,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     children: [
                       Expanded(
                         child: Container(
-                          width: 135, // Reduced from 140 to 135
+                          width: 100, // Reduced from 140 to 135
                           height: 40,
                           decoration: BoxDecoration(
                             border: Border.all(
@@ -976,7 +1013,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Container(
-                          width: 135, // Reduced from 140 to 135
+                          width: 100, // Reduced from 140 to 135
                           height: 40,
                           decoration: BoxDecoration(
                             border: Border.all(

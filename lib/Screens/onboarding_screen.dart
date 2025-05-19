@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'mainScreen.dart';
 import 'dart:ui'; // Required for BackdropFilter
+import 'package:flutter_svg/flutter_svg.dart';
 
 class OnboardingScreen extends StatefulWidget {
   @override
@@ -94,7 +95,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 2: Phone number input with added image and suffix icon
+              // Screen 2: Phone number input with added image, suffix icon with border, and terms text
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(16),
@@ -162,16 +163,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
                                   colors: [
-                                    Color(0xFF550970),
-                                    Color(0xFF080930),
+                                    Color.fromARGB(255, 255, 255, 255),
+                                    Color.fromARGB(255, 255, 255, 255),
                                   ],
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                 ),
+                                border: Border.all(
+                                  color: Color(0xFF550970),
+                                  width: 2,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.arrow_forward,
-                                color: Colors.white,
+                                color: Color(0xFF550970),
                                 size: 24,
                               ),
                             ),
@@ -180,6 +185,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         style: GoogleFonts.montserrat(
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'By continuing, you agree to drobb’s ',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF7E7E7E),
+                                fontSize: 8,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w500,
+                                height: 1.571, // 11px / 7px
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'terms of service',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF7E7E7E),
+                                fontSize: 8,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w500,
+                                height: 1.571,
+                                decoration: TextDecoration.underline,
+                                decorationColor: const Color(0xFF7E7E7E),
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' and acknowledge\n you’ve read our ',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF7E7E7E),
+                                fontSize: 8,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w500,
+                                height: 1.571,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'privacy policy',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF7E7E7E),
+                                fontSize: 8,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w500,
+                                height: 1.571,
+                                decoration: TextDecoration.underline,
+                                decorationColor: const Color(0xFF7E7E7E),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -341,7 +401,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 4: Name input with prefix icon
+              // Screen 4: Name input with prefix icon removed and text aligned left
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(16),
@@ -373,21 +433,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             borderSide:
                                 BorderSide(color: Color(0xFF9C27B0), width: 2),
                           ),
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Image.asset(
-                              'assets/images/namelogo.jpg',
-                              width: 16.667,
-                              height: 16.667,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                Icons.person,
-                                size: 16.667,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ),
+                          alignLabelWithHint: true,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 16),
                         ),
                         style: GoogleFonts.montserrat(
                           fontWeight: FontWeight.bold,

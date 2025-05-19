@@ -181,7 +181,11 @@ class _FilterScreenState extends State<FilterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Filters', style: GoogleFonts.montserrat()),
+        title: Text('Filters',
+            style: GoogleFonts.montserrat(
+                color: Colors.black,
+                fontWeight: FontWeight.w500,
+                fontSize: 24)),
         actions: [
           IconButton(
             icon: Icon(Icons.clear),
@@ -240,6 +244,7 @@ class _FilterScreenState extends State<FilterScreen> {
         title,
         style: GoogleFonts.montserrat(
           fontSize: 16,
+          fontWeight: FontWeight.w400,
           color: _selectedCategory == title ? Color(0xFF550970) : Colors.black,
         ),
       ),

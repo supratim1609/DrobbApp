@@ -35,7 +35,7 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
@@ -116,7 +116,8 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border(
@@ -143,18 +144,21 @@ class _ChatScreenState extends State<ChatScreen> {
                                 color: Colors.grey[500],
                               ),
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                         ),
                         IconButton(
-                          icon: Icon(Icons.attach_file, color: Colors.grey[600], size: 20),
+                          icon: Icon(Icons.attach_file,
+                              color: Colors.grey[600], size: 20),
                           onPressed: () {
                             // Handle attachment
                           },
                         ),
                         IconButton(
-                          icon: Icon(Icons.camera_alt, color: Colors.grey[600], size: 20),
+                          icon: Icon(Icons.camera_alt,
+                              color: Colors.grey[600], size: 20),
                           onPressed: () {
                             // Handle camera
                           },
@@ -179,7 +183,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           messages.add({
                             'text': _messageController.text,
                             'isMe': true,
-                            'time': '${DateTime.now().hour}:${DateTime.now().minute}'
+                            'time':
+                                '${DateTime.now().hour}:${DateTime.now().minute}'
                           });
                           _messageController.clear();
                         });

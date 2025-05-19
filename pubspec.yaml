@@ -23,6 +23,8 @@ dependencies:
   shared_preferences: ^2.1.0
   http: ^1.3.0
   flutter_dotenv: ^5.0.2
+  flutter_svg: ^2.0.9
+  image_picker: ^1.0.0
 
 dev_dependencies:
   flutter_test:
@@ -124,4 +126,6 @@ flutter:
     - assets/images/methnic.jpg
     - assets/images/wtrendy.jpg
     - assets/images/noti.jpg
-    
+    - assets/images/product.png
+    - assets/images/parrow.png
+    - assets/images/phonelogooo.svg
