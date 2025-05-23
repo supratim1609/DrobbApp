@@ -5,7 +5,9 @@ import 'cartScreen.dart';
 import 'messagesScreen.dart';
 import 'FilterScreen.dart';
 import 'notificationScreen.dart';
-import 'profileScreen.dart'; // Importing the new ProfileScreen
+import 'profileScreen.dart';
+import 'TutorialPopup.dart';
+import 'dart:ui';
 
 enum SwipeDirection { none, left, right, up }
 
@@ -217,9 +219,6 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
     'assets/images/17.jpg',
   ];
 
-  String _selectedFilter = 'All';
-  final List<String> _filterOptions = ['All', 'Brand', 'Price', 'Product'];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -239,7 +238,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
         ),
         elevation: 0,
         title: Text(
-          'My Drobb',
+          'Your Drobb',
           style: GoogleFonts.montserrat(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -261,42 +260,6 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 16, top: 8, bottom: 16),
-            child: DropdownButton<String>(
-              value: _selectedFilter,
-              icon: const Icon(Icons.arrow_drop_down),
-              elevation: 16,
-              style: GoogleFonts.montserrat(
-                color: Colors.black,
-                fontWeight: FontWeight.bold,
-              ),
-              underline: Container(
-                height: 2,
-                color: const Color(0xFFC6AC8F),
-              ),
-              onChanged: (String? newValue) {
-                setState(() {
-                  _selectedFilter = newValue!;
-                });
-              },
-              items:
-                  _filterOptions.map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(
-                    value,
-                    style: GoogleFonts.montserrat(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                );
-              }).toList(),
-              hint: Text('Filters',
-                  style: GoogleFonts.montserrat(fontWeight: FontWeight.bold)),
-            ),
-          ),
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
@@ -1199,17 +1162,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   int _currentIndex = 0;
   SwipeDirection _swipeDirection = SwipeDirection.none;
 
+  // Tutorial state
+  bool _showTutorial = true;
+  int _currentTutorialStep = 0;
+
   @override
   void initState() {
     super.initState();
     _initializeAnimationController();
+    // Assuming this is the first visit from onboarding screen
+    // In a real app, you might use SharedPreferences to track if the tutorial has been shown
+    _showTutorial = true;
   }
 
   void _initializeAnimationController() {
     _animationController?.dispose();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1400),
       debugLabel: 'swipeAnimation',
     )..addListener(() {
         setState(() {});
@@ -1222,36 +1192,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           switch (_swipeDirection) {
             case SwipeDirection.right:
               savedProducts.add(product);
-              ScaffoldMessenger.of(context)
-                ..removeCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('Saved: ${product['title']}'),
-                    duration: const Duration(milliseconds: 500),
-                  ),
-                );
               break;
             case SwipeDirection.left:
               rejectedProducts.add(product);
-              ScaffoldMessenger.of(context)
-                ..removeCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('Rejected: ${product['title']}'),
-                    duration: const Duration(milliseconds: 500),
-                  ),
-                );
               break;
             case SwipeDirection.up:
               cartProducts.add(product);
-              ScaffoldMessenger.of(context)
-                ..removeCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('Added to cart: ${product['title']}'),
-                    duration: const Duration(milliseconds: 500),
-                  ),
-                );
               break;
             default:
               break;
@@ -1280,47 +1226,47 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         _translateX =
             Tween<double>(begin: 0, end: -screenWidth).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _translateY =
             Tween<double>(begin: 0, end: -100).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _rotateZ = Tween<double>(begin: 0, end: -0.5).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         break;
       case SwipeDirection.right:
         _translateX =
             Tween<double>(begin: 0, end: screenWidth).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _translateY =
             Tween<double>(begin: 0, end: -100).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _rotateZ = Tween<double>(begin: 0, end: 0.5).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         break;
       case SwipeDirection.up:
         _translateX = Tween<double>(begin: 0, end: 0).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _translateY =
             Tween<double>(begin: 0, end: -screenHeight).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         _rotateZ = Tween<double>(begin: 0, end: 0.3).animate(CurvedAnimation(
           parent: _animationController!,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         break;
       default:
@@ -1329,12 +1275,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     _scale = Tween<double>(begin: 1.0, end: 0.8).animate(CurvedAnimation(
       parent: _animationController!,
-      curve: Curves.easeOutQuart,
+      curve: Curves.elasticIn,
     ));
 
     _opacity = Tween<double>(begin: 1.0, end: 0.0).animate(CurvedAnimation(
       parent: _animationController!,
-      curve: Curves.easeOutQuart,
+      curve: Curves.easeInOutCubic,
     ));
   }
 
@@ -1625,180 +1571,236 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
-        elevation: 0,
-        centerTitle: false,
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/images/phonelogo.jpg',
-              height: 30,
-            ),
-          ],
-        ),
-        actions: [
-          // Notification Button
-          GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => NotificationScreen()),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Image.asset(
-                'assets/images/noti.jpg',
-                width: 21,
-                height: 25,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-
-          GestureDetector(
-            onTap: widget.navigateToSavedScreen,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Image.asset(
-                'assets/images/save.jpg',
-                width: 18,
-                height: 24,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) =>
-                      MessagesScreen(),
-                  transitionsBuilder:
-                      (context, animation, secondaryAnimation, child) {
-                    const begin = Offset(1.0, 0.0);
-                    const end = Offset.zero;
-                    const curve = Curves.easeInOut;
-                    var tween = Tween(begin: begin, end: end)
-                        .chain(CurveTween(curve: curve));
-                    return SlideTransition(
-                      position: animation.drive(tween),
-                      child: child,
-                    );
-                  },
-                  transitionDuration: const Duration(milliseconds: 300),
-                ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Image.asset(
-                'assets/images/chat.jpg',
-                width: 27,
-                height: 29,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Row(
+          // Main content with blur effect when tutorial is active
+          BackdropFilter(
+            filter: _showTutorial
+                ? ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0)
+                : ImageFilter.blur(sigmaX: 0.0, sigmaY: 0.0),
+            child: Column(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                        color: const Color.fromARGB(255, 15, 15, 15)),
-                  ),
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: _undoLastRejection,
-                      child: Image.asset(
-                        'assets/images/arrow.jpg',
-                        width: 24,
-                        height: 24,
+                AppBar(
+                  backgroundColor: const Color(0xFFFFFFFF),
+                  elevation: 0,
+                  centerTitle: false,
+                  title: Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/phonelogo.jpg',
+                        height: 30,
                       ),
-                    ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Container(
-                    height: 48,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Colors.black),
-                    ),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 12),
-                        const Icon(Icons.search, color: Colors.black),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: 'Shop drobb',
-                              hintStyle: TextStyle(
-                                  color: const Color.fromARGB(255, 15, 15, 15)),
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: GestureDetector(
+                  actions: [
+                    GestureDetector(
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => FilterScreen()),
+                              builder: (context) => NotificationScreen()),
                         );
                       },
-                      child: Image.asset(
-                        'assets/images/filter.jpg',
-                        width: 48,
-                        height: 48,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Image.asset(
+                          'assets/images/noti.jpg',
+                          width: 21,
+                          height: 25,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
+                    GestureDetector(
+                      onTap: widget.navigateToSavedScreen,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Image.asset(
+                          'assets/images/save.jpg',
+                          width: 18,
+                          height: 24,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          PageRouteBuilder(
+                            pageBuilder:
+                                (context, animation, secondaryAnimation) =>
+                                    MessagesScreen(),
+                            transitionsBuilder: (context, animation,
+                                secondaryAnimation, child) {
+                              const begin = Offset(1.0, 0.0);
+                              const end = Offset.zero;
+                              const curve = Curves.easeInOut;
+                              var tween = Tween(begin: begin, end: end)
+                                  .chain(CurveTween(curve: curve));
+                              return SlideTransition(
+                                position: animation.drive(tween),
+                                child: child,
+                              );
+                            },
+                            transitionDuration:
+                                const Duration(milliseconds: 300),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Image.asset(
+                          'assets/images/chat.jpg',
+                          width: 27,
+                          height: 29,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 8.0),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                              color: const Color.fromARGB(255, 15, 15, 15)),
+                        ),
+                        child: Center(
+                          child: GestureDetector(
+                            onTap: _undoLastRejection,
+                            child: Image.asset(
+                              'assets/images/arrow.jpg',
+                              width: 24,
+                              height: 24,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.black),
+                          ),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 12),
+                              const Icon(Icons.search, color: Colors.black),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    hintText: 'Shop drobb',
+                                    hintStyle: TextStyle(
+                                        color: const Color.fromARGB(
+                                            255, 15, 15, 15)),
+                                    border: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => FilterScreen()),
+                              );
+                            },
+                            child: Image.asset(
+                              'assets/images/filter.jpg',
+                              width: 48,
+                              height: 48,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                Expanded(
+                  child: products.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'No more products',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      : Stack(
+                          children: List.generate(
+                            products.length,
+                            (index) {
+                              return _buildProductCard(products[index], index);
+                            },
+                          ).reversed.toList(),
+                        ),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: products.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No more products',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                  )
-                : Stack(
-                    children: List.generate(
-                      products.length,
-                      (index) {
-                        return _buildProductCard(products[index], index);
-                      },
-                    ).reversed.toList(),
+          // Tutorial overlay
+          if (_showTutorial)
+            Stack(
+              children: [
+                // Semi-transparent overlay to prevent interaction
+                Container(
+                  color: Colors.black.withOpacity(0.3),
+                ),
+                if (_currentTutorialStep == 0)
+                  TutorialPopup(
+                    message: 'Swipe right to save in your drobb',
+                    buttonText: 'Next',
+                    onButtonPressed: () {
+                      setState(() {
+                        _currentTutorialStep = 1;
+                      });
+                    },
+                    alignment: Alignment.topRight,
                   ),
-          )
+                if (_currentTutorialStep == 1)
+                  TutorialPopup(
+                    message: 'Swipe left to reject the item',
+                    buttonText: 'Next',
+                    onButtonPressed: () {
+                      setState(() {
+                        _currentTutorialStep = 2;
+                      });
+                    },
+                    alignment: Alignment.topLeft,
+                  ),
+                if (_currentTutorialStep == 2)
+                  TutorialPopup(
+                    message: 'Swipe up to save the item in the cart',
+                    buttonText: 'Continue',
+                    onButtonPressed: () {
+                      setState(() {
+                        _showTutorial = false;
+                        _currentTutorialStep = 0;
+                      });
+                    },
+                    alignment: Alignment.bottomLeft,
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -1810,29 +1812,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     return Center(
       child: GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) =>
-                  ProductDetailsScreen(product: product),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                const begin = Offset(1.0, 0.0);
-                const end = Offset.zero;
-                const curve = Curves.easeInOut;
-                var tween = Tween(begin: begin, end: end)
-                    .chain(CurveTween(curve: curve));
-                return SlideTransition(
-                  position: animation.drive(tween),
-                  child: child,
+        onTap: _showTutorial
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        ProductDetailsScreen(product: product),
+                    transitionsBuilder:
+                        (context, animation, secondaryAnimation, child) {
+                      const begin = Offset(1.0, 0.0);
+                      const end = Offset.zero;
+                      const curve = Curves.easeInOut;
+                      var tween = Tween(begin: begin, end: end)
+                          .chain(CurveTween(curve: curve));
+                      return SlideTransition(
+                        position: animation.drive(tween),
+                        child: child,
+                      );
+                    },
+                    transitionDuration: const Duration(milliseconds: 300),
+                  ),
                 );
               },
-              transitionDuration: const Duration(milliseconds: 300),
-            ),
-          );
-        },
         onPanEnd: (details) {
+          if (_showTutorial) return; // Disable swiping during tutorial
           final velocity = details.velocity.pixelsPerSecond;
           if (velocity.dx > 500) {
             _setupAnimation(SwipeDirection.right, index);
@@ -1866,8 +1871,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                              27), // Removed border radius
+                          borderRadius: BorderRadius.circular(27),
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
@@ -1906,31 +1910,28 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                           style: GoogleFonts.montserrat(
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 19,
-                                            fontStyle: FontStyle.normal,
                                             fontWeight: FontWeight.w700,
-                                            height: 19.75 / 18,
+                                            height: 1.1,
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
+                                        const SizedBox(height: 6),
                                         Text(
                                           product['title']!,
                                           style: GoogleFonts.montserrat(
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 16,
-                                            fontStyle: FontStyle.normal,
                                             fontWeight: FontWeight.w600,
-                                            height: 19.75 / 18,
+                                            height: 1.1,
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
+                                        const SizedBox(height: 6),
                                         Text(
                                           product['brand']!,
                                           style: GoogleFonts.montserrat(
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 14,
-                                            fontStyle: FontStyle.normal,
                                             fontWeight: FontWeight.w400,
-                                            height: 19.75 / 18,
+                                            height: 1.1,
                                           ),
                                         ),
                                       ],
@@ -1947,7 +1948,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   Align(
                     alignment: Alignment.bottomRight,
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(24.0),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1955,29 +1956,33 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             icon: const Icon(
                               Icons.bookmark_border,
                               color: Colors.white,
-                              size: 24,
+                              size: 27,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                savedProducts.add(product);
-                                ScaffoldMessenger.of(context)
-                                  ..removeCurrentSnackBar()
-                                  ..showSnackBar(
-                                    SnackBar(
-                                      content:
-                                          Text('Saved: ${product['title']}'),
-                                      duration:
-                                          const Duration(milliseconds: 500),
-                                    ),
-                                  );
-                                products.removeAt(index);
-                              });
-                            },
+                            onPressed: _showTutorial
+                                ? null
+                                : () {
+                                    setState(() {
+                                      savedProducts.add(product);
+                                      ScaffoldMessenger.of(context)
+                                        ..removeCurrentSnackBar()
+                                        ..showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'Saved: ${product['title']}'),
+                                            duration: const Duration(
+                                                milliseconds: 500),
+                                          ),
+                                        );
+                                      products.removeAt(index);
+                                    });
+                                  },
                           ),
                           GestureDetector(
-                            onTap: () {
-                              _showShareOptions(context);
-                            },
+                            onTap: _showTutorial
+                                ? null
+                                : () {
+                                    _showShareOptions(context);
+                                  },
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
@@ -1986,7 +1991,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               child: Icon(
                                 Icons.share,
                                 color: Colors.white,
-                                size: 23,
+                                size: 25,
                               ),
                             ),
                           ),
@@ -1998,8 +2003,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.7),
-                        borderRadius:
-                            BorderRadius.zero, // Removed border radius
+                        borderRadius: BorderRadius.circular(27),
                       ),
                       child: Center(
                         child: Icon(
@@ -2801,6 +2805,130 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             color: Colors.grey,
                           ),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Similar Products section
+                SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Similar Products',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      // Grid layout for similar products (2 columns)
+                      GridView.builder(
+                        physics:
+                            NeverScrollableScrollPhysics(), // Disable scrolling within grid
+                        shrinkWrap: true, // Take only needed space
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2, // 2 items per row
+                          childAspectRatio:
+                              0.65, // Adjust for desired item height
+                          crossAxisSpacing:
+                              16, // Horizontal spacing between items
+                          mainAxisSpacing: 16, // Vertical spacing between items
+                        ),
+                        itemCount: 4, // Show 4 similar products
+                        itemBuilder: (context, index) {
+                          // Sample product data - you can replace with actual data
+                          final similarProduct = {
+                            'title': 'Black T-Shirt',
+                            'brand': 'Ripoff',
+                            'price': '₹ 2,000',
+                            'originalPrice': '₹2,500',
+                          };
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Product Image
+                              Container(
+                                width: double.infinity,
+                                height: 230,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFD9D9D9), // Placeholder color
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              // Brand name
+                              Text(
+                                similarProduct['brand']!,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              // Product name
+                              Text(
+                                similarProduct['title']!,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              // Price row with save button
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // Price information
+                                  Row(
+                                    children: [
+                                      Text(
+                                        similarProduct['price']!,
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        similarProduct['originalPrice']!,
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w400,
+                                          color: Colors.grey,
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  // Save button
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.bookmark_border,
+                                      size: 20,
+                                      color: Colors.black,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: BoxConstraints(),
+                                    onPressed: () {
+                                      // Handle save functionality
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

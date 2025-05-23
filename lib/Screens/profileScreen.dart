@@ -67,7 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _showDeleteConfirmationPopup() {
+  void _showLogoutConfirmationPopup() {
     setState(() {
       _isPopupVisible = true;
     });
@@ -77,30 +77,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.5,
+        height: 240,
+        width: 420,
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
+            topLeft: Radius.circular(23),
+            topRight: Radius.circular(23),
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/delete.png',
-              width: 250,
-              height: 250,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 100,
-                height: 100,
-                color: Colors.grey[300],
-                child: const Icon(
-                  Icons.image_not_supported,
-                  size: 40,
-                  color: Colors.grey,
+            Container(
+              width: 275,
+              height: 47,
+              alignment: Alignment.center,
+              child: Text(
+                'We are sad to see you go',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.montserrat(
+                  color: const Color(0xFF550970),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  height: 19.75 / 20, // To achieve the line height of 19.75px
                 ),
               ),
             ),
@@ -108,17 +108,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // Delete Button
+                // Logout Button
                 SizedBox(
-                  width: 165,
+                  width: 180,
                   height: 55,
                   child: ElevatedButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Account deleted successfully')),
+                      Navigator.of(context).pop(); // Close the popup
+                      // Navigate back to ProfileScreen
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (context) => ProfileScreen(
+                            userEmail: widget.userEmail,
+                          ),
+                        ),
                       );
-                      Navigator.of(context).popUntil((route) => route.isFirst);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -132,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     child: Text(
-                      'Delete',
+                      'Logout',
                       style: GoogleFonts.montserrat(
                         color: const Color(0xFF550970),
                         fontSize: 15,
@@ -471,7 +475,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: _showDeleteConfirmationPopup,
+                              onPressed: _showLogoutConfirmationPopup,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 minimumSize: Size(340, 55),
@@ -484,14 +488,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               child: const Text(
-                                'Delete Account',
+                                'Logout',
                                 style: TextStyle(
-                                  color:
-                                      Color(0xFF000000), // equivalent to #000
-                                  fontFamily:
-                                      'Montserrat', // make sure it's added in pubspec.yaml
-                                  fontSize: 16, // 16px
-                                  fontWeight: FontWeight.w600, // 600
+                                  color: Color(0xFF550970),
+                                  fontFamily: 'Montserrat',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -874,7 +876,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ElevatedButton(
                     onPressed: _showImageSourceDialog,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF550970),
+                      backgroundColor: const Color(0xFFFFFFFF),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),
@@ -884,84 +886,60 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Text(
                       'Upload Photo',
                       style: GoogleFonts.montserrat(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF550970),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _emailController,
-                      decoration: InputDecoration(
-                        labelText: 'Email address',
-                        labelStyle: GoogleFonts.montserrat(),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(40),
+              TextField(
+                controller: _emailController,
+                decoration: InputDecoration(
+                  labelText: 'Email address',
+                  labelStyle: GoogleFonts.montserrat(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(40),
+                  ),
+                  suffix: GestureDetector(
+                    onTap: _updateProfile,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: Text(
+                        'Change',
+                        style: GoogleFonts.montserrat(
+                          color: const Color(0xFF550970),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _updateProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF550970),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 16, horizontal: 16),
-                    ),
-                    child: Text(
-                      'Change',
-                      style: GoogleFonts.montserrat(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _phoneController,
-                      decoration: InputDecoration(
-                        labelText: 'Phone no.',
-                        labelStyle: GoogleFonts.montserrat(),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(40),
+              TextField(
+                controller: _phoneController,
+                decoration: InputDecoration(
+                  labelText: 'Phone no.',
+                  labelStyle: GoogleFonts.montserrat(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(40),
+                  ),
+                  suffix: GestureDetector(
+                    onTap: _updateProfile,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: Text(
+                        'Change',
+                        style: GoogleFonts.montserrat(
+                          color: const Color(0xFF550970),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _updateProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF550970),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 16, horizontal: 16),
-                    ),
-                    child: Text(
-                      'Change',
-                      style: GoogleFonts.montserrat(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),

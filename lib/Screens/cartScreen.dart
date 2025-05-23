@@ -54,15 +54,7 @@ class _CartScreenState extends State<CartScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
-          onPressed: () {
-            // Navigate to the home screen instead of just popping
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => SwipeableProductScreen(),
-              ),
-              (route) => false,
-            );
-          },
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'Bags(${cartItems.length})',
@@ -768,7 +760,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.white,
-        leading: BackButton(color: Colors.black),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, size: 20, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(
           'Select Address',
           style: GoogleFonts.montserrat(
@@ -986,52 +981,49 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Expanded(
-                        child: Container(
-                          width: 100, // Reduced from 140 to 135
-                          height: 40,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: _cityFocusNode.hasFocus
-                                  ? Color(0xFF550970)
-                                  : Color.fromRGBO(126, 126, 126, 0.80),
-                              width: 0.883,
-                            ),
-                            borderRadius: BorderRadius.circular(44.143),
+                      Container(
+                        width: 150, // Adjusted width to match upper fields
+                        height: 40,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: _cityFocusNode.hasFocus
+                                ? Color(0xFF550970)
+                                : Color.fromRGBO(126, 126, 126, 0.80),
+                            width: 0.883,
                           ),
-                          child: TextField(
-                            focusNode: _cityFocusNode,
-                            decoration: InputDecoration(
-                              hintText: 'City / District*',
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 14),
-                            ),
+                          borderRadius: BorderRadius.circular(44.143),
+                        ),
+                        child: TextField(
+                          focusNode: _cityFocusNode,
+                          decoration: InputDecoration(
+                            hintText: 'City / District*',
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 14),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Container(
-                          width: 100, // Reduced from 140 to 135
-                          height: 40,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: _stateFocusNode.hasFocus
-                                  ? Color(0xFF550970)
-                                  : Color.fromRGBO(126, 126, 126, 0.80),
-                              width: 0.883,
-                            ),
-                            borderRadius: BorderRadius.circular(44.143),
+                      const SizedBox(
+                          width: 9), // Reduced spacing between fields
+                      Container(
+                        width: 150, // Adjusted width to match upper fields
+                        height: 40,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: _stateFocusNode.hasFocus
+                                ? Color(0xFF550970)
+                                : Color.fromRGBO(126, 126, 126, 0.80),
+                            width: 0.883,
                           ),
-                          child: TextField(
-                            focusNode: _stateFocusNode,
-                            decoration: InputDecoration(
-                              hintText: 'State*',
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 14),
-                            ),
+                          borderRadius: BorderRadius.circular(44.143),
+                        ),
+                        child: TextField(
+                          focusNode: _stateFocusNode,
+                          decoration: InputDecoration(
+                            hintText: 'State*',
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 14),
                           ),
                         ),
                       ),

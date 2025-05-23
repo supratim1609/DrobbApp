@@ -9,7 +9,8 @@ class OnboardingScreen extends StatefulWidget {
   _OnboardingScreenState createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   final TextEditingController _phoneController = TextEditingController();
@@ -17,12 +18,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<TextEditingController> _otpControllers =
       List.generate(4, (_) => TextEditingController());
   String? selectedGender;
+  bool _isPhoneFieldFocused = false;
+  bool _isPhoneInvalid = false;
+  bool _isOtpInvalid = false;
+  bool _isNameInvalid = false;
+  AnimationController? _animationController;
+  Animation<Color?>? _phoneBorderColorAnimation;
+  Animation<Color?>? _arrowColorAnimation;
+  Animation<Color?>? _circleBorderColorAnimation;
 
   // Sets to track selected images for each screen
   Set<int> selectedIndicesMaleScreen6 = {};
   Set<int> selectedIndicesMaleScreen7 = {};
   Set<int> selectedIndicesFemaleScreen6 = {};
   Set<int> selectedIndicesFemaleScreen7 = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _phoneBorderColorAnimation = ColorTween(
+      begin: Colors.black,
+      end: Color(0xFF550970),
+    ).animate(_animationController!);
+    _arrowColorAnimation = ColorTween(
+      begin: Colors.black,
+      end: Color(0xFF550970),
+    ).animate(_animationController!);
+    _circleBorderColorAnimation = ColorTween(
+      begin: Colors.black,
+      end: Color(0xFF550970),
+    ).animate(_animationController!);
+  }
 
   @override
   void dispose() {
@@ -32,6 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     for (var controller in _otpControllers) {
       controller.dispose();
     }
+    _animationController?.dispose();
     super.dispose();
   }
 
@@ -57,20 +88,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // Helper method to show a SnackBar when the selection limit is reached for a screen
-  void _showSelectionLimitSnackBar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'You can only select up to 5 items on this screen!',
-          style: GoogleFonts.montserrat(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Color(0xFF550970),
-      ),
-    );
+  // Simulate OTP verification (replace with actual logic if available)
+  bool _verifyOtp() {
+    // Example: Assume "1234" is the correct OTP for demonstration
+    String enteredOtp = _otpControllers.map((c) => c.text).join();
+    return enteredOtp == "1234";
   }
 
   @override
@@ -83,6 +105,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (index) {
               setState(() {
                 _currentPage = index;
+                _isPhoneFieldFocused = false;
+                _isPhoneInvalid = false;
+                _isOtpInvalid = false;
+                _isNameInvalid = false;
+                _animationController?.reset();
               });
             },
             children: [
@@ -111,7 +138,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 2: Phone number input with added image, suffix icon with border, and terms text
+              // Screen 2: Phone number input with added image and animated colors
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(16),
@@ -133,76 +160,132 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    SizedBox(
-                      width: 333,
-                      height: 50,
-                      child: TextField(
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
-                        decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide:
-                                BorderSide(color: Color(0xFF550970), width: 2),
-                          ),
-                          suffixIcon: GestureDetector(
+                    AnimatedBuilder(
+                      animation: _animationController!,
+                      builder: (context, child) {
+                        return SizedBox(
+                          width: 333,
+                          height: 50,
+                          child: TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
                             onTap: () {
-                              if (_phoneController.text.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Please enter a phone number.',
-                                      style: GoogleFonts.montserrat(
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    backgroundColor: Color(0xFF550970),
-                                  ),
-                                );
-                                return;
-                              }
-                              _pageController.nextPage(
-                                duration: Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
+                              setState(() {
+                                _isPhoneFieldFocused = true;
+                                _isPhoneInvalid = false;
+                                _animationController?.forward();
+                              });
                             },
-                            child: Container(
-                              margin: const EdgeInsets.all(5),
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Color.fromARGB(255, 255, 255, 255),
-                                    Color.fromARGB(255, 255, 255, 255),
-                                  ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                border: Border.all(
-                                  color: Color(0xFF550970),
+                            onEditingComplete: () {
+                              setState(() {
+                                _isPhoneFieldFocused = false;
+                                _animationController?.reverse();
+                              });
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Phone Number',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide(
+                                  color: _isPhoneInvalid
+                                      ? Colors.red
+                                      : _phoneBorderColorAnimation!.value!,
                                   width: 2,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.arrow_forward,
-                                color: Color(0xFF550970),
-                                size: 24,
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide(
+                                  color: _isPhoneInvalid
+                                      ? Colors.red
+                                      : _phoneBorderColorAnimation!.value!,
+                                  width: 2,
+                                ),
+                              ),
+                              suffixIcon: GestureDetector(
+                                onTap: () {
+                                  if (_phoneController.text.length != 10 ||
+                                      !_phoneController.text
+                                          .contains(RegExp(r'^\d+$'))) {
+                                    setState(() {
+                                      _isPhoneInvalid = true;
+                                      _phoneBorderColorAnimation = ColorTween(
+                                        begin: _isPhoneFieldFocused
+                                            ? Color(0xFF550970)
+                                            : Colors.black,
+                                        end: Colors.red,
+                                      ).animate(_animationController!);
+                                      _arrowColorAnimation = ColorTween(
+                                        begin: _isPhoneFieldFocused
+                                            ? Color(0xFF550970)
+                                            : Colors.black,
+                                        end: Colors.red,
+                                      ).animate(_animationController!);
+                                      _circleBorderColorAnimation = ColorTween(
+                                        begin: _isPhoneFieldFocused
+                                            ? Color(0xFF550970)
+                                            : Colors.black,
+                                        end: Colors.red,
+                                      ).animate(_animationController!);
+                                      _animationController?.forward();
+                                    });
+                                    return;
+                                  }
+                                  setState(() {
+                                    _isPhoneInvalid = false;
+                                    _phoneBorderColorAnimation = ColorTween(
+                                      begin: Colors.black,
+                                      end: Color(0xFF550970),
+                                    ).animate(_animationController!);
+                                    _arrowColorAnimation = ColorTween(
+                                      begin: Colors.black,
+                                      end: Color(0xFF550970),
+                                    ).animate(_animationController!);
+                                    _circleBorderColorAnimation = ColorTween(
+                                      begin: Colors.black,
+                                      end: Color(0xFF550970),
+                                    ).animate(_animationController!);
+                                  });
+                                  _pageController.nextPage(
+                                    duration: Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.all(5),
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Color.fromARGB(255, 255, 255, 255),
+                                        Color.fromARGB(255, 255, 255, 255),
+                                      ],
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                    ),
+                                    border: Border.all(
+                                      color:
+                                          _circleBorderColorAnimation!.value!,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.arrow_forward,
+                                    color: _arrowColorAnimation!.value!,
+                                    size: 24,
+                                  ),
+                                ),
                               ),
                             ),
+                            style: GoogleFonts.montserrat(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
                           ),
-                        ),
-                        style: GoogleFonts.montserrat(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 8),
                     Padding(
@@ -218,7 +301,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 fontSize: 8,
                                 fontStyle: FontStyle.normal,
                                 fontWeight: FontWeight.w500,
-                                height: 1.571, // 11px / 7px
+                                height: 1.571,
                               ),
                             ),
                             TextSpan(
@@ -296,11 +379,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               counterText: '',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(
+                                  color: _isOtpInvalid
+                                      ? Colors.red
+                                      : Color(0xFF550970),
+                                  width: 2,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide(
-                                    color: Color(0xFF550970), width: 2),
+                                  color: _isOtpInvalid
+                                      ? Colors.red
+                                      : Color(0xFF550970),
+                                  width: 2,
+                                ),
                               ),
                             ),
                             style: GoogleFonts.montserrat(
@@ -312,6 +405,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               if (value.length == 1 && index < 3) {
                                 FocusScope.of(context).nextFocus();
                               }
+                              setState(() {
+                                _isOtpInvalid = false;
+                              });
                             },
                           ),
                         ),
@@ -324,22 +420,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
                         child: ElevatedButton(
                           onPressed: () {
-                            if (_otpControllers
-                                .any((controller) => controller.text.isEmpty)) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Please enter the complete verification code.',
-                                    style: GoogleFonts.montserrat(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  backgroundColor: Color(0xFF550970),
-                                ),
-                              );
+                            // Check if any OTP field is empty or OTP is incorrect
+                            if (_otpControllers.any(
+                                    (controller) => controller.text.isEmpty) ||
+                                !_verifyOtp()) {
+                              setState(() {
+                                _isOtpInvalid = true;
+                              });
                               return;
                             }
+                            setState(() {
+                              _isOtpInvalid = false;
+                            });
                             _pageController.nextPage(
                               duration: Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
@@ -391,6 +483,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         for (var controller in _otpControllers) {
                           controller.clear();
                         }
+                        setState(() {
+                          _isOtpInvalid = false;
+                        });
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -417,7 +512,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 4: Name input with prefix icon removed and text aligned left
+              // Screen 4: Name input
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(16),
@@ -443,11 +538,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           labelText: 'Name',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: _isNameInvalid
+                                  ? Colors.red
+                                  : Color(0xFF550970),
+                              width: 2,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
-                            borderSide:
-                                BorderSide(color: Color(0xFF550970), width: 2),
+                            borderSide: BorderSide(
+                              color: _isNameInvalid
+                                  ? Colors.red
+                                  : Color(0xFF550970),
+                              width: 2,
+                            ),
                           ),
                           alignLabelWithHint: true,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16),
@@ -456,6 +561,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
+                        onChanged: (value) {
+                          setState(() {
+                            _isNameInvalid = false;
+                          });
+                        },
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -466,20 +576,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         child: ElevatedButton(
                           onPressed: () {
                             if (_nameController.text.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Please enter your name.',
-                                    style: GoogleFonts.montserrat(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  backgroundColor: Color(0xff550970),
-                                ),
-                              );
+                              setState(() {
+                                _isNameInvalid = true;
+                              });
                               return;
                             }
+                            setState(() {
+                              _isNameInvalid = false;
+                            });
                             _pageController.nextPage(
                               duration: Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
@@ -529,7 +633,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 5: Gender selection with updated button sizes
+              // Screen 5: Gender selection
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(16),
@@ -620,7 +724,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Screen 6: Conditional layout based on selected gender with selectable images
+              // Screen 6: Conditional layout based on selected gender
               selectedGender == 'Male'
                   ? Container(
                       color: Colors.white,
@@ -686,12 +790,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               .remove(index);
                                         } else {
                                           if (selectedIndicesMaleScreen6
-                                                  .length >=
+                                                  .length <
                                               5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
+                                            selectedIndicesMaleScreen6
+                                                .add(index);
                                           }
-                                          selectedIndicesMaleScreen6.add(index);
                                         }
                                       });
                                     },
@@ -815,7 +918,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/6)',
+                                    'Continue (${selectedIndicesMaleScreen6.length}/5)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -897,13 +1000,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               .remove(index);
                                         } else {
                                           if (selectedIndicesFemaleScreen6
-                                                  .length >=
+                                                  .length <
                                               5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
+                                            selectedIndicesFemaleScreen6
+                                                .add(index);
                                           }
-                                          selectedIndicesFemaleScreen6
-                                              .add(index);
                                         }
                                       });
                                     },
@@ -1027,7 +1128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/6)',
+                                    'Continue (${selectedIndicesFemaleScreen6.length}/5)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1051,7 +1152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'Men\'s style',
+                            'No Cap, Just Style',
                             style: GoogleFonts.montserrat(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
@@ -1108,12 +1209,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               .remove(index);
                                         } else {
                                           if (selectedIndicesMaleScreen7
-                                                  .length >=
+                                                  .length <
                                               5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
+                                            selectedIndicesMaleScreen7
+                                                .add(index);
                                           }
-                                          selectedIndicesMaleScreen7.add(index);
                                         }
                                       });
                                     },
@@ -1232,7 +1332,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (6/6)',
+                                    'Continue (${selectedIndicesMaleScreen7.length}/5)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1253,7 +1353,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'Women\'s style',
+                            'Style It Like You Mean It',
                             style: GoogleFonts.montserrat(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
@@ -1314,13 +1414,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               .remove(index);
                                         } else {
                                           if (selectedIndicesFemaleScreen7
-                                                  .length >=
+                                                  .length <
                                               5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
+                                            selectedIndicesFemaleScreen7
+                                                .add(index);
                                           }
-                                          selectedIndicesFemaleScreen7
-                                              .add(index);
                                         }
                                       });
                                     },
@@ -1439,7 +1537,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (6/6)',
+                                    'Continue (${selectedIndicesFemaleScreen7.length}/5)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,

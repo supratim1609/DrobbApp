@@ -19,11 +19,12 @@ class _ChatScreenState extends State<ChatScreen> {
       'isMe': false,
       'time': '1:52 pm'
     },
-    {'text': 'No', 'isMe': true, 'time': '1:53 pm'},
+    {'text': 'No', 'isMe': true, 'time': '1:53 pm', 'isRead': true},
     {
       'text': 'I have got some work. Can we do it at 8 ?',
       'isMe': true,
-      'time': '1:53 pm'
+      'time': '1:53 pm',
+      'isRead': true
     },
   ];
 
@@ -71,45 +72,105 @@ class _ChatScreenState extends State<ChatScreen> {
                   alignment: message['isMe']
                       ? Alignment.centerRight
                       : Alignment.centerLeft,
-                  child: Container(
-                    margin: EdgeInsets.only(
-                      bottom: 8.0,
-                      left: message['isMe'] ? 64.0 : 0,
-                      right: message['isMe'] ? 0 : 64.0,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: message['isMe']
-                          ? Color(0xFF550970)
-                          : Colors.grey[200],
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
+                  child: Column(
+                    crossAxisAlignment: message['isMe'] 
+                        ? CrossAxisAlignment.end 
+                        : CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: EdgeInsets.only(
+                          top: 8.0,
+                          bottom: 2.0,
+                          left: message['isMe'] ? 80.0 : 0.0,
+                          right: message['isMe'] ? 0.0 : 80.0,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 10.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: message['isMe']
+                              ? Color(0xFF550970)
+                              : Colors.grey[200],
+                          borderRadius: BorderRadius.circular(8), // Less curved corners
+                          border: message['isMe'] ? null : Border.all(color: Colors.grey[300]!, width: 0.5),
+                        ),
+                        child: Text(
                           message['text'],
                           style: GoogleFonts.montserrat(
-                            color:
-                                message['isMe'] ? Colors.white : Colors.black,
+                            color: message['isMe'] ? Colors.white : Colors.black,
                             fontSize: 16,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          message['time'],
-                          style: GoogleFonts.montserrat(
-                            color: message['isMe']
-                                ? Colors.white.withOpacity(0.7)
-                                : Colors.grey[600],
-                            fontSize: 12,
-                          ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          right: message['isMe'] ? 8.0 : 0,
+                          left: message['isMe'] ? 0 : 8.0,
+                          bottom: 8.0,
+                          top: 2.0,
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              message['time'],
+                              style: GoogleFonts.montserrat(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                            ),
+                            if (message['isMe']) ...[  
+                              SizedBox(width: 4),
+                              message['isRead'] == true
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.check,
+                                            size: 12,
+                                            color: Colors.grey[600],
+                                          ),
+                                          Icon(
+                                            Icons.check,
+                                            size: 12,
+                                            color: Colors.grey[600],
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        'Read',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.grey[600],
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check,
+                                        size: 12,
+                                        color: Colors.grey[600],
+                                      ),
+                                      Text(
+                                        'Unread',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.grey[600],
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -184,7 +245,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             'text': _messageController.text,
                             'isMe': true,
                             'time':
-                                '${DateTime.now().hour}:${DateTime.now().minute}'
+                                '${DateTime.now().hour}:${DateTime.now().minute}',
+                            'isRead': false,
                           });
                           _messageController.clear();
                         });
