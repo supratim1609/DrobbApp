@@ -1911,7 +1911,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 19,
                                             fontWeight: FontWeight.w700,
-                                            height: 1.1,
+                                            height: 1.5,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -1921,7 +1921,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
-                                            height: 1.1,
+                                            height: 1.5,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -1931,7 +1931,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                             color: const Color(0xFFFFFFFF),
                                             fontSize: 14,
                                             fontWeight: FontWeight.w400,
-                                            height: 1.1,
+                                            height: 1.5,
                                           ),
                                         ),
                                       ],
@@ -1948,7 +1948,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   Align(
                     alignment: Alignment.bottomRight,
                     child: Padding(
-                      padding: const EdgeInsets.all(24.0),
+                      padding: const EdgeInsets.all(30.0),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

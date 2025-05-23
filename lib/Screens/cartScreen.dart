@@ -54,7 +54,15 @@ class _CartScreenState extends State<CartScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            // Navigate to the first tab (HomeScreen) in the bottom navigation
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => SwipeableProductScreen(),
+              ),
+              (route) => false,
+            );
+          },
         ),
         title: Text(
           'Bags(${cartItems.length})',
