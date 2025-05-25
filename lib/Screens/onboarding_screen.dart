@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 import 'dart:ui'; // Required for BackdropFilter
@@ -7,7 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
-
+import 'package:intl/intl.dart';
 class OnboardingScreen extends StatefulWidget {
   @override
   _OnboardingScreenState createState() => _OnboardingScreenState();
@@ -168,26 +171,82 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _navigateToMainScreen() {
-    Navigator.pushReplacement(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            SwipeableProductScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(1.0, 0.0);
-          const end = Offset.zero;
-          const curve = Curves.easeInOut;
-          var tween =
-              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-          return SlideTransition(
-            position: animation.drive(tween),
-            child: child,
-          );
+   void _navigateToMainScreen() async {
+
+    try {
+      // Retrieve data from UserPreferences
+      final String? token = await UserPreferences.getUserToken();
+      final String? name = await UserPreferences.getDisplayName();
+      final String? phone = await UserPreferences.getUserPhone();
+      final String? gender = (await UserPreferences.getUserGender()).toString().toUpperCase();
+      final String? birthDate = (await UserPreferences.getUserDateOfBirth()) ?? DateFormat('dd/MM/yyyy').format(DateTime.now());;
+      final List<String> preferences = await UserPreferences.getUserSubcategories();
+
+      if (token == null || name == null || phone == null || gender == null || birthDate == null) {
+        throw Exception("Missing required user data.");
+      }
+
+      // Construct the request body
+      final Map<String, dynamic> body = {
+        "name": name,
+        "preferences": preferences,
+        "phone": phone,
+        "gender": gender,
+        "birthDate": birthDate,
+        "token": token,
+      };
+
+      // Send POST request
+      final response = await http.post(
+        Uri.parse('http://localhost:4000/api/auth/verify'),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
         },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
+        body: jsonEncode(body),
+      );
+
+      // Handle response
+      if (response.statusCode == 201) {
+        print("Request successful: ${response.body}");
+        Navigator.pushReplacement(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                SwipeableProductScreen(),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              const begin = Offset(1.0, 0.0);
+              const end = Offset.zero;
+              const curve = Curves.easeInOut;
+              var tween =
+              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+              return SlideTransition(
+                position: animation.drive(tween),
+                child: child,
+              );
+            },
+            transitionDuration: const Duration(milliseconds: 300),
+          ),
+        );
+      } else {
+        print("Request failed: ${response.statusCode} - ${response.body}");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to verify user data. Please try again.',
+              style: GoogleFonts.montserrat(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: Color(0xFF550970),
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error: $e");
+    }
+
   }
 
   // Helper method to show a SnackBar when the selection limit is reached for a screen

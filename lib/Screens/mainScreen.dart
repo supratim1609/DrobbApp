@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:http/http.dart' as http;
+import '../state/UserPreferences.dart';
 import 'cartScreen.dart';
 import 'messagesScreen.dart';
 import 'FilterScreen.dart';
@@ -1074,83 +1078,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  List<Map<String, String>> products = [
-    {
-      'image': 'assets/images/1.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': 'Commense',
-      'price': '₹3600',
-      'description':
-          'A sleek, minimalist dress made from soft cotton, perfect for casual outings.',
-      'rating': '4.5'
-    },
-    {
-      'image': 'assets/images/2.jpg',
-      'title': 'Summer Linen Dress',
-      'brand': 'Ardene',
-      'price': '₹4200',
-      'description': 'Light and breezy linen dress, ideal for summer days.',
-      'rating': '4.2'
-    },
-    {
-      'image': 'assets/images/3.jpg',
-      'title': 'Casual Maxi Dress',
-      'brand': 'H&M',
-      'price': '₹5200',
-      'description':
-          'Flowy maxi dress with a relaxed fit, great for everyday wear.',
-      'rating': '4.7'
-    },
-    {
-      'image': 'assets/images/4.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': 'Zara',
-      'price': '₹3000',
-      'description':
-          'Simple yet elegant cotton cami dress, versatile for any occasion.',
-      'rating': '4.0'
-    },
-    {
-      'image': 'assets/images/5.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': "Levi's",
-      'price': '₹2000',
-      'description':
-          'A minimalist dress with a modern twist, crafted by Levi’s.',
-      'rating': '4.3'
-    },
-    {
-      'image': 'assets/images/6.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': 'U.S. Polo',
-      'price': '₹4000',
-      'description':
-          'Classic cotton cami dress with a sporty edge from U.S. Polo.',
-      'rating': '4.6'
-    },
-    {
-      'image': 'assets/images/7.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': 'Nike',
-      'price': '₹1500',
-      'description':
-          'Athleisure-inspired cotton dress, designed for comfort by Nike.',
-      'rating': '4.1'
-    },
-    {
-      'image': 'assets/images/8.jpg',
-      'title': 'Minimalism Cotton Cami Dress',
-      'brand': 'Benetton',
-      'price': '₹2600',
-      'description':
-          'Vibrant and minimalist dress from Benetton, perfect for a pop of color.',
-      'rating': '4.4'
-    },
-  ];
+  List<Map<String, dynamic>> products = [];
 
-  List<Map<String, String>> savedProducts = [];
-  List<Map<String, String>> cartProducts = [];
-  List<Map<String, String>> rejectedProducts = [];
+  List<Map<String, dynamic>> savedProducts = [];
+  List<Map<String, dynamic>> cartProducts = [];
+  List<Map<String, dynamic>> rejectedProducts = [];
 
   AnimationController? _animationController;
   Animation<double>? _translateX;
@@ -1158,21 +1090,76 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Animation<double>? _rotateZ;
   Animation<double>? _scale;
   Animation<double>? _opacity;
-
+  int totalBrowsedProducts = 0;
   int _currentIndex = 0;
   SwipeDirection _swipeDirection = SwipeDirection.none;
 
   // Tutorial state
   bool _showTutorial = true;
   int _currentTutorialStep = 0;
+  int _page = 1; // Start with page 1
+  bool _isLoading = false;
+  Future<void> _fetchProducts() async {
+    if (_isLoading) return; // Prevent multiple simultaneous requests
+    setState(() {
+      _isLoading = true;
+    });
 
+    try {
+      final String? token = await UserPreferences.getUserToken();
+
+      final response = await http.get(
+        Uri.parse('http://localhost:4000/api/products?limit=10&page=$_page'),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+        final List<dynamic> fetchedProducts = responseData['products'];
+        final int totalPages = responseData['pagination']['pages'];
+
+        setState(() {
+          products.addAll(fetchedProducts.map((product) {
+            return {
+              'id': product['id'],
+              'image': product['images'][0],
+              'title': product['name'],
+              'brand': product['supplier']['businessName'],
+              'price': product['price'],
+              'description': product['description'],
+              'rating': "5",
+            };
+          }).toList());
+          if (_page >= totalPages) {
+            _page = 1; // Reset to the first page
+          } else {
+            _page++; // Increment the page for the next fetch
+          }
+        });
+      } else {
+        print('Failed to fetch products: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching products: $e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
   @override
   void initState() {
     super.initState();
+    _fetchProducts();
     _initializeAnimationController();
+
     // Assuming this is the first visit from onboarding screen
     // In a real app, you might use SharedPreferences to track if the tutorial has been shown
-    _showTutorial = true;
+    _showTutorial = false;
+
   }
 
   void _initializeAnimationController() {
@@ -1208,6 +1195,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           }
           _swipeDirection = SwipeDirection.none;
           _animationController!.reset();
+
+          if (products.length == 5) {
+            _fetchProducts();
+          }
         });
       }
     });
@@ -1282,6 +1273,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       parent: _animationController!,
       curve: Curves.easeInOutCubic,
     ));
+    print('Setting up animation for direction: $direction, index: $totalBrowsedProducts');
+    setState(() {
+      totalBrowsedProducts++;
+    });
   }
 
   void _undoLastRejection() {
@@ -1738,10 +1733,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
                 Expanded(
                   child: products.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'No more products',
-                            style: TextStyle(
+                            _isLoading
+                                ? 'Loading products...'
+                                : 'No products available',
+                            style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                         )
@@ -1806,7 +1803,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildProductCard(Map<String, String> product, int index) {
+  Widget _buildProductCard(Map<String, dynamic> product, int index) {
     final bool isAnimating =
         _currentIndex == index && _swipeDirection != SwipeDirection.none;
 
@@ -1875,7 +1872,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.asset(
+                              Image.network(
                                 product['image']!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
