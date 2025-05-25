@@ -41,13 +41,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
-    appId: '1:584684174591:web:63940fa4974bcdd86ae0ca',
-    messagingSenderId: '584684174591',
-    projectId: 'drobb-e8f3d',
-    authDomain: 'drobb-e8f3d.firebaseapp.com',
-    storageBucket: 'drobb-e8f3d.appspot.com',
-    measurementId: 'G-XXXXXXX', // Replace with actual measurement ID if available
+      apiKey: "AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ",
+      authDomain: "drobb-e8f3d.firebaseapp.com",
+      projectId: "drobb-e8f3d",
+      storageBucket: "drobb-e8f3d.firebasestorage.app",
+      messagingSenderId: "584684174591",
+      appId: "1:584684174591:web:63940fa4974bcdd86ae0ca",
+      measurementId: "G-8Y3HHJPQ91" // Replace with actual measurement ID if available
   );
 
   static const FirebaseOptions android = FirebaseOptions(

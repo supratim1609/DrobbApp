@@ -5,11 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UserPreferences {
   static const String _keyEmail = "user_email";
   static const String _keyName = "user_name";
+  static const String _keyPhone = "user_phone";
   static const String _keyDisplayName = "display_name";
   static const String _keyToken = "user_token";
   static const String _keyDateOfBirth = "user_date_of_birth";
   static const String _keyGender = "user_gender";
   static const String _keySubcategories = "user_subcategories";
+  static const String _keyStyles = "user_styles";
 
   // Save user data
   static Future<void> saveUserData(String email, String name, String token) async {
@@ -19,19 +21,58 @@ class UserPreferences {
     await prefs.setString(_keyToken, token);
   }
 
+  //print all user data
+  static Future<void> printUserData() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    print("User Email: ${prefs.getString(_keyEmail)}");
+    print("User Name: ${prefs.getString(_keyName)}");
+    print("User Token: ${prefs.getString(_keyToken)}");
+    print("User Phone: ${prefs.getString(_keyPhone)}");
+    print("User Date of Birth: ${prefs.getString(_keyDateOfBirth)}");
+  }
+
+  // Save user phone number
+  static Future<void> saveUserPhone(String phone) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyPhone, phone);
+  }
+
+  // Get user phone number
+  static Future<String?> getUserPhone() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyPhone);
+  }
+
   static Future<void> saveUserSubcategories(List<String> subcategories) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keySubcategories, jsonEncode(subcategories));
+  }
+
+  static Future<void> saveUserStyles(List<String> styles) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyStyles, jsonEncode(styles));
   }
 
   static Future<List<String>> getUserSubcategories() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? subcategoriesJson = prefs.getString(_keySubcategories);
     if (subcategoriesJson != null) {
+      List<String> subcategories = List<String>.from(jsonDecode(subcategoriesJson));
+      subcategories.addAll(await getUserStyles());
+      return subcategories;
+    }
+    return [];
+  }
+
+  static Future<List<String>> getUserStyles() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? subcategoriesJson = prefs.getString(_keyStyles);
+    if (subcategoriesJson != null) {
       return List<String>.from(jsonDecode(subcategoriesJson));
     }
     return [];
   }
+
   //save gender
   static Future<void> saveUserGender(String gender) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -95,6 +136,8 @@ class UserPreferences {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyToken, token);
   }
+
+
 
   // Clear user data
   static Future<void> clearUserData() async {
