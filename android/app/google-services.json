@@ -1,45 +1,44 @@
 {
   "project_info": {
-    "project_number": "195222980875",
-    "project_id": "drobb-app",
-    "storage_bucket": "drobb-app.firebasestorage.app"
+    "project_number": "584684174591",
+    "project_id": "drobb-e8f3d",
+    "storage_bucket": "drobb-e8f3d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:195222980875:android:201a55c3fa7c2fb88b3a0e",
+        "mobilesdk_app_id": "1:584684174591:android:f9c3b76964ff58326ae0ca",
         "android_client_info": {
           "package_name": "com.drobb.drobb"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "584684174591-5as7k4q91sfmfld77g0s7si94e4m3p6f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.drobb.drobb",
+            "certificate_hash": "828226eac8fa5abf800d51181df58d8adeb10a55"
+          }
+        },
+        {
+          "client_id": "584684174591-ijnbad55psm7bcs1kfvur1bg0ebasu1r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyAg6MUWPjJdtWWQo56CJKqemgtYtMPvojA"
+          "current_key": "AIzaSyAUeuvyaAlsbjvWBdQD-BTznmN0nZa_KhU"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:195222980875:android:f15a5ec913fae4ca8b3a0e",
-        "android_client_info": {
-          "package_name": "com.drobb.drobb"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAg6MUWPjJdtWWQo56CJKqemgtYtMPvojA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "584684174591-ijnbad55psm7bcs1kfvur1bg0ebasu1r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -12,6 +12,7 @@ class UserPreferences {
   static const String _keyGender = "user_gender";
   static const String _keySubcategories = "user_subcategories";
   static const String _keyStyles = "user_styles";
+  static const String addresses = "user_addresses";
 
   // Save user data
   static Future<void> saveUserData(String email, String name, String token) async {
@@ -21,6 +22,20 @@ class UserPreferences {
     await prefs.setString(_keyToken, token);
   }
 
+  static Future<void> saveUserDataToPreferences(String responseBody) async {
+    final Map<String, dynamic> responseData = jsonDecode(responseBody);
+    final Map<String, dynamic> user = responseData['user']['user'];
+    final Map<String, dynamic> profile = user['profile'];
+
+    await UserPreferences.saveUserPhone(user['phone'] ?? '');
+    await UserPreferences.saveUserAddress(user['address'] ?? '');
+    await UserPreferences.updateDisplayName(profile['name'] ?? '');
+    await UserPreferences.saveUserGender(profile['gender'] ?? '');
+    await UserPreferences.updateUserEmail(user['email'] ?? '');
+    await UserPreferences.saveUserDateOfBirth(profile['birthDate'] ?? '');
+    await UserPreferences.saveUserSubcategories(List<String>.from(profile['aesthetic'] ?? []));
+  }
+
   //print all user data
   static Future<void> printUserData() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -28,6 +43,11 @@ class UserPreferences {
     print("User Name: ${prefs.getString(_keyName)}");
     print("User Token: ${prefs.getString(_keyToken)}");
     print("User Phone: ${prefs.getString(_keyPhone)}");
+    print("User Display Name: ${prefs.getString(_keyDisplayName)}");
+    print("User Addresses: ${prefs.getString(addresses)}");
+    print("User Gender: ${prefs.getString(_keyGender)}");
+    print("User Subcategories: ${prefs.getString(_keySubcategories)}");
+    print("User Styles: ${prefs.getString(_keyStyles)}");
     print("User Date of Birth: ${prefs.getString(_keyDateOfBirth)}");
   }
 
@@ -35,6 +55,18 @@ class UserPreferences {
   static Future<void> saveUserPhone(String phone) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyPhone, phone);
+  }
+
+  // Save user address
+  static Future<void> saveUserAddress(String address) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(addresses, address);
+  }
+
+  // Get user address
+  static Future<String?> getUserAddress() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString(addresses);
   }
 
   // Get user phone number

@@ -209,7 +209,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               MaterialPageRoute(
                 builder: (context) => SwipeableProductScreen(),
               ),
-              (route) => false,
+                  (route) => false,
             );
           },
         ),
@@ -228,281 +228,281 @@ class _ProfileScreenState extends State<ProfileScreen> {
           isLoading
               ? const Center(child: CircularProgressIndicator())
               : SafeArea(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F5),
-                              borderRadius: BorderRadius.circular(12),
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundImage: profileImageUrl != null
+                                ? NetworkImage(profileImageUrl!)
+                                : const NetworkImage(
+                              'https://via.placeholder.com/150',
                             ),
-                            child: Row(
+                            backgroundColor: Colors.grey[300],
+                            onBackgroundImageError: (_, __) => const Icon(
+                              Icons.person,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment:
+                              CrossAxisAlignment.start,
                               children: [
-                                CircleAvatar(
-                                  radius: 30,
-                                  backgroundImage: profileImageUrl != null
-                                      ? NetworkImage(profileImageUrl!)
-                                      : const NetworkImage(
-                                          'https://via.placeholder.com/150',
-                                        ),
-                                  backgroundColor: Colors.grey[300],
-                                  onBackgroundImageError: (_, __) => const Icon(
-                                    Icons.person,
-                                    size: 40,
+                                Text(
+                                  name.isNotEmpty
+                                      ? name
+                                      : "Name not available",
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  email.isNotEmpty
+                                      ? email
+                                      : "Email not available",
+                                  style: const TextStyle(
                                     color: Colors.grey,
                                   ),
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        name.isNotEmpty
-                                            ? name
-                                            : "Name not available",
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      Text(
-                                        email.isNotEmpty
-                                            ? email
-                                            : "Email not available",
-                                        style: const TextStyle(
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      PageRouteBuilder(
-                                        pageBuilder: (context, animation,
-                                                secondaryAnimation) =>
-                                            EditProfileScreen(
-                                          currentEmail: email,
-                                          currentPhone: phone,
-                                          currentImageUrl: profileImageUrl,
-                                          onProfileUpdated: (newEmail, newPhone,
-                                              newImageUrl) {
-                                            setState(() {
-                                              email = newEmail;
-                                              phone = newPhone;
-                                              profileImageUrl = newImageUrl;
-                                            });
-                                          },
-                                        ),
-                                        transitionsBuilder: (context, animation,
-                                            secondaryAnimation, child) {
-                                          const begin = Offset(1.0, 0.0);
-                                          const end = Offset.zero;
-                                          const curve = Curves.easeInOut;
-                                          var tween = Tween(
-                                                  begin: begin, end: end)
-                                              .chain(CurveTween(curve: curve));
-                                          return SlideTransition(
-                                            position: animation.drive(tween),
-                                            child: child,
-                                          );
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                PageRouteBuilder(
+                                  pageBuilder: (context, animation,
+                                      secondaryAnimation) =>
+                                      EditProfileScreen(
+                                        currentEmail: email,
+                                        currentPhone: phone,
+                                        currentImageUrl: profileImageUrl,
+                                        onProfileUpdated: (newEmail, newPhone,
+                                            newImageUrl) {
+                                          setState(() {
+                                            email = newEmail;
+                                            phone = newPhone;
+                                            profileImageUrl = newImageUrl;
+                                          });
                                         },
-                                        transitionDuration:
-                                            const Duration(milliseconds: 300),
                                       ),
+                                  transitionsBuilder: (context, animation,
+                                      secondaryAnimation, child) {
+                                    const begin = Offset(1.0, 0.0);
+                                    const end = Offset.zero;
+                                    const curve = Curves.easeInOut;
+                                    var tween = Tween(
+                                        begin: begin, end: end)
+                                        .chain(CurveTween(curve: curve));
+                                    return SlideTransition(
+                                      position: animation.drive(tween),
+                                      child: child,
                                     );
                                   },
-                                  child: const Text(
-                                    'Edit',
-                                    style: TextStyle(
-                                      color: Color(0xFF550970),
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                  transitionDuration:
+                                  const Duration(milliseconds: 300),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.only(top: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: const Color(0xFFD8D8D8),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                _buildProfileOption('My Orders', Icons.list_alt,
-                                    onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    PageRouteBuilder(
-                                      pageBuilder: (context, animation,
-                                              secondaryAnimation) =>
-                                          MyOrdersScreen(),
-                                      transitionsBuilder: (context, animation,
-                                          secondaryAnimation, child) {
-                                        const begin = Offset(1.0, 0.0);
-                                        const end = Offset.zero;
-                                        const curve = Curves.easeInOut;
-                                        var tween = Tween(
-                                                begin: begin, end: end)
-                                            .chain(CurveTween(curve: curve));
-                                        return SlideTransition(
-                                          position: animation.drive(tween),
-                                          child: child,
-                                        );
-                                      },
-                                      transitionDuration:
-                                          const Duration(milliseconds: 300),
-                                    ),
-                                  );
-                                }),
-                                _buildDivider(),
-                                _buildProfileOption(
-                                    'Report an issue', Icons.report, onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    PageRouteBuilder(
-                                      pageBuilder: (context, animation,
-                                              secondaryAnimation) =>
-                                          ReportIssueScreen(),
-                                      transitionsBuilder: (context, animation,
-                                          secondaryAnimation, child) {
-                                        const begin = Offset(1.0, 0.0);
-                                        const end = Offset.zero;
-                                        const curve = Curves.easeInOut;
-                                        var tween = Tween(
-                                                begin: begin, end: end)
-                                            .chain(CurveTween(curve: curve));
-                                        return SlideTransition(
-                                          position: animation.drive(tween),
-                                          child: child,
-                                        );
-                                      },
-                                      transitionDuration:
-                                          const Duration(milliseconds: 300),
-                                    ),
-                                  );
-                                }),
-                                _buildDivider(),
-                                _buildProfileOption(
-                                    'Talk to founder', Icons.phone, onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    PageRouteBuilder(
-                                      pageBuilder: (context, animation,
-                                              secondaryAnimation) =>
-                                          ContactFounderScreen(),
-                                      transitionsBuilder: (context, animation,
-                                          secondaryAnimation, child) {
-                                        const begin = Offset(1.0, 0.0);
-                                        const end = Offset.zero;
-                                        const curve = Curves.easeInOut;
-                                        var tween = Tween(
-                                                begin: begin, end: end)
-                                            .chain(CurveTween(curve: curve));
-                                        return SlideTransition(
-                                          position: animation.drive(tween),
-                                          child: child,
-                                        );
-                                      },
-                                      transitionDuration:
-                                          const Duration(milliseconds: 300),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.only(top: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: const Color(0xFFD8D8D8),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                _buildProfileOption(
-                                    'FAQs', Icons.question_answer_outlined,
-                                    onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => FAQScreen(),
-                                    ),
-                                  );
-                                }),
-                                _buildDivider(),
-                                _buildProfileOption(
-                                    'Terms of use', Icons.description_outlined,
-                                    onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => TermsOfUseScreen(),
-                                    ),
-                                  );
-                                }),
-                                _buildDivider(),
-                                _buildProfileOption('Privacy policy',
-                                    Icons.privacy_tip_outlined, onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          PrivacyPolicyScreen(),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: _showLogoutConfirmationPopup,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                minimumSize: Size(340, 55),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(36),
-                                ),
-                                side: BorderSide(
-                                  color: Color(0xFF000000),
-                                  width: 1,
-                                ),
-                              ),
-                              child: const Text(
-                                'Logout',
-                                style: TextStyle(
-                                  color: Color(0xFF550970),
-                                  fontFamily: 'Montserrat',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              );
+                            },
+                            child: const Text(
+                              'Edit',
+                              style: TextStyle(
+                                color: Color(0xFF550970),
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
+                    Container(
+                      margin: const EdgeInsets.only(top: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: const Color(0xFFD8D8D8),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildProfileOption('My Orders', Icons.list_alt,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  PageRouteBuilder(
+                                    pageBuilder: (context, animation,
+                                        secondaryAnimation) =>
+                                        MyOrdersScreen(),
+                                    transitionsBuilder: (context, animation,
+                                        secondaryAnimation, child) {
+                                      const begin = Offset(1.0, 0.0);
+                                      const end = Offset.zero;
+                                      const curve = Curves.easeInOut;
+                                      var tween = Tween(
+                                          begin: begin, end: end)
+                                          .chain(CurveTween(curve: curve));
+                                      return SlideTransition(
+                                        position: animation.drive(tween),
+                                        child: child,
+                                      );
+                                    },
+                                    transitionDuration:
+                                    const Duration(milliseconds: 300),
+                                  ),
+                                );
+                              }),
+                          _buildDivider(),
+                          _buildProfileOption(
+                              'Report an issue', Icons.report, onTap: () {
+                            Navigator.push(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder: (context, animation,
+                                    secondaryAnimation) =>
+                                    ReportIssueScreen(),
+                                transitionsBuilder: (context, animation,
+                                    secondaryAnimation, child) {
+                                  const begin = Offset(1.0, 0.0);
+                                  const end = Offset.zero;
+                                  const curve = Curves.easeInOut;
+                                  var tween = Tween(
+                                      begin: begin, end: end)
+                                      .chain(CurveTween(curve: curve));
+                                  return SlideTransition(
+                                    position: animation.drive(tween),
+                                    child: child,
+                                  );
+                                },
+                                transitionDuration:
+                                const Duration(milliseconds: 300),
+                              ),
+                            );
+                          }),
+                          _buildDivider(),
+                          _buildProfileOption(
+                              'Talk to founder', Icons.phone, onTap: () {
+                            Navigator.push(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder: (context, animation,
+                                    secondaryAnimation) =>
+                                    ContactFounderScreen(),
+                                transitionsBuilder: (context, animation,
+                                    secondaryAnimation, child) {
+                                  const begin = Offset(1.0, 0.0);
+                                  const end = Offset.zero;
+                                  const curve = Curves.easeInOut;
+                                  var tween = Tween(
+                                      begin: begin, end: end)
+                                      .chain(CurveTween(curve: curve));
+                                  return SlideTransition(
+                                    position: animation.drive(tween),
+                                    child: child,
+                                  );
+                                },
+                                transitionDuration:
+                                const Duration(milliseconds: 300),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      margin: const EdgeInsets.only(top: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: const Color(0xFFD8D8D8),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildProfileOption(
+                              'FAQs', Icons.question_answer_outlined,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => FAQScreen(),
+                                  ),
+                                );
+                              }),
+                          _buildDivider(),
+                          _buildProfileOption(
+                              'Terms of use', Icons.description_outlined,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => TermsOfUseScreen(),
+                                  ),
+                                );
+                              }),
+                          _buildDivider(),
+                          _buildProfileOption('Privacy policy',
+                              Icons.privacy_tip_outlined, onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        PrivacyPolicyScreen(),
+                                  ),
+                                );
+                              }),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _showLogoutConfirmationPopup,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          minimumSize: Size(340, 55),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(36),
+                          ),
+                          side: BorderSide(
+                            color: Color(0xFF000000),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Text(
+                          'Logout',
+                          style: TextStyle(
+                            color: Color(0xFF550970),
+                            fontFamily: 'Montserrat',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+            ),
+          ),
           // Blurred Overlay when Popup is Visible
           if (_isPopupVisible)
             BackdropFilter(
@@ -866,10 +866,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     backgroundImage: _selectedImage != null
                         ? FileImage(_selectedImage!)
                         : widget.currentImageUrl != null
-                            ? NetworkImage(widget.currentImageUrl!)
-                            : const NetworkImage(
-                                'https://via.placeholder.com/150',
-                              ) as ImageProvider,
+                        ? NetworkImage(widget.currentImageUrl!)
+                        : const NetworkImage(
+                      'https://via.placeholder.com/150',
+                    ) as ImageProvider,
                     backgroundColor: Colors.grey[300],
                   ),
                   const SizedBox(width: 16),
@@ -1010,239 +1010,239 @@ class MyOrdersScreen extends StatelessWidget {
       ),
       body: orders.isEmpty
           ? const Center(
-              child: Text(
-                'No orders found',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            )
+        child: Text(
+          'No orders found',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+      )
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final order = orders[index];
-                return Container(
-                  width: 361,
-                  height: 152,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: const Color(0xFFD8D8D8),
-                      width: 1,
+        padding: const EdgeInsets.all(16),
+        itemCount: orders.length,
+        itemBuilder: (context, index) {
+          final order = orders[index];
+          return Container(
+            width: 361,
+            height: 152,
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: const Color(0xFFD8D8D8),
+                width: 1,
+              ),
+              color: const Color(0xFFFCFCFC),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(9.392),
+                    child: Image.asset(
+                      order['image'],
+                      width: 93.915,
+                      height: 125.22,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 93.915,
+                        height: 125.22,
+                        color: Colors.grey[300],
+                        child: const Icon(
+                          Icons.image_not_supported,
+                          size: 40,
+                        ),
+                      ),
                     ),
-                    color: const Color(0xFFFCFCFC),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(9.392),
-                          child: Image.asset(
-                            order['image'],
-                            width: 93.915,
-                            height: 125.22,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 93.915,
-                              height: 125.22,
-                              color: Colors.grey[300],
-                              child: const Icon(
-                                Icons.image_not_supported,
-                                size: 40,
+                        Text(
+                          order['title'],
+                          style: GoogleFonts.montserrat(
+                            color: const Color(0xFF000000),
+                            fontSize: 16,
+                            fontStyle: FontStyle.normal,
+                            fontWeight: FontWeight.w700,
+                            height: 1.5,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '₹${order['price']}',
+                              style: GoogleFonts.montserrat(
+                                color: const Color(0xFF000000),
+                                fontSize: 14,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w700,
+                                height: 1.5,
                               ),
                             ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '₹${order['originalPrice']}',
+                              style: GoogleFonts.montserrat(
+                                color: const Color(0xFFA5A5A5),
+                                fontSize: 10,
+                                fontStyle: FontStyle.normal,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Black T-Shirt',
+                          style: GoogleFonts.montserrat(
+                            color: const Color(0xFFA5A5A5),
+                            fontSize: 10,
+                            fontStyle: FontStyle.normal,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                order['title'],
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFF000000),
-                                  fontSize: 16,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.5,
-                                ),
-                                overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: 4),
+                        Text(
+                          'Size: ${order['size']}',
+                          style: GoogleFonts.montserrat(
+                            color: const Color(0xFFA5A5A5),
+                            fontSize: 10,
+                            fontStyle: FontStyle.normal,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            // Status: Delivered Box
+                            Container(
+                              width: 109,
+                              height: 30.278,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF550970),
+                                borderRadius:
+                                BorderRadius.circular(6.204),
                               ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '₹${order['price']}',
-                                    style: GoogleFonts.montserrat(
-                                      color: const Color(0xFF000000),
-                                      fontSize: 14,
-                                      fontStyle: FontStyle.normal,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '₹${order['originalPrice']}',
-                                    style: GoogleFonts.montserrat(
-                                      color: const Color(0xFFA5A5A5),
-                                      fontSize: 10,
-                                      fontStyle: FontStyle.normal,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.3,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Black T-Shirt',
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFFA5A5A5),
-                                  fontSize: 10,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Size: ${order['size']}',
-                                style: GoogleFonts.montserrat(
-                                  color: const Color(0xFFA5A5A5),
-                                  fontSize: 10,
-                                  fontStyle: FontStyle.normal,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  // Status: Delivered Box
-                                  Container(
-                                    width: 109,
-                                    height: 30.278,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF550970),
-                                      borderRadius:
-                                          BorderRadius.circular(6.204),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Status:',
-                                                style: GoogleFonts.montserrat(
-                                                  color:
-                                                      const Color(0xFFFFFFFF),
-                                                  fontSize: 10,
-                                                  fontStyle: FontStyle.normal,
-                                                  fontWeight: FontWeight.w500,
-                                                  height: 1.0,
-                                                ),
-                                              ),
-                                              Text(
-                                                order['status'],
-                                                style: GoogleFonts.montserrat(
-                                                  color:
-                                                      const Color(0xFFFFFFFF),
-                                                  fontSize: 10,
-                                                  fontStyle: FontStyle.normal,
-                                                  fontWeight: FontWeight.w500,
-                                                  height: 1.0,
-                                                ),
-                                              ),
-                                            ],
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8),
+                                child: Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Status:',
+                                          style: GoogleFonts.montserrat(
+                                            color:
+                                            const Color(0xFFFFFFFF),
+                                            fontSize: 10,
+                                            fontStyle: FontStyle.normal,
+                                            fontWeight: FontWeight.w500,
+                                            height: 1.0,
                                           ),
-                                          const Icon(
-                                            Icons.check_circle,
-                                            color: Colors.white,
-                                            size: 12,
+                                        ),
+                                        Text(
+                                          order['status'],
+                                          style: GoogleFonts.montserrat(
+                                            color:
+                                            const Color(0xFFFFFFFF),
+                                            fontSize: 10,
+                                            fontStyle: FontStyle.normal,
+                                            fontWeight: FontWeight.w500,
+                                            height: 1.0,
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // Return Button
-                                  Container(
-                                    width: 114,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                        color: const Color(0xFFD8D8D8),
-                                        width: 1,
-                                      ),
-                                      color: const Color(0xFFFCFCFC),
+                                    const Icon(
+                                      Icons.check_circle,
+                                      color: Colors.white,
+                                      size: 12,
                                     ),
-                                    child: TextButton(
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          PageRouteBuilder(
-                                            pageBuilder: (context, animation,
-                                                    secondaryAnimation) =>
-                                                ReturnScreen(product: order),
-                                            transitionsBuilder: (context,
-                                                animation,
-                                                secondaryAnimation,
-                                                child) {
-                                              const begin = Offset(1.0, 0.0);
-                                              const end = Offset.zero;
-                                              const curve = Curves.easeInOut;
-                                              var tween = Tween(
-                                                      begin: begin, end: end)
-                                                  .chain(
-                                                      CurveTween(curve: curve));
-                                              return SlideTransition(
-                                                position:
-                                                    animation.drive(tween),
-                                                child: child,
-                                              );
-                                            },
-                                            transitionDuration: const Duration(
-                                                milliseconds: 300),
-                                          ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Return Button
+                            Container(
+                              width: 114,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: const Color(0xFFD8D8D8),
+                                  width: 1,
+                                ),
+                                color: const Color(0xFFFCFCFC),
+                              ),
+                              child: TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    PageRouteBuilder(
+                                      pageBuilder: (context, animation,
+                                          secondaryAnimation) =>
+                                          ReturnScreen(product: order),
+                                      transitionsBuilder: (context,
+                                          animation,
+                                          secondaryAnimation,
+                                          child) {
+                                        const begin = Offset(1.0, 0.0);
+                                        const end = Offset.zero;
+                                        const curve = Curves.easeInOut;
+                                        var tween = Tween(
+                                            begin: begin, end: end)
+                                            .chain(
+                                            CurveTween(curve: curve));
+                                        return SlideTransition(
+                                          position:
+                                          animation.drive(tween),
+                                          child: child,
                                         );
                                       },
-                                      child: Text(
-                                        'Return',
-                                        style: GoogleFonts.montserrat(
-                                          color: const Color(0xFF550970),
-                                          fontSize: 8.436,
-                                          fontStyle: FontStyle.normal,
-                                          fontWeight: FontWeight.w500,
-                                          height: 1.686, // 14.227px / 8.436px
-                                        ),
-                                      ),
+                                      transitionDuration: const Duration(
+                                          milliseconds: 300),
                                     ),
+                                  );
+                                },
+                                child: Text(
+                                  'Return',
+                                  style: GoogleFonts.montserrat(
+                                    color: const Color(0xFF550970),
+                                    fontSize: 8.436,
+                                    fontStyle: FontStyle.normal,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.686, // 14.227px / 8.436px
                                   ),
-                                ],
+                                ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
+          );
+        },
+      ),
     );
   }
 }

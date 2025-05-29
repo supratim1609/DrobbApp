@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../state/UserPreferences.dart';
@@ -37,15 +38,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _sendOTP() async {
     final String phoneNumber = '+91' + _phoneController.text.trim(); // Add country code
     try {
-      final verifier = RecaptchaVerifier(
-        container: 'recaptcha-container', // must be a valid HTML element ID
-        size: RecaptchaVerifierSize.normal,
-        theme: RecaptchaVerifierTheme.light,
-        onSuccess: () {
-          print('Recaptcha verification successful');
-        },
-        auth: FirebaseAuthPlatform.instance,
-      );
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: phoneNumber,
         verificationCompleted: (PhoneAuthCredential credential) async {
@@ -198,7 +190,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
       // Send POST request
       final response = await http.post(
-        Uri.parse('http://localhost:4000/api/auth/verify'),
+        Uri.parse('${dotenv.env['BASE_URL']}/auth/verify'),
         headers: {
           "Authorization": "Bearer $token",
           "Content-Type": "application/json",
@@ -209,6 +201,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // Handle response
       if (response.statusCode == 201) {
         print("Request successful: ${response.body}");
+        // Save user data to preferences
+        await UserPreferences.saveUserDataToPreferences(response.body);
+        UserPreferences.printUserData();
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
@@ -1028,7 +1023,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/6)',
+                                    'Continue (${selectedIndicesMaleScreen6.length}/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1248,7 +1243,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (5/6)',
+                                    'Continue (${selectedIndicesFemaleScreen6.length}/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1463,7 +1458,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (6/6)',
+                                    'Continue (${selectedIndicesMaleScreen7.length}/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1678,7 +1673,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
-                                    'Continue (6/6)',
+                                    'Continue (${selectedIndicesFemaleScreen7.length}/6)',
                                     style: GoogleFonts.montserrat(
                                       color: Colors.white,
                                       fontSize: 16,

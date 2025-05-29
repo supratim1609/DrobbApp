@@ -1,0 +1,2 @@
+C:/DrobbApp/android/app/.cxx/RelWithDebInfo/70442z1a/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/DrobbApp/android/app/.cxx/RelWithDebInfo/70442z1a/arm64-v8a/CMakeFiles/rebuild_cache.dir

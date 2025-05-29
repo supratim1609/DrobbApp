@@ -73,8 +73,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? Alignment.centerRight
                       : Alignment.centerLeft,
                   child: Column(
-                    crossAxisAlignment: message['isMe'] 
-                        ? CrossAxisAlignment.end 
+                    crossAxisAlignment: message['isMe']
+                        ? CrossAxisAlignment.end
                         : CrossAxisAlignment.start,
                     children: [
                       Container(
@@ -120,52 +120,52 @@ class _ChatScreenState extends State<ChatScreen> {
                                 fontSize: 12,
                               ),
                             ),
-                            if (message['isMe']) ...[  
+                            if (message['isMe']) ...[
                               SizedBox(width: 4),
                               message['isRead'] == true
-                                ? Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.check,
-                                            size: 12,
-                                            color: Colors.grey[600],
-                                          ),
-                                          Icon(
-                                            Icons.check,
-                                            size: 12,
-                                            color: Colors.grey[600],
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        'Read',
-                                        style: GoogleFonts.montserrat(
-                                          color: Colors.grey[600],
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    mainAxisSize: MainAxisSize.min,
+                                  ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
                                     children: [
                                       Icon(
                                         Icons.check,
                                         size: 12,
                                         color: Colors.grey[600],
                                       ),
-                                      Text(
-                                        'Unread',
-                                        style: GoogleFonts.montserrat(
-                                          color: Colors.grey[600],
-                                          fontSize: 10,
-                                        ),
+                                      Icon(
+                                        Icons.check,
+                                        size: 12,
+                                        color: Colors.grey[600],
                                       ),
                                     ],
                                   ),
+                                  Text(
+                                    'Read',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.grey[600],
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              )
+                                  : Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check,
+                                    size: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                  Text(
+                                    'Unread',
+                                    style: GoogleFonts.montserrat(
+                                      color: Colors.grey[600],
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ],
                           ],
                         ),
@@ -178,7 +178,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           Container(
             padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border(
@@ -206,7 +206,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               ),
                               border: InputBorder.none,
                               contentPadding:
-                                  EdgeInsets.symmetric(vertical: 12),
+                              EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                         ),
@@ -245,7 +245,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             'text': _messageController.text,
                             'isMe': true,
                             'time':
-                                '${DateTime.now().hour}:${DateTime.now().minute}',
+                            '${DateTime.now().hour}:${DateTime.now().minute}',
                             'isRead': false,
                           });
                           _messageController.clear();

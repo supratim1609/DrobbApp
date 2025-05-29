@@ -1,6 +1,12 @@
+import 'dart:convert';
+
+import 'package:drobb/requests.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'dart:ui';
+import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 
 class CartScreen extends StatefulWidget {
@@ -9,35 +15,270 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  List<Map<String, dynamic>> cartItems = [
-    {
-      'image': 'assets/images/1.jpg',
-      'title': 'Core Contour Bodysuit Blush',
-      'brand': 'Hello Molly',
-      'price': 3500,
-      'size': 'M',
-      'arrival': 'Fri, 17 May',
-      'quantity': 1
-    },
-    {
-      'image': 'assets/images/2.jpg',
-      'title': 'Malvina Linen Dress',
-      'brand': 'Reformation',
-      'price': 2440,
-      'size': 'S',
-      'arrival': 'Fri, 17 May',
-      'quantity': 1
-    },
-    {
-      'image': 'assets/images/3.jpg',
-      'title': 'Corset top',
-      'brand': 'Zara',
-      'price': 3600,
-      'size': 'M',
-      'arrival': 'Fri, 17 May',
-      'quantity': 1
-    },
-  ];
+  Map<String, dynamic>? selectedAddress;
+  List<Map<String, dynamic>> cartItems = [];
+  num totalPrice = 0;
+  num discount = 0;
+  num shippingFee = 0;
+  num platformFee = 0;
+  num totalCost = 0;
+  @override
+  void initState() {
+    super.initState();
+    _fetchCart();
+  }
+
+  void _showAddressModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Stack(
+          children: [
+            BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+              child: Container(
+                color: Colors.black.withOpacity(0.2),
+              ),
+            ),
+            DraggableScrollableSheet(
+              initialChildSize: 0.7,
+              minChildSize: 0.5,
+              maxChildSize: 0.9,
+              builder: (_, controller) => Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                padding: EdgeInsets.all(20),
+                child: ListView(
+                  controller: controller,
+                  children: [
+                    Text('Delivered to:',
+                        style: GoogleFonts.montserrat(
+                            color: Color(0xFF550970),
+                            fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Color(0xFF550970)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${selectedAddress?['name']?? ''}, ${selectedAddress?['phone']?? ''}',
+                              style: GoogleFonts.montserrat(
+                                  fontWeight: FontWeight.w600)),
+                          Text(
+                              '${selectedAddress?['address'] ?? 'No address selected'}',
+                              style: GoogleFonts.montserrat(fontSize: 13)),
+                          const SizedBox(height: 8),
+                          GestureDetector(
+                            onTap: () {},
+                            child: Text('Edit address',
+                                style: GoogleFonts.montserrat(
+                                    color: Color(0xFF550970),
+                                    decoration: TextDecoration.underline)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Text('or', style: GoogleFonts.montserrat()),
+                        ),
+                        Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text('Select saved location',
+                        style: GoogleFonts.montserrat(
+                            color: Color(0xFF550970),
+                            fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 10),
+                    _buildSavedAddresses(),
+                    const SizedBox(height: 10),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => AddAddressScreen()));
+                      },
+                      child: Text('+ Add new address',
+                          style: GoogleFonts.montserrat(
+                              color: Color(0xFF550970),
+                              fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      width: 345,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            Color(0xFF550970),
+                            Color(0xFF080930),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          initiateOrder(context, "TEST");
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          padding:
+                          EdgeInsets.symmetric(horizontal: 41, vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                        ),
+                        child: Text(
+                          'Continue',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 16,
+                            fontStyle: FontStyle.normal,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            height: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSavedAddresses() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _getSavedAddresses(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('Error loading addresses'));
+        } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+          final addresses = snapshot.data!;
+          //selectedAddress = selectedAddress ?? addresses.first;
+          return Column(
+            children: addresses.map((address) {
+              return GestureDetector(
+                onTap: () {
+                  // print("Selected address: ${address['address']}");
+                  setState(() {
+                    selectedAddress = address;
+                    print("Selected address set: $selectedAddress");
+                  });
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: selectedAddress?['address'] == address['address']
+                            ? Colors.blue
+                            : Colors.grey,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          address['name'] ?? '',
+                          style: GoogleFonts.montserrat(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          address['phone'] ?? '',
+                          style: GoogleFonts.montserrat(fontSize: 13),
+                        ),
+                        Text(
+                          address['address'] ?? '',
+                          style: GoogleFonts.montserrat(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        } else {
+          return Center(child: Text('No saved addresses found'));
+        }
+      },
+    );
+  }
+
+  Future<void> _fetchCart() async {
+
+    try {
+      final String? token = await UserPreferences.getUserToken();
+
+      final response = await http.get(
+        Uri.parse('${dotenv.env['BASE_URL']}/cart'),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+        final List<dynamic> fetchedProducts = responseData['items'];
+        // final int totalPages = responseData['pagination']['pages'];
+
+        setState(() {
+          cartItems.addAll(fetchedProducts.map((item) {
+            return {
+              'id': item['productId'],
+              'images': item['product']['images'],
+              'title': item['product']['name'],
+              'brand': item['product']['supplier']['businessName'],
+              'price': num.parse(item['product']['price'].toString()),
+              'description': item['product']['description'],
+              'size': item['size'],
+              'quantity': num.parse(item['quantity'].toString()),
+              'arrival': "7 days",
+              'rating': "5",
+            };
+          }).toList());
+          totalPrice = cartItems.fold(0, (sum, item) => sum + (item['price'] * item['quantity']));
+          discount = 0; // Assuming no discount for now
+          shippingFee = 0; // Assuming free shipping for now
+          platformFee = 0; // Assuming no platform fee for now
+          totalCost = totalPrice - discount + shippingFee + platformFee;
+        });
+      } else {
+        print('Failed to fetch cart products: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching cart products: $e');
+    } finally {
+    }
+  }
 
   void clearCart() {
     setState(() {
@@ -60,7 +301,7 @@ class _CartScreenState extends State<CartScreen> {
               MaterialPageRoute(
                 builder: (context) => SwipeableProductScreen(),
               ),
-              (route) => false,
+                  (route) => false,
             );
           },
         ),
@@ -111,7 +352,7 @@ class _CartScreenState extends State<CartScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               image: DecorationImage(
-                                image: AssetImage(item['image'] as String),
+                                image: NetworkImage(item['images'][0] as String),
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -172,7 +413,7 @@ class _CartScreenState extends State<CartScreen> {
                                           border: Border.all(
                                               color: Colors.grey[300]!),
                                           borderRadius:
-                                              BorderRadius.circular(4),
+                                          BorderRadius.circular(4),
                                         ),
                                         child: Icon(Icons.remove, size: 18),
                                       ),
@@ -211,7 +452,7 @@ class _CartScreenState extends State<CartScreen> {
                                           border: Border.all(
                                               color: Colors.grey[300]!),
                                           borderRadius:
-                                              BorderRadius.circular(4),
+                                          BorderRadius.circular(4),
                                         ),
                                         child: Icon(Icons.add, size: 18),
                                       ),
@@ -235,7 +476,8 @@ class _CartScreenState extends State<CartScreen> {
                                       'S',
                                       'M',
                                       'L',
-                                      'XL'
+                                      'XL',
+                                      'XXL'
                                     ])
                                       GestureDetector(
                                         onTap: () {
@@ -257,7 +499,7 @@ class _CartScreenState extends State<CartScreen> {
                                                 ? Colors.black
                                                 : Colors.white,
                                             borderRadius:
-                                                BorderRadius.circular(5),
+                                            BorderRadius.circular(5),
                                           ),
                                           child: Center(
                                             child: Text(
@@ -312,7 +554,7 @@ class _CartScreenState extends State<CartScreen> {
             // Updated bottom section - now inside SingleChildScrollView
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Column(
                 children: [
                   Container(
@@ -334,7 +576,7 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                             Text(
-                              '₹252200',
+                              '₹${totalPrice}',
                               style: GoogleFonts.montserrat(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -354,7 +596,7 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                             Text(
-                              '₹10000',
+                              '₹${discount}',
                               style: GoogleFonts.montserrat(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -416,7 +658,7 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                             Text(
-                              '₹242200',
+                              '₹${totalCost}',
                               style: GoogleFonts.montserrat(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -647,7 +889,7 @@ class _CartItemCardState extends State<CartItemCard> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children:
-                              sizes.map((size) => _buildSizeBox(size)).toList(),
+                          sizes.map((size) => _buildSizeBox(size)).toList(),
                         ),
                         SizedBox(height: 12),
                         // Delivery and return info - now aligned to the left
@@ -733,7 +975,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   final FocusNode _localityFocusNode = FocusNode();
   final FocusNode _cityFocusNode = FocusNode();
   final FocusNode _stateFocusNode = FocusNode();
-
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _pinCodeController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _localityController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _stateController = TextEditingController();
   // State for Address Type
   String? _addressType = 'Home'; // Default to "Home"
   bool _isDefaultAddress = false; // Default to unchecked
@@ -759,7 +1007,29 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     _localityFocusNode.dispose();
     _cityFocusNode.dispose();
     _stateFocusNode.dispose();
+    _nameController.dispose();
+    _phoneController.dispose();
+    _pinCodeController.dispose();
+    _addressController.dispose();
+    _localityController.dispose();
+    _cityController.dispose();
+    _stateController.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveAddress(BuildContext context) async {
+    final String name = _nameController.text.trim();
+    final String phone = _phoneController.text.trim();
+    final String address = '${_addressController.text.trim()}, ${_localityController.text.trim()}, ${_cityController.text.trim()}, ${_stateController.text.trim()}, ${_pinCodeController.text.trim()}';
+
+    if (name.isNotEmpty && phone.isNotEmpty && address.isNotEmpty) {
+      await addAddress(context, name, phone, address);
+      Navigator.pop(context); // Close the screen after saving
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please fill all required fields')),
+      );
+    }
   }
 
   @override
@@ -824,11 +1094,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     child: TextField(
                       focusNode: _nameFocusNode,
+                      controller: _nameController,
                       decoration: InputDecoration(
                         hintText: 'Name',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -847,12 +1118,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     child: TextField(
                       focusNode: _phoneFocusNode,
+                      controller: _phoneController,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         hintText: '+91 | 9999888822',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -908,11 +1180,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     child: TextField(
                       focusNode: _pinCodeFocusNode,
+                      controller: _pinCodeController,
                       decoration: InputDecoration(
                         hintText: 'Pin code*',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -931,11 +1204,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     child: TextField(
                       focusNode: _addressFocusNode,
+                      controller: _addressController,
                       decoration: InputDecoration(
                         hintText: 'Address (Flat No./House No./ Street/ Area*',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -954,12 +1228,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       borderRadius: BorderRadius.circular(44.143),
                     ),
                     child: TextField(
-                      focusNode: _addressFocusNode,
+                      focusNode: _phoneFocusNode,
+                      controller: _phoneController,
                       decoration: InputDecoration(
                         hintText: 'Phone number',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -978,11 +1253,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     child: TextField(
                       focusNode: _localityFocusNode,
+                      controller: _localityController,
                       decoration: InputDecoration(
                         hintText: 'Locality / town*',
                         border: InputBorder.none,
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                     ),
                   ),
@@ -1003,6 +1279,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         ),
                         child: TextField(
                           focusNode: _cityFocusNode,
+                          controller: _cityController,
                           decoration: InputDecoration(
                             hintText: 'City / District*',
                             border: InputBorder.none,
@@ -1027,6 +1304,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         ),
                         child: TextField(
                           focusNode: _stateFocusNode,
+                          controller: _stateController,
                           decoration: InputDecoration(
                             hintText: 'State*',
                             border: InputBorder.none,
@@ -1124,7 +1402,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         backgroundColor: Colors.transparent,
                         elevation: 0,
                         padding:
-                            EdgeInsets.symmetric(horizontal: 41, vertical: 15),
+                        EdgeInsets.symmetric(horizontal: 41, vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(32),
                         ),
@@ -1159,12 +1437,14 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       borderRadius: BorderRadius.circular(32),
                     ),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        _saveAddress(context);
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         elevation: 0,
                         padding:
-                            EdgeInsets.symmetric(horizontal: 41, vertical: 15),
+                        EdgeInsets.symmetric(horizontal: 41, vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(32),
                         ),
@@ -1191,157 +1471,14 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   }
 }
 
-void _showAddressModal(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (context) {
-      return Stack(
-        children: [
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-            child: Container(
-              color: Colors.black.withOpacity(0.2),
-            ),
-          ),
-          DraggableScrollableSheet(
-            initialChildSize: 0.7,
-            minChildSize: 0.5,
-            maxChildSize: 0.9,
-            builder: (_, controller) => Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              padding: EdgeInsets.all(20),
-              child: ListView(
-                controller: controller,
-                children: [
-                  Text('Delivered to:',
-                      style: GoogleFonts.montserrat(
-                          color: Color(0xFF550970),
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Color(0xFF550970)),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Poorv, 360002',
-                            style: GoogleFonts.montserrat(
-                                fontWeight: FontWeight.w600)),
-                        Text(
-                            'Kapil Krupa, Vaniyavadi 4/10 corner, opp patel bakery, Pardi road, Bhaktinagar',
-                            style: GoogleFonts.montserrat(fontSize: 13)),
-                        const SizedBox(height: 8),
-                        GestureDetector(
-                          onTap: () {},
-                          child: Text('Edit address',
-                              style: GoogleFonts.montserrat(
-                                  color: Color(0xFF550970),
-                                  decoration: TextDecoration.underline)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text('or', style: GoogleFonts.montserrat()),
-                      ),
-                      Expanded(child: Divider()),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Select saved location',
-                      style: GoogleFonts.montserrat(
-                          color: Color(0xFF550970),
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Color(0xFFF8F6FA),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Poorv, 360002',
-                            style: GoogleFonts.montserrat(
-                                fontWeight: FontWeight.w600)),
-                        Text(
-                            'Kapil Krupa, Vaniyavadi 4/10 corner, opp patel bakery, Pardi road, Bhaktinagar',
-                            style: GoogleFonts.montserrat(fontSize: 13)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => AddAddressScreen()));
-                    },
-                    child: Text('+ Add new address',
-                        style: GoogleFonts.montserrat(
-                            color: Color(0xFF550970),
-                            fontWeight: FontWeight.w600)),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    width: 345,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Color(0xFF550970),
-                          Color(0xFF080930),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(32),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        elevation: 0,
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 41, vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                      ),
-                      child: Text(
-                        'Continue',
-                        style: GoogleFonts.montserrat(
-                          fontSize: 16,
-                          fontStyle: FontStyle.normal,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-  );
+Future<List<Map<String, dynamic>>> _getSavedAddresses() async {
+  final String? addressesJson = await UserPreferences.getUserAddress();
+  if (addressesJson != null && addressesJson.isNotEmpty) {
+    return List<Map<String, dynamic>>.from(jsonDecode(addressesJson));
+  }
+  return [];
 }
+
+
+
+

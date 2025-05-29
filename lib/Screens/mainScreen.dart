@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:drobb/requests.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
@@ -214,14 +216,56 @@ class SavedProductsScreen extends StatefulWidget {
 }
 
 class _SavedProductsScreenState extends State<SavedProductsScreen> {
-  final List<String> productImages = [
-    'assets/images/12.jpg',
-    'assets/images/13.jpg',
-    'assets/images/14.jpg',
-    'assets/images/15.jpg',
-    'assets/images/16.jpg',
-    'assets/images/17.jpg',
-  ];
+  List<dynamic> products = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSaved(); // Fetch saved products when the screen is initialized
+    // Optionally, you can fetch saved products from Firestore or any other source here
+
+  }
+
+  Future<void> _fetchSaved() async {
+
+    try {
+      final String? token = await UserPreferences.getUserToken();
+
+      final response = await http.get(
+        Uri.parse('${dotenv.env['BASE_URL']}/matches?status=LIKED'),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+        final List<dynamic> fetchedProducts = responseData['matches'];
+        // final int totalPages = responseData['pagination']['pages'];
+
+        setState(() {
+          products.addAll(fetchedProducts.map((product) {
+            return {
+              'id': product['product']['id'],
+              'images': product['product']['images'],
+              'title': product['product']['name'],
+              'brand': product['product']['supplier']['businessName'],
+              'price': product['product']['price'],
+              'description': product['product']['description'],
+              'stockBySize': product['product']['stockBySize'],
+              'rating': "5",
+            };
+          }).toList());
+        });
+      } else {
+        print('Failed to fetch liked products: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching liked products: $e');
+    } finally {
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -273,12 +317,12 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
                 crossAxisSpacing: 10,
                 childAspectRatio: 0.6,
               ),
-              itemCount: productImages.length,
+              itemCount: products.length,
               itemBuilder: (context, index) {
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    productImages[index],
+                  child: Image.network(
+                    products[index]['images'][0],
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: Colors.grey[300],
@@ -1099,6 +1143,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   int _currentTutorialStep = 0;
   int _page = 1; // Start with page 1
   bool _isLoading = false;
+
   Future<void> _fetchProducts() async {
     if (_isLoading) return; // Prevent multiple simultaneous requests
     setState(() {
@@ -1109,7 +1154,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       final String? token = await UserPreferences.getUserToken();
 
       final response = await http.get(
-        Uri.parse('http://localhost:4000/api/products?limit=10&page=$_page'),
+        Uri.parse('${dotenv.env['BASE_URL']}/products?limit=10&page=$_page'),
         headers: {
           "Authorization": "Bearer $token",
           "Content-Type": "application/json",
@@ -1125,11 +1170,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           products.addAll(fetchedProducts.map((product) {
             return {
               'id': product['id'],
-              'image': product['images'][0],
+              'images': product['images'],
               'title': product['name'],
               'brand': product['supplier']['businessName'],
               'price': product['price'],
               'description': product['description'],
+              'stockBySize': product['stockBySize'],
               'rating': "5",
             };
           }).toList());
@@ -1150,6 +1196,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       });
     }
   }
+
   @override
   void initState() {
     super.initState();
@@ -1159,7 +1206,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     // Assuming this is the first visit from onboarding screen
     // In a real app, you might use SharedPreferences to track if the tutorial has been shown
     _showTutorial = false;
-
   }
 
   void _initializeAnimationController() {
@@ -1179,12 +1225,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           switch (_swipeDirection) {
             case SwipeDirection.right:
               savedProducts.add(product);
+              likeProduct(context, product['id']);
               break;
             case SwipeDirection.left:
               rejectedProducts.add(product);
               break;
             case SwipeDirection.up:
               cartProducts.add(product);
+              addToCart(context, product['id'], product['stockBySize'][0]['size']);
               break;
             default:
               break;
@@ -1273,7 +1321,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       parent: _animationController!,
       curve: Curves.easeInOutCubic,
     ));
-    print('Setting up animation for direction: $direction, index: $totalBrowsedProducts');
+    print(
+        'Setting up animation for direction: $direction, index: $totalBrowsedProducts');
     setState(() {
       totalBrowsedProducts++;
     });
@@ -1816,7 +1865,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   context,
                   PageRouteBuilder(
                     pageBuilder: (context, animation, secondaryAnimation) =>
-                        ProductDetailsScreen(product: product),
+                        ProductDetailsScreen(
+                      product: product,
+                      products: products,
+                    ),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                       const begin = Offset(1.0, 0.0);
@@ -1850,11 +1902,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         child: Transform(
           transform: Matrix4.identity()
             ..translate(
-              isAnimating ? (_translateX?.value ?? 0) : 0,
-              isAnimating ? (_translateY?.value ?? 0) : 0,
+              isAnimating ? (_translateX?.value ?? 0.0) : 0.0,
+              isAnimating ? (_translateY?.value ?? 0.0) : 0.0,
             )
-            ..rotateZ(isAnimating ? (_rotateZ?.value ?? 0) : 0)
-            ..scale(isAnimating ? (_scale?.value ?? 1) : 1),
+            ..rotateZ(isAnimating ? (_rotateZ?.value ?? 0.0) : 0.0)
+            ..scale(isAnimating ? (_scale?.value ?? 1.0) : 1.0),
           alignment: Alignment.center,
           child: Opacity(
             opacity: isAnimating ? (_opacity?.value ?? 1) : 1,
@@ -1873,7 +1925,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             fit: StackFit.expand,
                             children: [
                               Image.network(
-                                product['image']!,
+                                product['images'][0]!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
                                   color: Colors.grey[300],
@@ -2147,17 +2199,60 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
 
 class ProductDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> product;
-
-  const ProductDetailsScreen({Key? key, required this.product})
-      : super(key: key);
+  final List<Map<String, dynamic>> products; // Pass products list
+  const ProductDetailsScreen({
+    Key? key,
+    required this.product,
+    required this.products, // Initialize products
+  }) : super(key: key);
 
   @override
   _ProductDetailsScreenState createState() => _ProductDetailsScreenState();
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-  String? _selectedSize = 'S';
-  int? _selectedBoxIndex; // To track the selected box
+  String? _selectedSize;
+  int? _selectedBoxIndex = 0; // To track the selected box
+  Map<String, dynamic>? productDetails;
+  List<Map<String, dynamic>> similarProducts = [];
+  String? productId;
+
+  @override
+  void initState() {
+    super.initState();
+    similarProducts = widget.products.length >= 4
+        ? widget.products.sublist(widget.products.length - 4)
+        : widget.products;
+    print('Product details: ${widget.product}');
+    _fetchProductDetails();
+  }
+
+  Future<void> _fetchProductDetails() async {
+    try {
+      final String? token = await UserPreferences.getUserToken();
+      final response = await http.get(
+        Uri.parse('${dotenv.env['BASE_URL']}/products/${widget.product['id']}'),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        setState(() {
+          productDetails = jsonDecode(response.body);
+          _selectedSize =
+              jsonDecode(response.body)?['product']['stockBySize'][0]['size'];
+          productId = jsonDecode(response.body)?['product']['id'];
+          print(productDetails);
+        });
+      } else {
+        print('Failed to fetch product details: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching product details: $e');
+    }
+  }
 
   void _showShareOptions(BuildContext context) {
     bool showSendButton = false;
@@ -2543,8 +2638,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   onTap: () {},
                   child: ClipRRect(
                     borderRadius: BorderRadius.zero,
-                    child: Image.asset(
-                      widget.product['image']!,
+                    child: Image.network(
+                      widget.product['images'][0]!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         color: Colors.grey[300],
@@ -2606,7 +2701,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
-                    children: List.generate(4, (index) {
+                    children: (productDetails?['relatedProducts'] ?? [])
+                        .map<Widget>((product) {
+                      final colorHex = product['color'][0];
+                      final colorName = product['color'][1];
+                      final index =
+                          productDetails?['relatedProducts'].indexOf(product);
+
                       return Row(
                         children: [
                           GestureDetector(
@@ -2614,27 +2715,70 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               setState(() {
                                 _selectedBoxIndex = index;
                               });
+                              final selectedProduct =
+                                  productDetails?['relatedProducts'][index];
+                              final finalSelectedProduct = {
+                                'id': selectedProduct['id'],
+                                'images': selectedProduct['images'],
+                                'title': selectedProduct['name'],
+                                'brand': selectedProduct['supplier']
+                                    ['businessName'],
+                                'price': selectedProduct['price'],
+                                'description': selectedProduct['description'],
+                                'rating': "5",
+                              };
+                              if (selectedProduct != null) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ProductDetailsScreen(
+                                      product: finalSelectedProduct,
+                                      products: widget
+                                          .products, // Pass the products list
+                                    ),
+                                  ),
+                                );
+                              }
                             },
                             child: Container(
                               width: 48,
                               height: 60,
                               decoration: BoxDecoration(
-                                color: Color(0xFFD9D9D9),
+                                color: Color(int.parse(
+                                    colorHex.replaceFirst('#', '0xFF'))),
                                 borderRadius: BorderRadius.circular(5),
                                 border: Border.all(
-                                  color: _selectedBoxIndex == index
-                                      ? Color(0xFF550970)
-                                      : Colors.transparent,
+                                  color: () {
+                                    if (product['id'] == productId
+                                    ) {
+                                      print(product['id']);
+                                      print(productId);
+                                      return Color(0xFF550970);
+                                    } else {
+                                      return Colors.transparent;
+                                    }
+                                  }(),
                                   width: 2,
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  colorName,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.white,
+                                  ),
+                                  textAlign: TextAlign.end,
                                 ),
                               ),
                             ),
                           ),
-                          if (index < 3)
+                          if (index <
+                              productDetails?['relatedProducts'].length - 1)
                             const SizedBox(width: 8), // Spacing between boxes
                         ],
                       );
-                    }),
+                    }).toList(),
                   ),
                 ),
                 SizedBox(height: 13),
@@ -2654,13 +2798,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ),
                       SizedBox(height: 6),
                       Row(
-                        children: [
-                          _buildSizeOption('XS'),
-                          _buildSizeOption('S'),
-                          _buildSizeOption('M'),
-                          _buildSizeOption('L'),
-                          _buildSizeOption('XL'),
-                        ],
+                        children:
+                            (productDetails?['product']['stockBySize'] ?? [])
+                                .where((stock) =>
+                                    stock != null && stock['stockQuantity'] > 0)
+                                .map<Widget>(
+                                    (stock) => _buildSizeOption(stock['size']))
+                                .toList(),
                       ),
                     ],
                   ),
@@ -2778,25 +2922,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     children: [
                       ListTile(
                         title: Text(
-                          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-                          style: GoogleFonts.montserrat(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-                      ListTile(
-                        title: Text(
-                          'Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.',
-                          style: GoogleFonts.montserrat(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-                      ListTile(
-                        title: Text(
-                          'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae;',
+                          widget.product['description'],
                           style: GoogleFonts.montserrat(
                             fontSize: 14,
                             color: Colors.grey,
@@ -2825,26 +2951,24 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       SizedBox(height: 16),
                       // Grid layout for similar products (2 columns)
                       GridView.builder(
-                        physics:
-                            NeverScrollableScrollPhysics(), // Disable scrolling within grid
-                        shrinkWrap: true, // Take only needed space
+                        physics: NeverScrollableScrollPhysics(),
+                        // Disable scrolling within grid
+                        shrinkWrap: true,
+                        // Take only needed space
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2, // 2 items per row
-                          childAspectRatio:
-                              0.65, // Adjust for desired item height
-                          crossAxisSpacing:
-                              16, // Horizontal spacing between items
+                          crossAxisCount: 2,
+                          // 2 items per row
+                          childAspectRatio: 0.65,
+                          // Adjust for desired item height
+                          crossAxisSpacing: 16,
+                          // Horizontal spacing between items
                           mainAxisSpacing: 16, // Vertical spacing between items
                         ),
-                        itemCount: 4, // Show 4 similar products
+                        itemCount: similarProducts.length,
+                        // Use the length of similarProducts
                         itemBuilder: (context, index) {
-                          // Sample product data - you can replace with actual data
-                          final similarProduct = {
-                            'title': 'Black T-Shirt',
-                            'brand': 'Ripoff',
-                            'price': '₹ 2,000',
-                            'originalPrice': '₹2,500',
-                          };
+                          final product = similarProducts[
+                              index]; // Access each product in the array
 
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2857,11 +2981,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   color: Color(0xFFD9D9D9), // Placeholder color
                                   borderRadius: BorderRadius.circular(15),
                                 ),
+                                child: product['images'] != null
+                                    ? Image.network(
+                                        product['images'][0],
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          color: Colors.grey[300],
+                                          child: Icon(Icons.image_not_supported,
+                                              size: 40),
+                                        ),
+                                      )
+                                    : null,
                               ),
                               SizedBox(height: 8),
                               // Brand name
                               Text(
-                                similarProduct['brand']!,
+                                product['brand'] ?? '',
                                 style: GoogleFonts.montserrat(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -2871,7 +3006,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               SizedBox(height: 4),
                               // Product name
                               Text(
-                                similarProduct['title']!,
+                                product['title'] ?? '',
                                 style: GoogleFonts.montserrat(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w400,
@@ -2888,7 +3023,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        similarProduct['price']!,
+                                        product['price'] ?? '',
                                         style: GoogleFonts.montserrat(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -2896,16 +3031,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                         ),
                                       ),
                                       SizedBox(width: 4),
-                                      Text(
-                                        similarProduct['originalPrice']!,
-                                        style: GoogleFonts.montserrat(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w400,
-                                          color: Colors.grey,
-                                          decoration:
-                                              TextDecoration.lineThrough,
+                                      if (product['originalPrice'] != null)
+                                        Text(
+                                          product['originalPrice']!,
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.grey,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                          ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                   // Save button

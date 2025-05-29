@@ -269,7 +269,7 @@ class IssueScreen extends StatelessWidget {
                           ),
                           TextSpan(
                             text:
-                                ', 0 amount will be deducted as the return shipping charge.',
+                            ', 0 amount will be deducted as the return shipping charge.',
                             style: GoogleFonts.montserrat(
                               fontSize: 12,
                               color: Colors.grey[600],

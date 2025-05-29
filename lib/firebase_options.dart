@@ -51,11 +51,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAwqHWmonn367lZYR7xd86yN3axPn-zxvQ',
-    appId: '1:584684174591:android:63940fa4974bcdd86ae0ca',
+    apiKey: 'AIzaSyAUeuvyaAlsbjvWBdQD-BTznmN0nZa_KhU',
+    appId: '1:584684174591:android:f9c3b76964ff58326ae0ca',
     messagingSenderId: '584684174591',
     projectId: 'drobb-e8f3d',
-    storageBucket: 'drobb-e8f3d.appspot.com',
+    storageBucket: 'drobb-e8f3d.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

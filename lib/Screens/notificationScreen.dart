@@ -43,7 +43,7 @@ class NotificationScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize:
-                      MainAxisSize.min, // Let the column size to its content
+                  MainAxisSize.min, // Let the column size to its content
                   children: [
                     // Logo
                     Image.asset(

@@ -4,7 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'Screens/onboarding_screen.dart';
-
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:drobb/firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -29,10 +29,21 @@ Future<UserCredential?> signInWithGoogle() async {
 }
 
 void main() async {
+  await dotenv.load(fileName: ".env");
+  print(dotenv.env['BASE_URL']);
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    if (e.toString().contains('already exists')) {
+      print('Firebase already initialized, skipping...');
+    } else {
+      rethrow;
+    }
+  }
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final bool hasAllData = prefs.containsKey("user_token") &&
       prefs.getString("user_token")?.isNotEmpty == true &&
