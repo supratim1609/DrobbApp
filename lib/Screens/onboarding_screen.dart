@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 import 'dart:ui'; // Required for BackdropFilter
@@ -34,6 +35,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Set<String> selectedCategories = {};
   Set<String> selectedSubCategories = {};
   String? _verificationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final bool hasAllData = prefs.containsKey("user_token") &&
+        prefs.getString("user_token")?.isNotEmpty == true &&
+        prefs.containsKey("user_date_of_birth") &&
+        prefs.getString("user_date_of_birth")?.isNotEmpty == true &&
+        prefs.containsKey("user_gender") &&
+        prefs.getString("user_gender")?.isNotEmpty == true;
+    print("Has all data: $hasAllData");
+    if (hasAllData) {
+      // Navigate to the main screen if all data is present
+      _navigateToMainScreen();
+    }
+  }
 
   void _sendOTP() async {
     final String phoneNumber = '+91' + _phoneController.text.trim(); // Add country code
@@ -171,7 +193,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       final String? name = await UserPreferences.getDisplayName();
       final String? phone = await UserPreferences.getUserPhone();
       final String? gender = (await UserPreferences.getUserGender()).toString().toUpperCase();
-      final String? birthDate = (await UserPreferences.getUserDateOfBirth()) ?? DateFormat('dd/MM/yyyy').format(DateTime.now());;
+      final String? birthDate = (await UserPreferences.getUserDateOfBirth()) ?? DateTime.now().toUtc().toIso8601String();
       final List<String> preferences = await UserPreferences.getUserSubcategories();
 
       if (token == null || name == null || phone == null || gender == null || birthDate == null) {

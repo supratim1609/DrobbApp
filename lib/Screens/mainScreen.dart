@@ -35,7 +35,8 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
     super.initState();
     _screens = [
       HomeScreen(navigateToSavedScreen: _navigateToSavedScreen),
-      ForYouScreen(),
+      // ForYouScreen(),
+      SavedProductsScreen(title: "My Drobb",), // Updated to use the new SavedProductsScreen
       BrandsScreen(),
       CartScreen(),
       ProfileScreen(
@@ -69,7 +70,7 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
       context,
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            SavedProductsScreen(),
+            SavedProductsScreen(title:"Your Drobb"),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           const begin = Offset(1.0, 0.0);
           const end = Offset.zero;
@@ -211,6 +212,8 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
 }
 
 class SavedProductsScreen extends StatefulWidget {
+  final String title;
+  const SavedProductsScreen({Key? key, required this.title}) : super(key: key);
   @override
   _SavedProductsScreenState createState() => _SavedProductsScreenState();
 }
@@ -286,7 +289,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
         ),
         elevation: 0,
         title: Text(
-          'Your Drobb',
+          widget.title,
           style: GoogleFonts.montserrat(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -2563,7 +2566,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   context,
                   PageRouteBuilder(
                     pageBuilder: (context, animation, secondaryAnimation) =>
-                        SavedProductsScreen(),
+                        SavedProductsScreen(title: 'Your Drobb'),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                       const begin = Offset(1.0, 0.0);
@@ -3103,6 +3106,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         child: TextButton(
                           onPressed: () {
                             // Add to bag functionality
+                            addToCart(context, productId!, _selectedSize!);
                           },
                           child: Text(
                             'Add to Bag',

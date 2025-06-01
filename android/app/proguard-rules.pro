@@ -1,2 +1,4 @@
 -dontwarn proguard.annotation.Keep
 -dontwarn proguard.annotation.KeepClassMembers
+-keep class com.razorpay.** { *; }
+-dontwarn com.razorpay.**

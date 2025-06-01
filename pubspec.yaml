@@ -38,7 +38,7 @@ flutter:
 
   assets:
     - .env
-    - assets/.env
+#    - assets/.env
     - assets/images/011.jpg
     - assets/images/12.jpg
     - assets/images/012.jpg

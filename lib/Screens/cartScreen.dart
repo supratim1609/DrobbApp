@@ -9,10 +9,77 @@ import 'dart:ui';
 import '../state/UserPreferences.dart';
 import 'mainScreen.dart';
 
+class SavedAddressesWidget extends StatefulWidget {
+  final Map<String, dynamic>? selectedAddress;
+  final Function(Map<String, dynamic>) onAddressSelected;
+
+  const SavedAddressesWidget({
+    Key? key,
+    required this.selectedAddress,
+    required this.onAddressSelected,
+  }) : super(key: key);
+
+  @override
+  _SavedAddressesWidgetState createState() => _SavedAddressesWidgetState();
+}
+
+class _SavedAddressesWidgetState extends State<SavedAddressesWidget> {
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _getSavedAddresses(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('Error loading addresses'));
+        } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+          final addresses = snapshot.data!;
+          return Column(
+            children: addresses.map((address) {
+              return GestureDetector(
+                onTap: () {
+                  widget.onAddressSelected(address);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: widget.selectedAddress?['address'] == address['address']
+                            ? Colors.blue
+                            : Colors.grey,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(address['name'] ?? ''),
+                        Text(address['phone'] ?? ''),
+                        Text(address['address'] ?? ''),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        } else {
+          return Center(child: Text('No saved addresses found'));
+        }
+      },
+    );
+  }
+}
+
 class CartScreen extends StatefulWidget {
   @override
   _CartScreenState createState() => _CartScreenState();
 }
+
+
 
 class _CartScreenState extends State<CartScreen> {
   Map<String, dynamic>? selectedAddress;
@@ -33,6 +100,7 @@ class _CartScreenState extends State<CartScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+
       builder: (context) {
         return Stack(
           children: [
@@ -103,7 +171,19 @@ class _CartScreenState extends State<CartScreen> {
                             color: Color(0xFF550970),
                             fontWeight: FontWeight.w600)),
                     const SizedBox(height: 10),
-                    _buildSavedAddresses(),
+                    StatefulBuilder(
+                      builder: (context, setModalState) {
+                        return SavedAddressesWidget(
+                          selectedAddress: selectedAddress,
+                          onAddressSelected: (address) {
+                            setState(() {
+                              selectedAddress = address;
+                            });
+                            setModalState(() {}); // This is valid here
+                          },
+                        );
+                      },
+                    ),
                     const SizedBox(height: 10),
                     GestureDetector(
                       onTap: () {
@@ -135,7 +215,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                       child: ElevatedButton(
                         onPressed: () {
-                          initiateOrder(context, "TEST");
+                          initiateOrder(context, '${selectedAddress?['name']}, ${selectedAddress?['phone']}, ${selectedAddress?['address']}');
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,

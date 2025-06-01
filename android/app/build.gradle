@@ -38,15 +38,10 @@ android {
 
     signingConfigs {
         release {
-            def keystorePath = project.hasProperty('storeFile') ? project.storeFile : null
-            if (keystorePath == null || keystorePath.isEmpty()) {
-                throw new Exception("Keystore file path is not set. Please check your gradle.properties.")
-            }
-        
-            storeFile file(keystorePath)
-            storePassword project.hasProperty('storePassword') ? project.storePassword : ""
-            keyAlias project.hasProperty('keyAlias') ? project.keyAlias : ""
-            keyPassword project.hasProperty('keyPassword') ? project.keyPassword : ""
+            storeFile file("C:\\DrobbApp\\upload-keystore.jks")
+            storePassword "Drobb@2025"
+            keyAlias "upload-key"
+            keyPassword "Drobb@2025"
         }
     }
 

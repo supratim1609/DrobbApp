@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:drobb/state/UserPreferences.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'ReturnScreen.dart';
@@ -34,29 +39,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _fetchUserData() async {
-    try {
-      final DocumentSnapshot userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.userEmail)
-          .get();
 
-      if (userDoc.exists) {
-        final data = userDoc.data() as Map<String, dynamic>;
+    try {
+      String name1 = (await UserPreferences.getDisplayName()) ?? '';
+      String email1 = (await UserPreferences.getUserEmail()) ?? '';
+      String phone1 = (await UserPreferences.getUserPhone()) ?? '';
         setState(() {
-          name = data['name'] ?? '';
-          email = data['email'] ?? '';
-          phone = data['phone'] ?? '';
-          profileImageUrl = data['profileImageUrl']; // Fetch profile image URL
+          name = name1 ?? '';
+          email = email1 ?? '';
+          phone = phone1 ?? '';
+          profileImageUrl = ''; // Fetch profile image URL
           isLoading = false;
         });
-      } else {
-        setState(() {
-          isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User data not found')),
-        );
-      }
     } catch (e) {
       setState(() {
         isLoading = false;
@@ -949,45 +943,93 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 }
 
-class MyOrdersScreen extends StatelessWidget {
+class MyOrdersScreen extends StatefulWidget {
+  // final String userEmail;
+
   const MyOrdersScreen({super.key});
 
   @override
+  State<MyOrdersScreen> createState() => _MyOrdersScreenState();
+}
+
+class _MyOrdersScreenState extends State<MyOrdersScreen> {
+  // const MyOrdersScreen({super.key});
+  List<Map<String, dynamic>> orders = [];
+  @override
+  void initState() {
+    super.initState();
+    fetchOrders();
+  }
+
+  Future<void> fetchOrders() async {
+    final String? token = await UserPreferences.getUserToken(); // Retrieve auth token
+    final String baseUrl = dotenv.env['BASE_URL']!;
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/orders/'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        print('Orders fetched successfully');
+        setState(() {
+          orders = parseOrders(jsonDecode(response.body));
+          print('Parsed Orders: $orders');
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Orders fetched successfully')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to fetch Orders: ${response.statusCode}')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching Orders: $e')),
+      );
+    }
+  }
+
+  List<Map<String, dynamic>> parseOrders(Map<String, dynamic> response) {
+    final List<Map<String, dynamic>> orders = [];
+
+    if (response['success'] == true && response['orders'] is List) {
+      for (final order in response['orders']) {
+        final status = order['status'] ?? 'Unknown';
+        final items = order['items'] as List<dynamic>?;
+
+        if (items != null) {
+          for (final item in items) {
+            final product = item['product'];
+            if (product != null) {
+              orders.add({
+                'productId': product['id'] ?? 'Unknown ID',
+                'orderId': order['id'] ?? 'Unknown Order ID',
+                'image': product['images'] != null && product['images'].isNotEmpty
+                    ? product['images'][0]
+                    : 'assets/images/placeholder.png', // Fallback image
+                'title': product['name'] ?? 'Unknown Product',
+                'price': item['priceAtPurchase'] ?? 0,
+                'originalPrice': product['price'] ?? 0, // assuming no discount logic
+                'size': item['size'] ?? 'N/A',
+                'status': status,
+              });
+            }
+          }
+        }
+      }
+    }
+
+    return orders;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> orders = [
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-      {
-        'image': 'assets/images/blazer.jpg',
-        'title': 'Ripoff',
-        'price': 2000,
-        'originalPrice': 2500,
-        'size': 'M',
-        'status': 'Delivered',
-      },
-    ];
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF),
@@ -1039,7 +1081,7 @@ class MyOrdersScreen extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(9.392),
-                    child: Image.asset(
+                    child: Image.network(
                       order['image'],
                       width: 93.915,
                       height: 125.22,

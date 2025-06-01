@@ -11,14 +11,14 @@ class MessagesScreen extends StatefulWidget {
 
 class _MessagesScreenState extends State<MessagesScreen> {
   final List<Map<String, dynamic>> _recentMessages = [
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
-    {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
+    // {'name': 'Name', 'text': 'text'},
   ];
 
   @override
