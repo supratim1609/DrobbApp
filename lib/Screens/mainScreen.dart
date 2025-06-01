@@ -36,7 +36,9 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
     _screens = [
       HomeScreen(navigateToSavedScreen: _navigateToSavedScreen),
       // ForYouScreen(),
-      SavedProductsScreen(title: "My Drobb",), // Updated to use the new SavedProductsScreen
+      SavedProductsScreen(
+        title: "My Drobb",
+      ), // Updated to use the new SavedProductsScreen
       BrandsScreen(),
       CartScreen(),
       ProfileScreen(
@@ -70,7 +72,7 @@ class _SwipeableProductScreenState extends State<SwipeableProductScreen>
       context,
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            SavedProductsScreen(title:"Your Drobb"),
+            SavedProductsScreen(title: "Your Drobb"),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           const begin = Offset(1.0, 0.0);
           const end = Offset.zero;
@@ -226,11 +228,9 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
     super.initState();
     _fetchSaved(); // Fetch saved products when the screen is initialized
     // Optionally, you can fetch saved products from Firestore or any other source here
-
   }
 
   Future<void> _fetchSaved() async {
-
     try {
       final String? token = await UserPreferences.getUserToken();
 
@@ -266,8 +266,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
       }
     } catch (e) {
       print('Error fetching liked products: $e');
-    } finally {
-    }
+    } finally {}
   }
 
   @override
@@ -1215,7 +1214,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _animationController?.dispose();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1200),
       debugLabel: 'swipeAnimation',
     )..addListener(() {
         setState(() {});
@@ -1235,7 +1234,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               break;
             case SwipeDirection.up:
               cartProducts.add(product);
-              addToCart(context, product['id'], product['stockBySize'][0]['size']);
+              addToCart(
+                  context, product['id'], product['stockBySize'][0]['size']);
               break;
             default:
               break;
@@ -2752,8 +2752,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 borderRadius: BorderRadius.circular(5),
                                 border: Border.all(
                                   color: () {
-                                    if (product['id'] == productId
-                                    ) {
+                                    if (product['id'] == productId) {
                                       print(product['id']);
                                       print(productId);
                                       return Color(0xFF550970);

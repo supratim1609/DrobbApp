@@ -607,7 +607,7 @@ class ReportIssueScreen extends StatelessWidget {
             ),
             const Spacer(),
             Container(
-              width: 359,
+              width: double.infinity, // Changed from fixed 359 to double.infinity to fill available width
               height: 70,
               margin: const EdgeInsets.only(bottom: 16),
               child: ElevatedButton(

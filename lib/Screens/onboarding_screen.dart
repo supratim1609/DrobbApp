@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,6 +12,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
 import 'package:intl/intl.dart';
+
 class OnboardingScreen extends StatefulWidget {
   @override
   _OnboardingScreenState createState() => _OnboardingScreenState();
@@ -26,6 +26,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<TextEditingController> _otpControllers =
       List.generate(6, (_) => TextEditingController());
   String? selectedGender;
+  bool _phoneInputError = false; // Add this new state variable
+  bool _otpInputError = false; // Add this new state variable
+  bool _nameInputError = false; // Add this new state variable for name input
 
   // Sets to track selected images for each screen
   Set<int> selectedIndicesMaleScreen6 = {};
@@ -58,7 +61,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _sendOTP() async {
-    final String phoneNumber = '+91' + _phoneController.text.trim(); // Add country code
+    final String phoneNumber =
+        '+91' + _phoneController.text.trim(); // Add country code
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: phoneNumber,
@@ -73,7 +77,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           );
         },
         verificationFailed: (FirebaseAuthException e) {
-
           print('Verification failed: $e');
 
           ScaffoldMessenger.of(context).showSnackBar(
@@ -144,7 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         smsCode: otp,
       );
       final UserCredential userCredential =
-      await FirebaseAuth.instance.signInWithCredential(credential);
+          await FirebaseAuth.instance.signInWithCredential(credential);
 
       // Save user details
       await UserPreferences.saveUserPhone(_phoneController.text.trim());
@@ -174,6 +177,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
     }
   }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -185,18 +189,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-   void _navigateToMainScreen() async {
-
+  void _navigateToMainScreen() async {
     try {
       // Retrieve data from UserPreferences
       final String? token = await UserPreferences.getUserToken();
       final String? name = await UserPreferences.getDisplayName();
       final String? phone = await UserPreferences.getUserPhone();
-      final String? gender = (await UserPreferences.getUserGender()).toString().toUpperCase();
-      final String? birthDate = (await UserPreferences.getUserDateOfBirth()) ?? DateTime.now().toUtc().toIso8601String();
-      final List<String> preferences = await UserPreferences.getUserSubcategories();
+      final String? gender =
+          (await UserPreferences.getUserGender()).toString().toUpperCase();
+      final String? birthDate = (await UserPreferences.getUserDateOfBirth()) ??
+          DateTime.now().toUtc().toIso8601String();
+      final List<String> preferences =
+          await UserPreferences.getUserSubcategories();
 
-      if (token == null || name == null || phone == null || gender == null || birthDate == null) {
+      if (token == null ||
+          name == null ||
+          phone == null ||
+          gender == null ||
+          birthDate == null) {
         throw Exception("Missing required user data.");
       }
 
@@ -231,12 +241,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
                 SwipeableProductScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               const begin = Offset(1.0, 0.0);
               const end = Offset.zero;
               const curve = Curves.easeInOut;
               var tween =
-              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                  Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
               return SlideTransition(
                 position: animation.drive(tween),
                 child: child,
@@ -263,23 +274,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } catch (e) {
       print("Error: $e");
     }
-
-  }
-
-  // Helper method to show a SnackBar when the selection limit is reached for a screen
-  void _showSelectionLimitSnackBar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'You can only select up to 5 items on this screen!',
-          style: GoogleFonts.montserrat(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Color(0xFF550970),
-      ),
-    );
   }
 
   @override
@@ -289,6 +283,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           PageView(
             controller: _pageController,
+            physics: _currentPage == 0
+                ? const PageScrollPhysics() // Allow swiping only on first screen
+                : const NeverScrollableScrollPhysics(), // Disable swiping for all other screens
             onPageChanged: (index) {
               setState(() {
                 _currentPage = index;
@@ -350,36 +347,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
                           labelText: 'Phone Number',
+                          labelStyle: TextStyle(
+                            color: _phoneInputError ? Colors.red : null,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: _phoneInputError
+                                  ? Colors.red
+                                  : Color(0xFF550970),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color:
+                                  _phoneInputError ? Colors.red : Colors.grey,
+                              width: _phoneInputError ? 2 : 1,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
-                            borderSide:
-                                BorderSide(color: Color(0xFF550970), width: 2),
+                            borderSide: BorderSide(
+                                color: _phoneInputError
+                                    ? Colors.red
+                                    : Color(0xFF550970),
+                                width: 2),
                           ),
                           suffixIcon: GestureDetector(
                             onTap: () {
-                              if (_phoneController.text.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Please enter a phone number.',
-                                      style: GoogleFonts.montserrat(
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    backgroundColor: Color(0xFF550970),
-                                  ),
-                                );
+                              // Check if phone number is exactly 10 digits
+                              if (_phoneController.text.length != 10) {
+                                setState(() {
+                                  _phoneInputError = true;
+                                });
                                 return;
                               }
+                              // Reset error state and proceed
+                              setState(() {
+                                _phoneInputError = false;
+                              });
                               _sendOTP();
-                              // _pageController.nextPage(
-                              //   duration: Duration(milliseconds: 300),
-                              //   curve: Curves.easeInOut,
-                              // );
                             },
                             child: Container(
                               margin: const EdgeInsets.all(5),
@@ -396,13 +404,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   end: Alignment.centerRight,
                                 ),
                                 border: Border.all(
-                                  color: Color(0xFF550970),
+                                  color: _phoneInputError
+                                      ? Colors.red
+                                      : Color(0xFF550970),
                                   width: 2,
                                 ),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.arrow_forward,
-                                color: Color(0xFF550970),
+                                color: _phoneInputError
+                                    ? Colors.red
+                                    : Color(0xFF550970),
                                 size: 24,
                               ),
                             ),
@@ -412,6 +424,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
+                        onChanged: (value) {
+                          // Reset error state when user types
+                          if (_phoneInputError) {
+                            setState(() {
+                              _phoneInputError = false;
+                            });
+                          }
+                        },
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -494,8 +514,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: List.generate(
                         6,
                         (index) => Container(
-                          width: 50,
-                          height: 50,
+                          width: 40,
+                          height: 40,
                           margin: const EdgeInsets.symmetric(horizontal: 8),
                           child: TextField(
                             controller: _otpControllers[index],
@@ -506,11 +526,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               counterText: '',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(
+                                  color:
+                                      _otpInputError ? Colors.red : Colors.grey,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(
+                                  color:
+                                      _otpInputError ? Colors.red : Colors.grey,
+                                  width: _otpInputError ? 2 : 1,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide(
-                                    color: Color(0xFF550970), width: 2),
+                                  color: _otpInputError
+                                      ? Colors.red
+                                      : Color(0xFF550970),
+                                  width: 2,
+                                ),
                               ),
                             ),
                             style: GoogleFonts.montserrat(
@@ -519,6 +555,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               color: Colors.black,
                             ),
                             onChanged: (value) {
+                              // Reset error state when user types
+                              if (_otpInputError) {
+                                setState(() {
+                                  _otpInputError = false;
+                                });
+                              }
+
                               if (value.length == 1 && index < 5) {
                                 FocusScope.of(context).nextFocus();
                               }
@@ -536,25 +579,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onPressed: () {
                             if (_otpControllers
                                 .any((controller) => controller.text.isEmpty)) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Please enter the complete verification code.',
-                                    style: GoogleFonts.montserrat(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  backgroundColor: Color(0xFF550970),
-                                ),
-                              );
+                              setState(() {
+                                _otpInputError = true;
+                              });
                               return;
                             }
                             _verifyOTP();
-                            // _pageController.nextPage(
-                            //   duration: Duration(milliseconds: 300),
-                            //   curve: Curves.easeInOut,
-                            // );
                           },
                           style: ElevatedButton.styleFrom(
                             padding: EdgeInsets.zero,
@@ -652,13 +682,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         controller: _nameController,
                         decoration: InputDecoration(
                           labelText: 'Name',
+                          labelStyle: TextStyle(
+                            color: _nameInputError ? Colors.red : null,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: _nameInputError ? Colors.red : Colors.grey,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: _nameInputError ? Colors.red : Colors.grey,
+                              width: _nameInputError ? 2 : 1,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
-                            borderSide:
-                                BorderSide(color: Color(0xFF550970), width: 2),
+                            borderSide: BorderSide(
+                              color: _nameInputError
+                                  ? Colors.red
+                                  : Color(0xFF550970),
+                              width: 2,
+                            ),
                           ),
                           alignLabelWithHint: true,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16),
@@ -667,6 +714,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
+                        onChanged: (value) {
+                          // Reset error state when user types
+                          if (_nameInputError) {
+                            setState(() {
+                              _nameInputError = false;
+                            });
+                          }
+                        },
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -677,18 +732,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         child: ElevatedButton(
                           onPressed: () async {
                             if (_nameController.text.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Please enter your name.',
-                                    style: GoogleFonts.montserrat(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  backgroundColor: Color(0xff550970),
-                                ),
-                              );
+                              setState(() {
+                                _nameInputError = true;
+                              });
                               return;
                             }
                             await UserPreferences.updateDisplayName(
@@ -802,7 +848,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(width: 16),
                           ElevatedButton(
-                            onPressed: () async{
+                            onPressed: () async {
                               setState(() {
                                 selectedGender = 'Female';
                               });
@@ -846,210 +892,236 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               selectedGender == 'Male'
                   ? Container(
                       color: Colors.white,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Text(
-                            'Let\'s make your feed feel like home',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF550970),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 16,
-                                  crossAxisSpacing: 16,
-                                  childAspectRatio: 170 / (135 + 20),
+                          // Scrollable content area
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16, left: 16, right: 16, bottom: 80),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Let\'s make your feed feel like home',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF550970),
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                itemCount: 10,
-                                itemBuilder: (context, index) {
-                                  final imagePaths = [
-                                    'assets/images/plaintshirts.jpg',
-                                    'assets/images/casualshirts.jpg',
-                                    'assets/images/formal shirts.jpg',
-                                    'assets/images/jeans.jpg',
-                                    'assets/images/chinos.jpg',
-                                    'assets/images/joggers.jpg',
-                                    'assets/images/shorts.jpg',
-                                    'assets/images/hoodies.jpg',
-                                    'assets/images/jackets.jpg',
-                                    'assets/images/blazer.jpg',
-                                  ];
-                                  final captions = [
-                                    'Plain T-Shirts',
-                                    'Casual Shirts',
-                                    'Formal Shirts',
-                                    'Jeans (blue/black)',
-                                    'Chinos',
-                                    'Joggers or Sweatpants',
-                                    'Shorts',
-                                    'Hoodies or Sweatshirts',
-                                    'Jackets',
-                                    'Blazers or Casual Coat',
-                                  ];
-                                  bool isSelected = selectedIndicesMaleScreen6
-                                      .contains(index);
-                                  return GestureDetector(
-                                    onTap: () async {
-                                      setState(() {
-                                        if (isSelected) {
-                                          selectedIndicesMaleScreen6
-                                              .remove(index);
-                                        } else {
-                                          if (selectedIndicesMaleScreen6
-                                                  .length >=
-                                              5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
-                                          }
-                                          selectedIndicesMaleScreen6.add(index);
-                                        }
-                                      });
-                                      List<String> selectedItems =
-                                      selectedIndicesMaleScreen6
-                                          .map((i) => captions[i])
-                                          .toList();
-                                      await UserPreferences.saveUserSubcategories(
-                                        selectedItems,
-                                      );
-                                      print(await UserPreferences.getUserSubcategories());
-                                    },
-                                    child: Column(
-                                      children: [
-                                        Stack(
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                  milliseconds: 300),
-                                              width: 170,
-                                              height: 135,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? Color(0xFF080930)
-                                                      : const Color(0xFF550970),
-                                                  width: isSelected ? 3 : 1.5,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.05),
-                                                    offset: Offset(0, 4),
-                                                    blurRadius: 4,
-                                                    spreadRadius: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                child: Image.asset(
-                                                  imagePaths[index],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error,
-                                                          stackTrace) =>
-                                                      Container(
-                                                    color: Colors.grey[300],
-                                                    child: const Center(
-                                                      child: Icon(
-                                                        Icons
-                                                            .image_not_supported,
-                                                        size: 40,
-                                                        color: Colors.grey,
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: 16,
+                                        childAspectRatio: 170 / (135 + 20),
+                                      ),
+                                      itemCount: 10,
+                                      itemBuilder: (context, index) {
+                                        final imagePaths = [
+                                          'assets/images/plaintshirts.jpg',
+                                          'assets/images/casualshirts.jpg',
+                                          'assets/images/formal shirts.jpg',
+                                          'assets/images/jeans.jpg',
+                                          'assets/images/chinos.jpg',
+                                          'assets/images/joggers.jpg',
+                                          'assets/images/shorts.jpg',
+                                          'assets/images/hoodies.jpg',
+                                          'assets/images/jackets.jpg',
+                                          'assets/images/blazer.jpg',
+                                        ];
+                                        final captions = [
+                                          'Plain T-Shirts',
+                                          'Casual Shirts',
+                                          'Formal Shirts',
+                                          'Jeans (blue/black)',
+                                          'Chinos',
+                                          'Joggers or Sweatpants',
+                                          'Shorts',
+                                          'Hoodies or Sweatshirts',
+                                          'Jackets',
+                                          'Blazers or Casual Coat',
+                                        ];
+                                        bool isSelected =
+                                            selectedIndicesMaleScreen6
+                                                .contains(index);
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            setState(() {
+                                              if (isSelected) {
+                                                selectedIndicesMaleScreen6
+                                                    .remove(index);
+                                              } else {
+                                                if (selectedIndicesMaleScreen6
+                                                        .length >=
+                                                    5) {
+                                                  return;
+                                                }
+                                                selectedIndicesMaleScreen6
+                                                    .add(index);
+                                              }
+                                            });
+                                            List<String> selectedItems =
+                                                selectedIndicesMaleScreen6
+                                                    .map((i) => captions[i])
+                                                    .toList();
+                                            await UserPreferences
+                                                .saveUserSubcategories(
+                                              selectedItems,
+                                            );
+                                            print(await UserPreferences
+                                                .getUserSubcategories());
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Stack(
+                                                children: [
+                                                  AnimatedContainer(
+                                                    duration: const Duration(
+                                                        milliseconds: 300),
+                                                    width: 170,
+                                                    height: 135,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? Color(0xFF080930)
+                                                            : const Color(
+                                                                0xFF550970),
+                                                        width: isSelected
+                                                            ? 3
+                                                            : 1.5,
+                                                      ),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.05),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 4,
+                                                          spreadRadius: 0,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      child: Image.asset(
+                                                        imagePaths[index],
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (context,
+                                                                error,
+                                                                stackTrace) =>
+                                                            Container(
+                                                          color:
+                                                              Colors.grey[300],
+                                                          child: const Center(
+                                                            child: Icon(
+                                                              Icons
+                                                                  .image_not_supported,
+                                                              size: 40,
+                                                              color:
+                                                                  Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
+                                                  if (isSelected)
+                                                    const Positioned(
+                                                      top: 8,
+                                                      right: 8,
+                                                      child: Icon(
+                                                        Icons.check_circle,
+                                                        color:
+                                                            Color(0xFF080930),
+                                                        size: 24,
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
-                                            if (isSelected)
-                                              const Positioned(
-                                                top: 8,
-                                                right: 8,
-                                                child: Icon(
-                                                  Icons.check_circle,
-                                                  color: Color(0xFF080930),
-                                                  size: 24,
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                captions[index],
+                                                style: GoogleFonts.montserrat(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          captions[index],
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
+                                            ],
                                           ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  _pageController.nextPage(
-                                    duration: Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  minimumSize: const Size(180, 50),
-                                ).copyWith(
-                                  backgroundColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                  foregroundColor:
-                                      MaterialStateProperty.all(Colors.white),
-                                  overlayColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                ),
-                                child: Container(
-                                  width: 400,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF550970),
-                                        Color(0xFF080930),
-                                      ],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(24),
+                          // Fixed button at the bottom
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 16,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    _pageController.nextPage(
+                                      duration: Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    minimumSize: const Size(180, 50),
+                                  ).copyWith(
+                                    backgroundColor: MaterialStateProperty.all(
+                                        Colors.transparent),
+                                    foregroundColor:
+                                        MaterialStateProperty.all(Colors.white),
+                                    overlayColor: MaterialStateProperty.all(
+                                        Colors.transparent),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'Continue (${selectedIndicesMaleScreen6.length}/6)',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                  child: Container(
+                                    width: 400,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF550970),
+                                          Color(0xFF080930),
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'Continue (${selectedIndicesMaleScreen6.length}/5)',
+                                      style: GoogleFonts.montserrat(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1061,215 +1133,240 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     )
                   : Container(
                       color: Colors.white,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Text(
-                            'soooo lemme personalize it with cute touches',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF550970),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 16,
-                                  crossAxisSpacing: 16,
-                                  childAspectRatio: 170 / (135 + 20),
+                          // Scrollable content area
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16, left: 16, right: 16, bottom: 80),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'soooo lemme personalize it with cute touches',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF550970),
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                itemCount: 12,
-                                itemBuilder: (context, index) {
-                                  final imagePaths = [
-                                    'assets/images/basictees.jpg',
-                                    'assets/images/blouses.jpg',
-                                    'assets/images/wjeans.jpg',
-                                    'assets/images/leggings.jpg',
-                                    'assets/images/skirt.jpg',
-                                    'assets/images/dresses.jpg',
-                                    'assets/images/pallazos.jpg',
-                                    'assets/images/sweatshirts.jpg',
-                                    'assets/images/cardigans.jpg',
-                                    'assets/images/ethnic.jpg',
-                                    'assets/images/bodysuit.jpg',
-                                    'assets/images/cargs.jpg',
-                                  ];
-                                  final captions = [
-                                    'Basic Tees or Tops',
-                                    'Blouses or Shirts',
-                                    'Jeans',
-                                    'Leggings or Trousers',
-                                    'Skirts',
-                                    'Dresses',
-                                    'Palazzos or Culottes',
-                                    'Sweatshirts or Hoodies',
-                                    'Cardigans',
-                                    'Ethnic Wear Basics',
-                                    'Bodysuits',
-                                    'Cargos',
-                                  ];
-                                  bool isSelected = selectedIndicesFemaleScreen6
-                                      .contains(index);
-                                  return GestureDetector(
-                                    onTap: () async{
-                                      setState(() {
-                                        if (isSelected) {
-                                          selectedIndicesFemaleScreen6
-                                              .remove(index);
-                                        } else {
-                                          if (selectedIndicesFemaleScreen6
-                                                  .length >=
-                                              5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
-                                          }
-                                          selectedIndicesFemaleScreen6
-                                              .add(index);
-                                        }
-                                      });
-                                      List<String> selectedItems =
-                                      selectedIndicesFemaleScreen6
-                                          .map((i) => captions[i])
-                                          .toList();
-                                      await UserPreferences.saveUserSubcategories(
-                                        selectedItems,
-                                      );
-                                      print(await UserPreferences.getUserSubcategories());
-                                    },
-                                    child: Column(
-                                      children: [
-                                        Stack(
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                  milliseconds: 300),
-                                              width: 170,
-                                              height: 135,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? Color(0xFF080930)
-                                                      : const Color(0xFF550970),
-                                                  width: isSelected ? 3 : 1.5,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.05),
-                                                    offset: Offset(0, 4),
-                                                    blurRadius: 4,
-                                                    spreadRadius: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                child: Image.asset(
-                                                  imagePaths[index],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error,
-                                                          stackTrace) =>
-                                                      Container(
-                                                    color: Colors.grey[300],
-                                                    child: const Center(
-                                                      child: Icon(
-                                                        Icons
-                                                            .image_not_supported,
-                                                        size: 40,
-                                                        color: Colors.grey,
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: 16,
+                                        childAspectRatio: 170 / (135 + 20),
+                                      ),
+                                      itemCount: 12,
+                                      itemBuilder: (context, index) {
+                                        final imagePaths = [
+                                          'assets/images/basictees.jpg',
+                                          'assets/images/blouses.jpg',
+                                          'assets/images/wjeans.jpg',
+                                          'assets/images/leggings.jpg',
+                                          'assets/images/skirt.jpg',
+                                          'assets/images/dresses.jpg',
+                                          'assets/images/pallazos.jpg',
+                                          'assets/images/sweatshirts.jpg',
+                                          'assets/images/cardigans.jpg',
+                                          'assets/images/ethnic.jpg',
+                                          'assets/images/bodysuit.jpg',
+                                          'assets/images/cargs.jpg',
+                                        ];
+                                        final captions = [
+                                          'Basic Tees or Tops',
+                                          'Blouses or Shirts',
+                                          'Jeans',
+                                          'Leggings or Trousers',
+                                          'Skirts',
+                                          'Dresses',
+                                          'Palazzos or Culottes',
+                                          'Sweatshirts or Hoodies',
+                                          'Cardigans',
+                                          'Ethnic Wear Basics',
+                                          'Bodysuits',
+                                          'Cargos',
+                                        ];
+                                        bool isSelected =
+                                            selectedIndicesFemaleScreen6
+                                                .contains(index);
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            setState(() {
+                                              if (isSelected) {
+                                                selectedIndicesFemaleScreen6
+                                                    .remove(index);
+                                              } else {
+                                                if (selectedIndicesFemaleScreen6
+                                                        .length >=
+                                                    5) {
+                                                  return;
+                                                }
+                                                selectedIndicesFemaleScreen6
+                                                    .add(index);
+                                              }
+                                            });
+                                            List<String> selectedItems =
+                                                selectedIndicesFemaleScreen6
+                                                    .map((i) => captions[i])
+                                                    .toList();
+                                            await UserPreferences
+                                                .saveUserSubcategories(
+                                              selectedItems,
+                                            );
+                                            print(await UserPreferences
+                                                .getUserSubcategories());
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Stack(
+                                                children: [
+                                                  AnimatedContainer(
+                                                    duration: const Duration(
+                                                        milliseconds: 300),
+                                                    width: 170,
+                                                    height: 135,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? Color(0xFF080930)
+                                                            : const Color(
+                                                                0xFF550970),
+                                                        width: isSelected
+                                                            ? 3
+                                                            : 1.5,
+                                                      ),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.05),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 4,
+                                                          spreadRadius: 0,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      child: Image.asset(
+                                                        imagePaths[index],
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (context,
+                                                                error,
+                                                                stackTrace) =>
+                                                            Container(
+                                                          color:
+                                                              Colors.grey[300],
+                                                          child: const Center(
+                                                            child: Icon(
+                                                              Icons
+                                                                  .image_not_supported,
+                                                              size: 40,
+                                                              color:
+                                                                  Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
+                                                  if (isSelected)
+                                                    const Positioned(
+                                                      top: 8,
+                                                      right: 8,
+                                                      child: Icon(
+                                                        Icons.check_circle,
+                                                        color:
+                                                            Color(0xFF080930),
+                                                        size: 24,
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
-                                            if (isSelected)
-                                              const Positioned(
-                                                top: 8,
-                                                right: 8,
-                                                child: Icon(
-                                                  Icons.check_circle,
-                                                  color: Color(0xFF080930),
-                                                  size: 24,
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                captions[index],
+                                                style: GoogleFonts.montserrat(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          captions[index],
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
+                                            ],
                                           ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  _pageController.nextPage(
-                                    duration: Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  minimumSize: const Size(180, 50),
-                                ).copyWith(
-                                  backgroundColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                  foregroundColor:
-                                      MaterialStateProperty.all(Colors.white),
-                                  overlayColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                ),
-                                child: Container(
-                                  width: 400,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF550970),
-                                        Color(0xFF080930),
-                                      ],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(24),
+                          // Fixed button at the bottom
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 16,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    _pageController.nextPage(
+                                      duration: Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    minimumSize: const Size(180, 50),
+                                  ).copyWith(
+                                    backgroundColor: MaterialStateProperty.all(
+                                        Colors.transparent),
+                                    foregroundColor:
+                                        MaterialStateProperty.all(Colors.white),
+                                    overlayColor: MaterialStateProperty.all(
+                                        Colors.transparent),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'Continue (${selectedIndicesFemaleScreen6.length}/6)',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                  child: Container(
+                                    width: 400,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF550970),
+                                          Color(0xFF080930),
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'Continue (${selectedIndicesFemaleScreen6.length}/5)',
+                                      style: GoogleFonts.montserrat(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1284,207 +1381,233 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               selectedGender == 'Male'
                   ? Container(
                       color: Colors.white,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Text(
-                            'Men\'s style',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF550970),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 16,
-                                  crossAxisSpacing: 16,
-                                  childAspectRatio: 170 / (135 + 20),
+                          // Scrollable content area
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16, left: 16, right: 16, bottom: 80),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'No Cap, Just Style',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF550970),
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                itemCount: 10,
-                                itemBuilder: (context, index) {
-                                  final imagePaths = [
-                                    'assets/images/casual.jpg',
-                                    'assets/images/racer.jpg',
-                                    'assets/images/my2k.jpg',
-                                    'assets/images/mdark.jpg',
-                                    'assets/images/mlight.jpg',
-                                    'assets/images/sports.jpg',
-                                    'assets/images/melegant.jpg',
-                                    'assets/images/goth.jpg',
-                                    'assets/images/methnic.jpg',
-                                    'assets/images/wtrendy.jpg',
-                                  ];
-                                  final captions = [
-                                    'Casual',
-                                    'Racerfit',
-                                    'Y2k',
-                                    'Dark Academia',
-                                    'Light Academia',
-                                    'Sports Wear',
-                                    'Elegant',
-                                    'Goth',
-                                    'Ethnic',
-                                    'Trendy & Edgy',
-                                  ];
-                                  bool isSelected = selectedIndicesMaleScreen7
-                                      .contains(index);
-                                  return GestureDetector(
-                                    onTap: () async {
-                                      setState(() {
-                                        if (isSelected) {
-                                          selectedIndicesMaleScreen7
-                                              .remove(index);
-                                        } else {
-                                          if (selectedIndicesMaleScreen7
-                                                  .length >=
-                                              5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
-                                          }
-                                          selectedIndicesMaleScreen7.add(index);
-                                        }
-                                      });
-                                      List<String> selectedItems =
-                                      selectedIndicesMaleScreen7
-                                          .map((i) => captions[i])
-                                          .toList();
-                                      await UserPreferences.saveUserStyles(
-                                        selectedItems,
-                                      );
-                                      print(await UserPreferences.getUserSubcategories());
-                                    },
-                                    child: Column(
-                                      children: [
-                                        Stack(
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                  milliseconds: 300),
-                                              width: 170,
-                                              height: 135,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? Color(0xFF080930)
-                                                      : const Color(0xFF550970),
-                                                  width: isSelected ? 3 : 1.5,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.05),
-                                                    offset: Offset(0, 4),
-                                                    blurRadius: 4,
-                                                    spreadRadius: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                child: Image.asset(
-                                                  imagePaths[index],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error,
-                                                          stackTrace) =>
-                                                      Container(
-                                                    color: Colors.grey[300],
-                                                    child: const Center(
-                                                      child: Icon(
-                                                        Icons
-                                                            .image_not_supported,
-                                                        size: 40,
-                                                        color: Colors.grey,
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: 16,
+                                        childAspectRatio: 170 / (135 + 20),
+                                      ),
+                                      itemCount: 10,
+                                      itemBuilder: (context, index) {
+                                        final imagePaths = [
+                                          'assets/images/casual.jpg',
+                                          'assets/images/racer.jpg',
+                                          'assets/images/my2k.jpg',
+                                          'assets/images/mdark.jpg',
+                                          'assets/images/mlight.jpg',
+                                          'assets/images/sports.jpg',
+                                          'assets/images/melegant.jpg',
+                                          'assets/images/goth.jpg',
+                                          'assets/images/methnic.jpg',
+                                          'assets/images/wtrendy.jpg',
+                                        ];
+                                        final captions = [
+                                          'Casual',
+                                          'Racerfit',
+                                          'Y2k',
+                                          'Dark Academia',
+                                          'Light Academia',
+                                          'Sports Wear',
+                                          'Elegant',
+                                          'Goth',
+                                          'Ethnic',
+                                          'Trendy & Edgy',
+                                        ];
+                                        bool isSelected =
+                                            selectedIndicesMaleScreen7
+                                                .contains(index);
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            setState(() {
+                                              if (isSelected) {
+                                                selectedIndicesMaleScreen7
+                                                    .remove(index);
+                                              } else {
+                                                if (selectedIndicesMaleScreen7
+                                                        .length >=
+                                                    5) {
+                                                  return;
+                                                }
+                                                selectedIndicesMaleScreen7
+                                                    .add(index);
+                                              }
+                                            });
+                                            List<String> selectedItems =
+                                                selectedIndicesMaleScreen7
+                                                    .map((i) => captions[i])
+                                                    .toList();
+                                            await UserPreferences
+                                                .saveUserStyles(
+                                              selectedItems,
+                                            );
+                                            print(await UserPreferences
+                                                .getUserSubcategories());
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Stack(
+                                                children: [
+                                                  AnimatedContainer(
+                                                    duration: const Duration(
+                                                        milliseconds: 300),
+                                                    width: 170,
+                                                    height: 135,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? Color(0xFF080930)
+                                                            : const Color(
+                                                                0xFF550970),
+                                                        width: isSelected
+                                                            ? 3
+                                                            : 1.5,
+                                                      ),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.05),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 4,
+                                                          spreadRadius: 0,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      child: Image.asset(
+                                                        imagePaths[index],
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (context,
+                                                                error,
+                                                                stackTrace) =>
+                                                            Container(
+                                                          color:
+                                                              Colors.grey[300],
+                                                          child: const Center(
+                                                            child: Icon(
+                                                              Icons
+                                                                  .image_not_supported,
+                                                              size: 40,
+                                                              color:
+                                                                  Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
+                                                  if (isSelected)
+                                                    const Positioned(
+                                                      top: 8,
+                                                      right: 8,
+                                                      child: Icon(
+                                                        Icons.check_circle,
+                                                        color:
+                                                            Color(0xFF080930),
+                                                        size: 24,
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
-                                            if (isSelected)
-                                              const Positioned(
-                                                top: 8,
-                                                right: 8,
-                                                child: Icon(
-                                                  Icons.check_circle,
-                                                  color: Color(0xFF080930),
-                                                  size: 24,
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                captions[index],
+                                                style: GoogleFonts.montserrat(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          captions[index],
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
+                                            ],
                                           ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                              child: ElevatedButton(
-                                onPressed: () async {
-                                  _navigateToMainScreen();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  minimumSize: const Size(180, 50),
-                                ).copyWith(
-                                  backgroundColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                  foregroundColor:
-                                      MaterialStateProperty.all(Colors.white),
-                                  overlayColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                ),
-                                child: Container(
-                                  width: 400,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF550970),
-                                        Color(0xFF080930),
-                                      ],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(24),
+                          // Fixed button at the bottom
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 16,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    _navigateToMainScreen();
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    minimumSize: const Size(180, 50),
+                                  ).copyWith(
+                                    backgroundColor: MaterialStateProperty.all(
+                                        Colors.transparent),
+                                    foregroundColor:
+                                        MaterialStateProperty.all(Colors.white),
+                                    overlayColor: MaterialStateProperty.all(
+                                        Colors.transparent),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'Continue (${selectedIndicesMaleScreen7.length}/6)',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                  child: Container(
+                                    width: 400,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF550970),
+                                          Color(0xFF080930),
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'Continue (${selectedIndicesMaleScreen7.length}/5)',
+                                      style: GoogleFonts.montserrat(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1496,210 +1619,235 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     )
                   : Container(
                       color: Colors.white,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Text(
-                            'Women\'s style',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF550970),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 16,
-                                  crossAxisSpacing: 16,
-                                  childAspectRatio: 170 / (135 + 20),
+                          // Scrollable content area
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16, left: 16, right: 16, bottom: 80),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Style It Like You Mean It',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF550970),
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                itemCount: 12,
-                                itemBuilder: (context, index) {
-                                  final imagePaths = [
-                                    'assets/images/barbiecore.jpg',
-                                    'assets/images/cleangirl.jpg',
-                                    'assets/images/y2k.jpg',
-                                    'assets/images/wdark.jpg',
-                                    'assets/images/wlight.jpg',
-                                    'assets/images/wethnic.png',
-                                    'assets/images/softgirl.jpg',
-                                    'assets/images/coquette.jpg',
-                                    'assets/images/wtrendy.jpg',
-                                    'assets/images/minimalist.jpg',
-                                    'assets/images/cozy.jpg',
-                                    'assets/images/elegant.jpg',
-                                  ];
-                                  final captions = [
-                                    'Barbiecore',
-                                    'Clean Girl',
-                                    'Y2k',
-                                    'Dark Academia',
-                                    'Light Academia',
-                                    'Ethnic Wear',
-                                    'Soft Girl',
-                                    'Coquette',
-                                    'Trendy & Edgy',
-                                    'Minimalist',
-                                    'Cozy',
-                                    'Elegant',
-                                  ];
-                                  bool isSelected = selectedIndicesFemaleScreen7
-                                      .contains(index);
-                                  return GestureDetector(
-                                    onTap: () async {
-                                      setState(() {
-                                        if (isSelected) {
-                                          selectedIndicesFemaleScreen7
-                                              .remove(index);
-                                        } else {
-                                          if (selectedIndicesFemaleScreen7
-                                                  .length >=
-                                              5) {
-                                            _showSelectionLimitSnackBar();
-                                            return;
-                                          }
-                                          selectedIndicesFemaleScreen7
-                                              .add(index);
-                                        }
-                                      });
-                                      List<String> selectedItems =
-                                      selectedIndicesFemaleScreen7
-                                          .map((i) => captions[i])
-                                          .toList();
-                                      await UserPreferences.saveUserStyles(
-                                        selectedItems,
-                                      );
-                                      print(await UserPreferences.getUserSubcategories());
-                                    },
-                                    child: Column(
-                                      children: [
-                                        Stack(
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                  milliseconds: 300),
-                                              width: 170,
-                                              height: 135,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? Color(0xFF080930)
-                                                      : const Color(0xFF550970),
-                                                  width: isSelected ? 3 : 1.5,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.05),
-                                                    offset: Offset(0, 4),
-                                                    blurRadius: 4,
-                                                    spreadRadius: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                child: Image.asset(
-                                                  imagePaths[index],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error,
-                                                          stackTrace) =>
-                                                      Container(
-                                                    color: Colors.grey[300],
-                                                    child: const Center(
-                                                      child: Icon(
-                                                        Icons
-                                                            .image_not_supported,
-                                                        size: 40,
-                                                        color: Colors.grey,
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: 16,
+                                        childAspectRatio: 170 / (135 + 20),
+                                      ),
+                                      itemCount: 12,
+                                      itemBuilder: (context, index) {
+                                        final imagePaths = [
+                                          'assets/images/barbiecore.jpg',
+                                          'assets/images/cleangirl.jpg',
+                                          'assets/images/y2k.jpg',
+                                          'assets/images/wdark.jpg',
+                                          'assets/images/wlight.jpg',
+                                          'assets/images/wethnic.png',
+                                          'assets/images/softgirl.jpg',
+                                          'assets/images/coquette.jpg',
+                                          'assets/images/wtrendy.jpg',
+                                          'assets/images/minimalist.jpg',
+                                          'assets/images/cozy.jpg',
+                                          'assets/images/elegant.jpg',
+                                        ];
+                                        final captions = [
+                                          'Barbiecore',
+                                          'Clean Girl',
+                                          'Y2k',
+                                          'Dark Academia',
+                                          'Light Academia',
+                                          'Ethnic Wear',
+                                          'Soft Girl',
+                                          'Coquette',
+                                          'Trendy & Edgy',
+                                          'Minimalist',
+                                          'Cozy',
+                                          'Elegant',
+                                        ];
+                                        bool isSelected =
+                                            selectedIndicesFemaleScreen7
+                                                .contains(index);
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            setState(() {
+                                              if (isSelected) {
+                                                selectedIndicesFemaleScreen7
+                                                    .remove(index);
+                                              } else {
+                                                if (selectedIndicesFemaleScreen7
+                                                        .length >=
+                                                    5) {
+                                                  return;
+                                                }
+                                                selectedIndicesFemaleScreen7
+                                                    .add(index);
+                                              }
+                                            });
+                                            List<String> selectedItems =
+                                                selectedIndicesFemaleScreen7
+                                                    .map((i) => captions[i])
+                                                    .toList();
+                                            await UserPreferences
+                                                .saveUserStyles(
+                                              selectedItems,
+                                            );
+                                            print(await UserPreferences
+                                                .getUserSubcategories());
+                                          },
+                                          child: Column(
+                                            children: [
+                                              Stack(
+                                                children: [
+                                                  AnimatedContainer(
+                                                    duration: const Duration(
+                                                        milliseconds: 300),
+                                                    width: 170,
+                                                    height: 135,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? Color(0xFF080930)
+                                                            : const Color(
+                                                                0xFF550970),
+                                                        width: isSelected
+                                                            ? 3
+                                                            : 1.5,
+                                                      ),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.05),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 4,
+                                                          spreadRadius: 0,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              15),
+                                                      child: Image.asset(
+                                                        imagePaths[index],
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (context,
+                                                                error,
+                                                                stackTrace) =>
+                                                            Container(
+                                                          color:
+                                                              Colors.grey[300],
+                                                          child: const Center(
+                                                            child: Icon(
+                                                              Icons
+                                                                  .image_not_supported,
+                                                              size: 40,
+                                                              color:
+                                                                  Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
+                                                  if (isSelected)
+                                                    const Positioned(
+                                                      top: 8,
+                                                      right: 8,
+                                                      child: Icon(
+                                                        Icons.check_circle,
+                                                        color:
+                                                            Color(0xFF080930),
+                                                        size: 24,
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
-                                            if (isSelected)
-                                              const Positioned(
-                                                top: 8,
-                                                right: 8,
-                                                child: Icon(
-                                                  Icons.check_circle,
-                                                  color: Color(0xFF080930),
-                                                  size: 24,
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                captions[index],
+                                                style: GoogleFonts.montserrat(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
                                                 ),
+                                                textAlign: TextAlign.center,
                                               ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          captions[index],
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
+                                            ],
                                           ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                              child: ElevatedButton(
-                                onPressed: _navigateToMainScreen,
-                                style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  minimumSize: const Size(180, 50),
-                                ).copyWith(
-                                  backgroundColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                  foregroundColor:
-                                      MaterialStateProperty.all(Colors.white),
-                                  overlayColor: MaterialStateProperty.all(
-                                      Colors.transparent),
-                                ),
-                                child: Container(
-                                  width: 400,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF550970),
-                                        Color(0xFF080930),
-                                      ],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(24),
+                          // Fixed button at the bottom
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 16,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                                child: ElevatedButton(
+                                  onPressed: _navigateToMainScreen,
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    minimumSize: const Size(180, 50),
+                                  ).copyWith(
+                                    backgroundColor: MaterialStateProperty.all(
+                                        Colors.transparent),
+                                    foregroundColor:
+                                        MaterialStateProperty.all(Colors.white),
+                                    overlayColor: MaterialStateProperty.all(
+                                        Colors.transparent),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'Continue (${selectedIndicesFemaleScreen7.length}/6)',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                  child: Container(
+                                    width: 400,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF550970),
+                                          Color(0xFF080930),
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'Continue (${selectedIndicesFemaleScreen7.length}/5)',
+                                      style: GoogleFonts.montserrat(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
